@@ -21,6 +21,12 @@ export const docs: DocMeta[] = [
     category: 'Protocol',
   },
   {
+    slug: 'STANDARDS_INTEGRATION',
+    title: 'Standards & Web3 integration',
+    description: 'DID support, eIDAS QTSP connector, BSI TR-02102 mapping, read-only TON/Notcoin checks and Cloudflare deployment.',
+    category: 'Protocol',
+  },
+  {
     slug: 'PROOF_LIFECYCLE',
     title: 'Proof lifecycle',
     description: 'Statement selection, witness handling, artifact assembly, verification and tamper rejection, step by step.',

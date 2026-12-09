@@ -9,7 +9,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && wrangler dev",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload"
   },
   "dependencies": {
     "@rivicq/protocol-core": "*",
@@ -24,6 +28,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@types/node": "^22.10.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -32,6 +37,7 @@
     "eslint-config-next": "16.5.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "wrangler": "^4.172.1"
   }
 }

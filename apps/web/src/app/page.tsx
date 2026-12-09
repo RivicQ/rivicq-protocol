@@ -32,11 +32,12 @@ const statusVariant = {
 } as const;
 
 const explore = [
-  { href: '/architecture', label: 'Architecture', icon: Layers, detail: '9 interactive lifecycle and trust views' },
+  { href: '/architecture', label: 'Architecture', icon: Layers, detail: '10 interactive lifecycle and trust views' },
   { href: '/studio', label: 'Proof Studio', icon: Workflow, detail: 'Generate and verify real artifacts' },
   { href: '/explorer', label: 'Verification', icon: ScanSearch, detail: 'Independent artifact verification' },
   { href: '/merkle', label: 'Merkle & Commitments', icon: GitBranch, detail: 'Inclusion, roots, tamper tests' },
   { href: '/identity', label: 'Identity', icon: Fingerprint, detail: 'Selective disclosure with caveats' },
+  { href: '/standards', label: 'Standards & Web3', icon: Network, detail: 'DID, eIDAS, BSI, TON observations' },
   { href: '/developers', label: 'Developers', icon: Terminal, detail: 'SDK, errors, integration' },
   { href: '/playground', label: 'API Playground', icon: Braces, detail: 'Live versioned endpoints' },
   { href: '/docs', label: 'Documentation', icon: BookOpen, detail: 'Protocol, security, deployment' },
@@ -99,7 +100,8 @@ export default function HomePage() {
               <Row label="Proof generation" value="Client-side" />
               <Row label="Verification" value="API + in-browser engine" />
               <Row label="Credential issuer" value="Demo key (public)" tone="warning" />
-              <Row label="Supported chains" value="None claimed" />
+              <Row label="Chain access" value="Read-only TON observation" />
+              <Row label="Holder identity" value="did:key binding" />
               <Row label="Data persistence" value="None" />
               <div className="pt-1">
                 <Callout variant="neutral">

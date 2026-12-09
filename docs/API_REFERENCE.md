@@ -232,6 +232,7 @@ The path length must equal the tree depth implied by the root construction, and 
 | Field | Type | Required | Bounds |
 | --- | --- | --- | --- |
 | `holderPublicKey` | string | Yes | 10–200 chars; compressed secp256k1 point |
+| `holderDid` | string | No | Must equal the did:key derived from `holderPublicKey`; derived automatically when omitted |
 | `attributes` | array | Yes | 1–16 `{ name, value }`; unique names |
 | `attributes[].name` | string | Yes | 1–64; `^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$` |
 | `attributes[].value` | string / number / boolean | Yes | string ≤200; finite number |
@@ -241,7 +242,7 @@ The path length must equal the tree depth implied by the root construction, and 
 
 ```json
 {
-  "credential": { "type": "RivicQSelectiveDisclosureCredential", "version": 1, "…": "…" },
+  "credential": { "type": "RivicQAttributeCredential", "version": 1, "holderDid": "did:key:z…", "…": "…" },
   "vault": [
     {
       "name": "birthdate",
@@ -275,15 +276,58 @@ Verifies a selective-disclosure presentation.
 Checks performed:
 
 1. Credential type and version.
-2. Issuer public key against the deployment allowlist (`RIVICQ_TRUSTED_ISSUER_KEYS`, default demo issuer).
-3. Issuer ECDSA signature over canonical credential JSON.
-4. Each disclosed attribute recomputes to a leaf included in the signed root; duplicates and unknown names rejected.
-5. Holder Schnorr proof over the message binding credential digest, disclosed set and nonce.
-6. `presentation.nonce === nonce`.
+2. Holder DID is present and resolves to `holderPublicKey`.
+3. Issuer public key against the deployment allowlist (`RIVICQ_TRUSTED_ISSUER_KEYS`, default demo issuer).
+4. Issuer ECDSA signature over canonical credential JSON.
+5. Each disclosed attribute recomputes to a leaf included in the signed root; duplicates and unknown names rejected.
+6. Holder Schnorr proof over the message binding credential digest, disclosed set and nonce.
+7. `presentation.nonce === nonce`.
 
-**Response:** verification envelope plus `disclosed` and `issuer` on success. A mismatched nonce returns `valid: false` with a nonce-binding reason.
+**Response:** verification envelope plus `disclosed`, `issuer` and `holderDid` on success. A mismatched nonce returns `valid: false` with a nonce-binding reason.
 
-## 11. Examples
+## 11. Standards status
+
+### `GET /api/v1/standards`
+
+Returns machine-readable interoperability status: DID methods, eIDAS connector configuration, BSI profile identifier, TON read-only mode and Notcoin configuration. It does not return secrets or internal endpoint URLs.
+
+## 12. BSI policy check
+
+### `POST /api/v1/standards/bsi/check`
+
+**Body**
+
+| Field | Type | Required | Bounds |
+| --- | --- | --- | --- |
+| `algorithms` | array | Yes | 1–64 entries |
+| `algorithms[].algorithm` | string | Yes | 1–120 chars |
+| `algorithms[].keyBits` | integer | No | 1–1,000,000 |
+| `algorithms[].mode` | string | No | ≤40 chars |
+
+**Response:** `{ profile, compliant, findings[], disclaimer, requestId }`. `compliant` is false when any finding is `forbidden` or `unknown`. This is a policy mapping, not BSI certification.
+
+## 13. eIDAS connector
+
+### `POST /api/v1/standards/eidas/validate`
+
+**Body**
+
+| Field | Type | Required | Bounds |
+| --- | --- | --- | --- |
+| `format` | enum | Yes | `xades`, `pades`, `cades`, `jades` |
+| `document` | string | Yes | 1–65,536 chars (base64) |
+| `signature` | string | Yes | 1–16,384 chars (base64) |
+| `chain` | string[] | No | ≤8 base64 certificates, each ≤32,768 chars |
+
+Forwards the artifacts to the QTSP service configured by `RIVICQ_EIDAS_VALIDATION_URL`. Returns 503 `EIDAS_NOT_CONFIGURED` when no endpoint is configured, and 502 `EIDAS_UPSTREAM_ERROR` on timeout or invalid upstream response. `accepted: true` means only that the upstream returned HTTP 2xx; it is not a local eIDAS verdict.
+
+## 14. TON account observation
+
+### `GET /api/v1/web3/ton/account?address=<address>`
+
+Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Returns the normalised address, observed status, nanoTON balance, Notcoin status and `ownershipProven: false`. Read-only: no signing, payment, custody or ownership proof.
+
+## 15. Examples
 
 ### curl
 
@@ -307,7 +351,7 @@ const result = await client.verifyKnowledge(publicKey, message, proof);
 
 See `SDK_GUIDE.md`.
 
-## 12. Versioning and compatibility
+## 16. Versioning and compatibility
 
 - API version is in the path (`/api/v1`).
 - Fields may be added to responses within v1; clients must ignore unknown fields.
@@ -315,7 +359,7 @@ See `SDK_GUIDE.md`.
 - Algorithm and artifact `version` fields are independent of the platform version.
 - No deprecation policy has been exercised yet; assume evaluation-grade stability.
 
-## 13. What this API is not
+## 17. What this API is not
 
 - Not an identity provider.
 - Not a certificate authority.
@@ -323,3 +367,5 @@ See `SDK_GUIDE.md`.
 - Not an audit log (nothing is persisted).
 - Not an authorisation boundary (no auth).
 - Not an on-chain gateway.
+- Not an eIDAS certification or trust-list validator.
+- Not a TON ownership proof or payment service.

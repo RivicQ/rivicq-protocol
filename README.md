@@ -34,6 +34,10 @@ It is not a blockchain, a token, a compliance certification, an identity provide
 | Merkle inclusion | Poseidon BN254, up to 4096 leaves in core | **Implemented** |
 | Envelope encryption | ECIES P-256 + HKDF-SHA-256 + AES-256-GCM | **Implemented** |
 | Selective disclosure | Merkleized attributes, ECDSA issuer, Schnorr holder proof | **Experimental** |
+| DID identity binding | did:key secp256k1, DID documents, holder DID in signed credential | **Implemented** |
+| eIDAS connector | Configurable external QTSP validation proxy | **Experimental** |
+| BSI TR-02102 mapping | Algorithm policy checker, not certification | **Experimental** |
+| TON / Notcoin | Address validation, read-only account/jetton observation | **Experimental** |
 | MiMC permutation | RivicQ MiMC-7-style, not circomlib-compatible | **Experimental** |
 | Groth16 / zk-SNARK circuits | — | **Planned** |
 | On-chain verification | — | **Legacy prototype only, unsupported** |
@@ -66,6 +70,8 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 | `npm run typecheck` | Typecheck all workspaces |
 | `npm run test:all` | Run all workspace tests |
 | `npm run lint` | Lint the web app |
+| `npm run cf:build --workspace @rivicq/web` | Build the Cloudflare Workers bundle via OpenNext |
+| `npm run cf:preview --workspace @rivicq/web` | Preview the Worker locally |
 
 ## Product surface
 
@@ -75,9 +81,10 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 - `/explorer` — raw API envelopes and verdicts
 - `/merkle` — build trees and inclusion proofs
 - `/identity` — demo credential issue/present/verify
+- `/standards` — DID, eIDAS, BSI, TON/Notcoin interop
 - `/demo` — four guided workflows
 - `/playground` — live API console with samples
-- `/docs` — 16 documents, rendered from this repository
+- `/docs` — 17 documents, rendered from this repository
 - `/security` — model, threats, limitations, disclosure
 - `/account` — local-only inventory and activity
 - `/api` — endpoint reference
@@ -95,12 +102,17 @@ POST /api/v1/merkle/build
 POST /api/v1/merkle/verify
 POST /api/v1/credentials/issue-demo
 POST /api/v1/credentials/verify
+GET  /api/v1/standards
+POST /api/v1/standards/bsi/check
+POST /api/v1/standards/eidas/validate
+GET  /api/v1/web3/ton/account
 ```
 
 - 96 KiB body cap, 60 requests/minute per instance.
 - Consistent error envelope with `requestId`.
 - No authentication in v0.1.0; `x-api-key` is not enforced.
 - No persistence. Nothing is stored server-side.
+- eIDAS and TON routes depend on external services and refuse or degrade honestly when unconfigured.
 
 Full schemas: [docs/API_REFERENCE.md](docs/API_REFERENCE.md). Typed client: `@rivicq/protocol-sdk`.
 

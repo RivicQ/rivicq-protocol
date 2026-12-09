@@ -60,6 +60,13 @@ export async function GET(request: Request) {
             proofSystem: 'None — experimental primitive',
           },
           {
+            id: 'did:key:secp256k1',
+            name: 'DID identity binding',
+            status: 'implemented',
+            assumption: 'Canonical secp256k1 key encoding and base58btc multibase; DID binding is not legal identity.',
+            proofSystem: 'None — identifier binding',
+          },
+          {
             id: 'groth16',
             name: 'Groth16 zk-SNARK',
             status: 'planned',
@@ -78,6 +85,9 @@ export async function GET(request: Request) {
           'Proof generation runs in the client; the API verifies artifacts and does not hold private witnesses.',
           'The legacy crosschain-hub prototype is not part of this API surface.',
           'No post-quantum construction is claimed in this release.',
+          'eIDAS validation is performed only by a configured external QTSP service; this API does not certify compliance.',
+          'BSI TR-02102 support is an algorithm policy mapping, not BSI certification or approval.',
+          'TON and Notcoin support is read-only observation and does not prove wallet ownership or authorise transfers.',
         ],
       },
       { requestId },

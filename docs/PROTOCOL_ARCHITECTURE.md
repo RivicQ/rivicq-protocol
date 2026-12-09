@@ -202,7 +202,20 @@ Legacy `helm/`, `terraform/`, `Dockerfile.enterprise` and `crosschain-hub` artif
 - **No on-chain component** in this release. Legacy on-chain code is not part of the verified surface.
 - **Session-only keys** keep the demo simple and avoid key custody claims. Production key management is a roadmap item.
 
-## 12. Related documents
+## 12. Standards and Web3 boundary
+
+The interoperability layer follows the same witness and trust rules as the core:
+
+- DID derivation, DID parsing and DID document construction are local, deterministic functions over a public holder key. No private key or vault material is involved.
+- Credential `holderDid` is derived from the holder public key, included in the issuer signature and re-checked by the verifier. An unrelated DID makes the presentation invalid.
+- eIDAS is an outbound proxy boundary. The API validates request shape and size, forwards artifacts to a configured QTSP endpoint and marks the result external. It does not parse trust lists, certificate chains or qualified status.
+- BSI TR-02102 support is a pure policy function over algorithm names and key sizes. It runs locally and returns findings plus a disclaimer.
+- TON address validation is local. Account and Notcoin data cross a public API boundary and are labelled read-only observations, never proof of wallet control.
+- Cloudflare Workers is a deployment target for the same Next.js app. It does not change the protocol trust model; it changes rate-limiter scope and outbound networking behaviour.
+
+None of these integrations create certification, custody, payment or production identity assurance.
+
+## 13. Related documents
 
 - `PROOF_LIFECYCLE.md`
 - `SECURITY_MODEL.md`
@@ -210,3 +223,4 @@ Legacy `helm/`, `terraform/`, `Dockerfile.enterprise` and `crosschain-hub` artif
 - `FEATURE_IMPLEMENTATION_MATRIX.md`
 - `PROTOCOL_DEPLOYMENT.md`
 - `PROTOCOL_AUDIT.md`
+- `STANDARDS_INTEGRATION.md`

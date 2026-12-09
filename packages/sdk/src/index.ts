@@ -75,6 +75,91 @@ export interface MerkleBuildResponse {
   requestId: string;
 }
 
+export interface StandardsResponse {
+  standard: {
+    did: {
+      methods: Array<{
+        method: string;
+        status: 'implemented' | 'experimental' | 'planned';
+        keyType: string;
+        multibase: string;
+        credentialBinding: boolean;
+      }>;
+      didWeb: { status: 'implemented' | 'experimental' | 'planned'; purpose: string };
+    };
+    eidas: {
+      status: 'configured' | 'unconfigured' | 'invalid-configuration';
+      timeoutMs: number;
+      hasApiKey: boolean;
+      mode: string;
+      disclaimer: string;
+    };
+    bsi: { profile: string; status: string; disclaimer: string };
+    web3: {
+      ton: {
+        readOnly: boolean;
+        endpoint: string;
+        hasApiKey: boolean;
+        notcoin: { status: string };
+        disclaimer: string;
+      };
+      notcoin: { status: string };
+    };
+    credentials: { presentationAlgorithm: string; holderDidBinding: boolean };
+  };
+  requestId: string;
+}
+
+export interface BsiFindingResponse {
+  algorithm: string;
+  status: 'recommended' | 'acceptable' | 'warning' | 'forbidden' | 'unknown';
+  reason: string;
+}
+
+export interface BsiCheckResponse {
+  profile: string;
+  compliant: boolean;
+  findings: BsiFindingResponse[];
+  disclaimer: string;
+  requestId: string;
+}
+
+export interface EidasValidateResponse {
+  configured: true;
+  external: true;
+  upstreamStatus: number;
+  accepted: boolean;
+  body: unknown;
+  disclaimer: string;
+  requestId: string;
+}
+
+export interface TonAccountResponse {
+  address: {
+    input: string;
+    workchain: number;
+    bounceable: boolean;
+    testnet: boolean;
+  };
+  account: {
+    address: string;
+    status: string;
+    balanceNano?: string;
+    lastTransactionLt?: string;
+    codeHash?: string;
+    dataHash?: string;
+  };
+  notcoin:
+    | { status: 'unconfigured' | 'configured' | 'unavailable'; jetton?: string }
+    | { status: 'observed'; owner: string; jetton: string; walletAddress?: string; balance?: string; unit: string };
+  verification: {
+    mode: 'read-only-observation';
+    ownershipProven: false;
+    disclaimer: string;
+  };
+  requestId: string;
+}
+
 export class RivicQClient {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
@@ -170,7 +255,10 @@ export class RivicQClient {
     });
   }
 
-  verifyCredential(presentation: CredentialPresentation, nonce: string): Promise<VerificationResponse & { disclosed?: Record<string, string> }> {
+  verifyCredential(
+    presentation: CredentialPresentation,
+    nonce: string,
+  ): Promise<VerificationResponse & { disclosed?: Record<string, string>; holderDid?: string }> {
     return this.request('/api/v1/credentials/verify', {
       method: 'POST',
       body: JSON.stringify({ presentation, nonce }),
@@ -179,6 +267,7 @@ export class RivicQClient {
 
   issueDemoCredential(input: {
     holderPublicKey: string;
+    holderDid?: string;
     attributes: Array<{ name: string; value: string | number | boolean }>;
     schema?: string;
   }): Promise<{ credential: Credential; vault: AttributeVaultEntry[]; warning: string; requestId: string }> {
@@ -186,6 +275,33 @@ export class RivicQClient {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  }
+
+  getStandards(): Promise<StandardsResponse> {
+    return this.request('/api/v1/standards');
+  }
+
+  checkBsi(algorithms: Array<{ algorithm: string; keyBits?: number; mode?: string }>): Promise<BsiCheckResponse> {
+    return this.request('/api/v1/standards/bsi/check', {
+      method: 'POST',
+      body: JSON.stringify({ algorithms }),
+    });
+  }
+
+  validateEidas(input: {
+    format: 'xades' | 'pades' | 'cades' | 'jades';
+    document: string;
+    signature: string;
+    chain?: string[];
+  }): Promise<EidasValidateResponse> {
+    return this.request('/api/v1/standards/eidas/validate', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  }
+
+  getTonAccount(address: string): Promise<TonAccountResponse> {
+    return this.request(`/api/v1/web3/ton/account?address=${encodeURIComponent(address)}`);
   }
 }
 

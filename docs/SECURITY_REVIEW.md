@@ -1,6 +1,6 @@
 # Internal Security Review — v0.1.0-rc.1
 
-**Date:** 2026-12-08
+**Date:** 2026-12-09
 **Reviewers:** RivicQ internal engineering
 **Status:** Internal review only. **This is not a third-party security audit.**
 **Scope:** New platform code (`packages/core`, `packages/sdk`, `apps/web`). Legacy `crosschain-hub/` is covered separately by `PROTOCOL_AUDIT.md` and was not remediated.
@@ -18,7 +18,7 @@
 - Manual code review of every module in `packages/core`.
 - Manual review of all `/api/v1` route handlers, shared wrapper, logger, rate limiter and issuer configuration.
 - Review of client components that handle witnesses.
-- Automated positive and negative tests via Vitest (26 tests at review time).
+- Automated positive and negative tests via Vitest (36 tests after standards additions).
 - TypeScript strict-mode type checking across the web app and core.
 - Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.
 - Build verification of the Next.js application.
@@ -141,7 +141,7 @@ Core test files:
 - `packages/core/src/primitives.test.ts` — field canonicalisation, Poseidon/MiMC sanity, commitment openings, Merkle construction/inclusion/tamper.
 - `packages/core/src/protocol.test.ts` — knowledge proofs (valid, wrong message/key/response/challenge), range proofs (valid, tampered branch, wrong context), ECIES (round trip, wrong key, AAD tamper), credentials (issuance, selective disclosure, wrong holder, tampered value, nonce binding, issuer allowlist).
 
-Result: **26 tests passing** at review time. The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.
+Result: **36 tests passing** after standards additions (26 at original review time). The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.
 
 ## 6. Manual tamper evidence
 
@@ -198,9 +198,9 @@ Additional adjustments:
 Verification after remediation:
 
 - `npm run typecheck` — passes across all workspaces.
-- `npm run test:all` — 26 tests passing.
+- `npm run test:all` — 36 tests passing.
 - `npm run lint` — passes.
-- `npm run build` — passes (Next.js 16.5.1, 32 routes).
+- `npm run build` — passes (Next.js 16.5.1, 33 routes); OpenNext Cloudflare build passes.
 - `npm audit --omit=dev --audit-level=high` — 0 vulnerabilities.
 - Runtime smoke: health, docs and studio routes return 200; malformed proof returns `valid: false`.
 - Container build and scan: **not verified** (Docker daemon unavailable in the release environment).
@@ -211,10 +211,33 @@ Residual dependency caveats:
 - The dependency upgrade was not independently audited.
 - CSP and HSTS remain open items (F-10).
 
-## 11. Related documents
+## 11. Post-review standards additions
+
+The following surfaces were added after the original review:
+
+- **DID (`did:key`).** Strict base58btc/multicodec parsing, canonical point validation, DID document construction, did:web identifier construction, and credential `holderDid` binding. Added positive and tamper tests. Residual risk: no HTTP resolver, key rotation or DID hosting.
+- **eIDAS connector.** Bounded external proxy with timeout, response size cap and explicit 503 when unconfigured. Residual risk: upstream service trust and interpretation; RivicQ performs no local trust-list or qualified-signature validation.
+- **BSI TR-02102 mapping.** Pure policy function with explicit disclaimer. Residual risk: table completeness and drift with BSI revisions; it is not certification.
+- **TON/Notcoin.** Local address parsing with CRC16; read-only observation through a public API. Residual risk: public endpoint availability, no ownership proof, no TON Connect verification.
+- **Cloudflare Workers.** OpenNext build verified locally; deployment unverified. Residual risk: per-isolate rate limiting and outbound networking configuration.
+
+Verification after these additions:
+
+- `npm run typecheck` — passes.
+- `npm run test:all` — 36 tests passing.
+- `npm run lint` — passes.
+- `npm run build` — 33 routes.
+- `npm run cf:build --workspace @rivicq/web` — OpenNext build completes.
+- `GET /api/v1/standards` — 200 with unconfigured eIDAS and Notcoin.
+- `POST /api/v1/standards/bsi/check` — returns findings and disclaimer.
+- `POST /api/v1/standards/eidas/validate` — 503 `EIDAS_NOT_CONFIGURED`.
+- `GET /api/v1/web3/ton/account` — live public TON observation returns `ownershipProven: false`.
+
+## 12. Related documents
 
 - `SECURITY_MODEL.md`
 - `THREAT_MODEL.md`
 - `KNOWN_LIMITATIONS.md`
 - `PROTOCOL_AUDIT.md`
 - `GO_LIVE_CHECKLIST.md`
+- `STANDARDS_INTEGRATION.md`

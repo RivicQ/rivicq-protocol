@@ -19,6 +19,7 @@ import {
   utf8ToBytes,
 } from './encoding';
 import { fail } from './errors';
+import { keyPairToDidKey, parseDidKey } from './did';
 
 export const CREDENTIAL_TYPE = 'RivicQAttributeCredential';
 export const CREDENTIAL_VERSION = 1;
@@ -40,6 +41,7 @@ export interface Credential {
   issuerPublicKey: string;
   issuedAt: string;
   holderPublicKey: string;
+  holderDid: string;
   attributesRoot: string;
   attributeNames: string[];
   schema: string;
@@ -70,12 +72,14 @@ export interface CredentialVerificationResult {
   reason?: string;
   disclosed?: Record<string, string>;
   issuer?: string;
+  holderDid?: string;
 }
 
 export interface IssueCredentialInput {
   issuerPrivateKey: string;
   issuerId: string;
   holderPublicKey: string;
+  holderDid?: string;
   attributes: Array<{ name: string; value: string | number | boolean }>;
   schema?: string;
   issuedAt?: string;
@@ -121,6 +125,7 @@ function signingPayload(credential: Omit<Credential, 'signature'>): string {
     issuerPublicKey: credential.issuerPublicKey,
     issuedAt: credential.issuedAt,
     holderPublicKey: credential.holderPublicKey,
+    holderDid: credential.holderDid,
     attributesRoot: credential.attributesRoot,
     attributeNames: credential.attributeNames,
     schema: credential.schema,
@@ -182,6 +187,12 @@ export function issueCredential(input: IssueCredentialInput): IssuedCredential {
   const tree = PoseidonMerkleTree.fromLeaves(leaves);
   const attributeNames = vaultEntries.map((entry) => entry.name);
   const issuerKey = issuerPublicKey(privateKey);
+  const holderPublicKeyHex = '0x' + bytesToHex(holderPublicKey.toRawBytes(true));
+  const derivedDid = keyPairToDidKey(holderPublicKeyHex);
+  if (input.holderDid !== undefined && input.holderDid !== derivedDid) {
+    fail('CREDENTIAL_INVALID', 'holderDid does not match the supplied holder public key.');
+  }
+  const holderDid = derivedDid;
 
   const unsigned: Omit<Credential, 'signature'> = {
     type: CREDENTIAL_TYPE,
@@ -191,7 +202,8 @@ export function issueCredential(input: IssueCredentialInput): IssuedCredential {
       sha256Hex(
         canonicalJson({
           issuer: input.issuerId,
-          holder: '0x' + bytesToHex(holderPublicKey.toRawBytes(true)),
+          holder: holderPublicKeyHex,
+          holderDid,
           names: attributeNames,
           issuedAt,
         }),
@@ -200,6 +212,7 @@ export function issueCredential(input: IssueCredentialInput): IssuedCredential {
     issuerPublicKey: issuerKey,
     issuedAt,
     holderPublicKey: '0x' + bytesToHex(holderPublicKey.toRawBytes(true)),
+    holderDid: holderDid,
     attributesRoot: tree.root,
     attributeNames,
     schema: input.schema ?? 'rivicq.attributes.v1',
@@ -304,6 +317,11 @@ export function verifyCredentialPresentation(
     }
     if (typeof credential.issuer !== 'string' || typeof credential.id !== 'string') throw new Error('Credential metadata is invalid.');
     if (typeof credential.issuerPublicKey !== 'string') throw new Error('Credential issuer key is missing.');
+    if (typeof credential.holderPublicKey !== 'string') throw new Error('Credential holder key is missing.');
+    if (typeof credential.holderDid !== 'string') throw new Error('Credential holder DID is missing.');
+    if (parseDidKey(credential.holderDid).publicKey !== credential.holderPublicKey) {
+      throw new Error('Credential holder DID does not bind the holder public key.');
+    }
     if (!Array.isArray(credential.attributeNames) || credential.attributeNames.length === 0) {
       throw new Error('Credential attribute list is invalid.');
     }
@@ -351,6 +369,7 @@ export function verifyCredentialPresentation(
       valid: true,
       disclosed: disclosedMap,
       issuer: credential.issuer,
+      holderDid: credential.holderDid,
     };
   } catch (error) {
     return { valid: false, reason: error instanceof Error ? error.message : 'Invalid credential presentation.' };

@@ -98,6 +98,7 @@ export const apiEndpoints: ApiEndpoint[] = [
     body: JSON.stringify(
       {
         holderPublicKey: '0x02…holder secp256k1 public key',
+        holderDid: 'did:key:z… (optional; must match the holder key)',
         attributes: [
           { name: 'country', value: 'DE' },
           { name: 'membershipTier', value: 'gold' },
@@ -111,13 +112,51 @@ export const apiEndpoints: ApiEndpoint[] = [
     notes: 'DEMO ONLY. The response contains private witness material (the vault). Do not persist or log it; never use this key in production.',
   },
   {
+    id: 'standards',
+    method: 'GET',
+    path: '/api/v1/standards',
+    title: 'Standards status',
+    summary: 'Machine-readable DID methods, eIDAS configuration state, BSI profile and TON/Notcoin options. No secrets are returned.',
+    response: 'standard { did, eidas, bsi, web3, credentials }, requestId',
+    notes: 'eIDAS and Notcoin configuration state only; endpoint URLs and keys are never exposed.',
+  },
+  {
+    id: 'standards-bsi',
+    method: 'POST',
+    path: '/api/v1/standards/bsi/check',
+    title: 'BSI TR-02102 check',
+    summary: 'Maps algorithm names and optional key sizes to recommended, acceptable, warning, forbidden or unknown findings.',
+    body: JSON.stringify({ algorithms: [{ algorithm: 'AES-256-GCM', keyBits: 256 }, { algorithm: 'schnorr-secp256k1-sha256' }] }, null, 2),
+    response: 'profile, compliant, findings[], disclaimer, requestId',
+    notes: 'Policy mapping only. Not BSI certification or approval.',
+  },
+  {
+    id: 'standards-eidas',
+    method: 'POST',
+    path: '/api/v1/standards/eidas/validate',
+    title: 'eIDAS external validation',
+    summary: 'Forwards XAdES/PAdES/CAdES/JAdES artifacts to the configured QTSP validation service and returns an external-marked result.',
+    body: JSON.stringify({ format: 'xades', document: 'AA==', signature: 'AA==' }, null, 2),
+    response: 'configured, external, upstreamStatus, accepted, body, disclaimer, requestId',
+    notes: 'Requires RIVICQ_EIDAS_VALIDATION_URL. Returns 503 EIDAS_NOT_CONFIGURED without it. accepted means upstream 2xx, not local validation.',
+  },
+  {
+    id: 'ton-account',
+    method: 'GET',
+    path: '/api/v1/web3/ton/account?address=EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N',
+    title: 'TON account observation',
+    summary: 'Validates a TON address and observes public account state and optional Notcoin jetton balance. Read-only.',
+    response: 'address, account, notcoin, verification { mode, ownershipProven: false }, requestId',
+    notes: 'No signing, payment, custody or TON Connect ownership proof. Notcoin requires RIVICQ_NOTCOIN_JETTON_MASTER.',
+  },
+  {
     id: 'credentials-verify',
     method: 'POST',
     path: '/api/v1/credentials/verify',
     title: 'Verify credential presentation',
     summary: 'Verifies the issuer signature, selected Merkle openings, holder proof and verifier nonce binding.',
     body: JSON.stringify({ presentation: { algorithm: 'rivicq-selective-disclosure-v1', version: 1, disclosed: [], nonce: '…' }, nonce: '…' }, null, 2),
-    response: 'valid, reason?, disclosed?, issuer?, requestId, verificationMs, engine',
+    response: 'valid, reason?, disclosed?, issuer?, holderDid?, requestId, verificationMs, engine',
     notes: 'The default deployment trusts only the demo issuer key. Nonce comparison is enforced server-side.',
   },
 ];
@@ -127,6 +166,7 @@ export const apiGroups = [
   { title: 'Proof verification', ids: ['verify-knowledge', 'verify-range', 'verify-commitment'] },
   { title: 'Merkle', ids: ['merkle-build', 'merkle-verify'] },
   { title: 'Credentials', ids: ['credentials-issue-demo', 'credentials-verify'] },
+  { title: 'Standards & Web3', ids: ['standards', 'standards-bsi', 'standards-eidas', 'ton-account'] },
 ];
 
 export const commonHeaders = [

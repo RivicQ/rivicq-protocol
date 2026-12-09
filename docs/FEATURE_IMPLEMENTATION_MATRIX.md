@@ -26,7 +26,13 @@
 | Authentication / RBAC | No | No | No | No | No | Planned | `x-api-key` reserved, unenforced |
 | Persistence / audit trail | No | No | No | No | No | Planned | Stateless by design in v0.1.0 |
 | Shared rate limiting | No | No | No | No | No | Planned | Per-instance token bucket only |
-| eIDAS integration | No | No | No | No | No | Legacy | Legacy field checks are not verification |
+| DID did:key (secp256k1) | Yes | Status only | `/standards` | — | Positive + tamper | Implemented | Parse, derive, resolve, DID document |
+| Credential holder DID binding | Yes | `/credentials/issue-demo` | Identity Workbench | `issueDemoCredential` | Positive + tamper | Experimental | `holderDid` is signed and checked |
+| eIDAS connector | No | `/standards/eidas/validate` | `/standards` | `validateEidas` | Config/negative | Experimental | External QTSP service required; not local validation |
+| BSI TR-02102 policy check | Yes | `/standards/bsi/check` | `/standards` | `checkBsi` | Positive | Experimental | Algorithm mapping, not certification |
+| TON address validation | Yes | `/web3/ton/account` | `/standards` | `getTonAccount` | Positive + tamper | Implemented | CRC16, base64url, workchain checks |
+| TON account observation | No | `/web3/ton/account` | `/standards` | `getTonAccount` | Live smoke | Experimental | Public API dependency; read-only |
+| Notcoin jetton observation | No | `/web3/ton/account` | `/standards` | `getTonAccount` | Config-gated | Experimental | Requires jetton master env; read-only |
 
 ## 2. Web experience
 
@@ -45,6 +51,7 @@
 | `/docs/[slug]` | Rendered Markdown docs | No | None | Implemented |
 | `/api` | Endpoint reference with examples | No | None | Implemented |
 | `/security` | Security model, threat model, limitations, disclosure | No | None | Implemented |
+| `/standards` | DID, eIDAS connector, BSI mapping, TON/Notcoin lookup | Standards/TON endpoints | None | Implemented |
 | `/account` | Local-only inventory and aggregate activity | No | Local only | Implemented |
 | `/legal` | Licensing map and notices | No | None | Implemented |
 
@@ -61,6 +68,10 @@
 | `/api/v1/merkle/verify` | POST | None | Yes | 96 KiB | Implemented |
 | `/api/v1/credentials/issue-demo` | POST | None | Yes | 96 KiB | Experimental (demo) |
 | `/api/v1/credentials/verify` | POST | None | Yes | 96 KiB | Experimental |
+| `/api/v1/standards` | GET | None | Yes | n/a | Implemented |
+| `/api/v1/standards/bsi/check` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/standards/eidas/validate` | POST | None | Yes | 96 KiB | Experimental (config-gated) |
+| `/api/v1/web3/ton/account` | GET | None | Yes | n/a | Experimental (read-only) |
 
 There is no authentication, no per-key quota and no tenant separation.
 
@@ -77,6 +88,10 @@ There is no authentication, no per-key quota and no tenant separation.
 | `verifyMerkleProof(proof)` | `POST /merkle/verify` | Yes |
 | `issueDemoCredential(input)` | `POST /credentials/issue-demo` | Yes |
 | `verifyCredential(presentation, nonce)` | `POST /credentials/verify` | Yes |
+| `getStandards()` | `GET /standards` | Yes |
+| `checkBsi(algorithms)` | `POST /standards/bsi/check` | Yes |
+| `validateEidas(input)` | `POST /standards/eidas/validate` | Yes |
+| `getTonAccount(address)` | `GET /web3/ton/account` | Yes |
 | Local generation helpers | n/a (use core) | Not in SDK |
 
 The SDK is source-only in this release; it is not published to npm. `apiKey` is sent as `x-api-key` but unenforced.
@@ -86,11 +101,12 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 | Area | State |
 | --- | --- |
 | TypeScript strict mode | Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1) |
-| Core unit tests | 26 passing (positive and negative) |
+| Core unit tests | 36 passing (positive and negative) |
 | Web end-to-end tests | None |
 | Property-based/fuzz tests | None |
 | Lint | Passing (ESLint 10, flat config) |
-| Production build | Passing (Next.js 16.5.1, 32 routes) |
+| Production build | Passing (Next.js 16.5.1, 33 routes) |
+| Cloudflare Workers build | Passing via OpenNext 1.20.20; deploy not executed (no credentials) |
 | Container image | New Dockerfile provided; not built (Docker unavailable in release environment) |
 | CI | Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch |
 | Dependency scanning | `npm audit --omit=dev`: 0 vulnerabilities; CodeQL, Gitleaks, Trivy and SBOM configured in CI |
@@ -102,9 +118,11 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 
 - Groth16, PLONK, halo2 or any general circuit proof.
 - Post-quantum cryptography.
-- Production identity proofing or eIDAS integration.
+- Production identity proofing, local eIDAS trust-list validation or qualified-signature determination.
+- BSI certification or approval; only an algorithm policy mapping is present.
 - Regulatory certification (GDPR/BaFin/SOC 2/ISO 27001).
 - On-chain proofs or token transfer.
+- TON wallet ownership proofs, TON Connect verification, payments, custody or Notcoin claims.
 - Accounts, billing, teams or RBAC.
 - Credential revocation, expiry or status checks.
 - Server-side audit logs or analytics.

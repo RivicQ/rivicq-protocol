@@ -29,6 +29,10 @@
 - **No holder authentication.** A credential is bound to a holder public key, but nothing proves the presenter is a real person or the intended subject.
 - **No verifier authentication.** Any client can call the public API; the SDK’s `apiKey` is sent but not enforced.
 - **Issuer allowlist is deployment configuration.** A misconfigured deployment can trust the wrong issuers. There is no transparency log.
+- **DID support is deliberately narrow.** Only did:key derivation/resolution and did:web document construction exist. There is no HTTP DID resolver, DID registry, key rotation, DIDComm, wallet integration or resolution caching.
+- **eIDAS is an external-service connector, not local validation.** The platform does not parse certificate chains, download trust lists, check revocation or determine qualified status. Without a QTSP endpoint and contract, the route returns 503.
+- **BSI mapping is not certification.** The TR-02102 checker is a small policy table. It does not cover every algorithm, does not track document revisions automatically and cannot establish compliance.
+- **secp256k1 is a BSI warning item.** The checker deliberately warns for the curve used throughout the protocol. This is a risk decision, not a clean bill of health.
 
 ## 4. Protocol and data handling
 
@@ -75,6 +79,9 @@
 - **No SLA, monitoring stack, alerting or on-call runbook** in this repository.
 - **Staging and production are not provisioned.** Deployment has never been executed from this release.
 - **Container image is provided but not scanned or signed** in this release.
+- **TON support is read-only.** Account and jetton balances come from a public TON API. There is no TON Connect signature verification, transaction signing, payment, custody or cryptographic ownership proof.
+- **Notcoin requires explicit configuration.** Without `RIVICQ_NOTCOIN_JETTON_MASTER`, Notcoin checks are unconfigured. Public TON endpoints are rate-limited and outside any SLA.
+- **Cloudflare Workers is build-verified, deploy-unverified.** The OpenNext build passes locally, but no Worker has been deployed. The in-memory rate limiter is per isolate and weaker than on a Node server; use Cloudflare rate limiting or a shared store before production.
 - **No backup/restore policy.** There is no server-side data store, but platform logs and configuration still need an operator-owned policy.
 
 ## 7. Product surface

@@ -26,18 +26,18 @@ const config: Config = {
         info: 'var(--info)',
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+        sans: ['var(--font-sans)', 'Figtree', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '1rem' }],
       },
       boxShadow: {
-        glow: '0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 40px -12px rgba(124, 92, 255, 0.35)',
+        glow: '0 0 0 1px rgba(129, 74, 200, 0.3), 0 8px 40px -12px rgba(130, 81, 243, 0.4)',
         panel: '0 1px 0 0 rgba(255,255,255,0.03) inset, 0 24px 48px -24px rgba(0,0,0,0.8)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #7c5cff 0%, #4b2ed9 100%)',
+        'brand-gradient': 'linear-gradient(135deg, #8251f3 0%, #402458 100%)',
         'panel-gradient': 'linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%)',
       },
       animation: {

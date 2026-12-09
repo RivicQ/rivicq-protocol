@@ -215,3 +215,36 @@ See `GO_LIVE_CHECKLIST.md`.
 - `THREAT_MODEL.md`
 - `GO_LIVE_CHECKLIST.md`
 - `KNOWN_LIMITATIONS.md`
+
+
+## 10. Cloudflare Workers via OpenNext
+
+The web application can be adapted for Cloudflare Workers with `@opennextjs/cloudflare`.
+
+**Files**
+
+- `apps/web/open-next.config.ts`
+- `apps/web/wrangler.jsonc`
+- `.github/workflows/deploy-cloudflare.yml`
+
+**Commands**
+
+```bash
+npm run cf:build --workspace @rivicq/web
+npm run cf:preview --workspace @rivicq/web
+npm run cf:deploy --workspace @rivicq/web
+```
+
+**Requirements**
+
+- Cloudflare account with Workers enabled.
+- `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for deployment.
+- Attach `protocol.rivicq.com` as a custom domain after the zone is active. Do not replace the separate `rivicq.com` marketing site.
+- Put `RIVICQ_TRUSTED_ISSUER_KEYS`, `RIVICQ_EIDAS_*`, `RIVICQ_TON_*` and `RIVICQ_NOTCOIN_JETTON_MASTER` in Worker secrets/vars as appropriate.
+
+**Operational caveats**
+
+- The in-memory rate limiter is per isolate. Use Cloudflare rate limiting or a shared store for production.
+- eIDAS and TON routes require outbound fetch and provider allowlisting.
+- The OpenNext build has been verified locally; no Worker has been deployed from this environment.
+- Review `STANDARDS_INTEGRATION.md` before enabling eIDAS or Notcoin paths.

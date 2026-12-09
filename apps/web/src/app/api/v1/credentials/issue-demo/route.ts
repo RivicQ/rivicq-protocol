@@ -9,6 +9,7 @@ const attributeValue = z.union([z.string().max(200), z.number().finite(), z.bool
 
 const schema = z.object({
   holderPublicKey: z.string().min(10).max(200),
+  holderDid: z.string().max(200).optional(),
   attributes: z
     .array(
       z.object({
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
       issuerPrivateKey: DEMO_ISSUER.privateKey,
       issuerId: DEMO_ISSUER.issuerId,
       holderPublicKey: parsed.holderPublicKey,
+      ...(parsed.holderDid ? { holderDid: parsed.holderDid } : {}),
       attributes: parsed.attributes,
       ...(parsed.schema ? { schema: parsed.schema } : {}),
     });

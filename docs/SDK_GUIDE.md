@@ -136,11 +136,12 @@ Build locally with `PoseidonMerkleTree` for up to 4096 leaves; the API build end
 ### 5.6 Demo credentials
 
 ```ts
-import { generateKeyPair } from '@rivicq/protocol-core';
+import { generateKeyPair, keyPairToDidKey } from '@rivicq/protocol-core';
 
 const holder = generateKeyPair();
 const issued = await client.issueDemoCredential({
   holderPublicKey: holder.publicKey,
+  holderDid: keyPairToDidKey(holder.publicKey), // optional; must match the key if supplied
   attributes: [
     { name: 'birthdate', value: '1990-01-01' },
     { name: 'country', value: 'NL' },
@@ -152,10 +153,35 @@ const issued = await client.issueDemoCredential({
 
 ```ts
 const result = await client.verifyCredential(presentation, nonce);
-// { valid, disclosed?, issuer?, reason?, requestId, verificationMs, engine }
+// { valid, disclosed?, issuer?, holderDid?, reason?, requestId, verificationMs, engine }
 ```
 
-The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification.
+The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification. Credentials issued by this release include a signed `holderDid`, and verification rejects a DID that does not resolve to `holderPublicKey`.
+
+### 5.7 Standards and Web3 observation
+
+```ts
+const standards = await client.getStandards();
+// DID methods, eIDAS configuration state, BSI profile, TON/Notcoin status
+
+const bsi = await client.checkBsi([
+  { algorithm: 'AES-256-GCM', keyBits: 256 },
+  { algorithm: 'schnorr-secp256k1-sha256' },
+]);
+// { profile, compliant, findings[], disclaimer, requestId }
+
+const eidas = await client.validateEidas({
+  format: 'xades',
+  document: '<base64>',
+  signature: '<base64>',
+});
+// Requires RIVICQ_EIDAS_VALIDATION_URL on the deployment.
+
+const ton = await client.getTonAccount('EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N');
+// Read-only account observation; ownershipProven is always false.
+```
+
+These methods are experimental integration surfaces. `validateEidas` throws `RivicQApiError` with `EIDAS_NOT_CONFIGURED` (503) when the deployment has no QTSP endpoint.
 
 ## 6. Generating artifacts alongside the SDK
 

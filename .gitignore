@@ -15,3 +15,8 @@ npm-debug.log*
 sbom.json
 trivy-results.sarif
 /tmp/
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars

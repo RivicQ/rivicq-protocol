@@ -83,3 +83,44 @@ export type {
   AttributeVaultEntry,
   CredentialVerificationResult,
 } from './credentials';
+
+export {
+  DID_KEY_METHOD,
+  DID_KEY_PREFIX,
+  SECP256K1_MULTICODEC,
+  keyToMultibase,
+  keyPairToDidKey,
+  parseDidKey,
+  didKeyToPublicKeyHex,
+  createDidKeyDocument,
+  didWebIdentifier,
+  createDidWebDocument,
+  didMatchesPublicKey,
+  assertDidBindsKey,
+  publicKeyBytesToMultibase,
+  multibaseToPublicKeyBytes,
+} from './did';
+export type { DidDocument, DidDocumentVerificationMethod } from './did';
+
+export {
+  BSI_PROFILE,
+  BSI_DISCLAIMER,
+  checkAlgorithm,
+  checkBsiPolicy,
+} from './bsi';
+export type {
+  AlgorithmInput,
+  BsiCheckResult,
+  BsiFinding,
+  BsiStatus,
+} from './bsi';
+
+export {
+  parseTonAddress,
+  isTonAddress,
+  tonAddressToRaw,
+  rawTonAddress,
+  rawTonAddressToFriendly,
+  tonCrc16,
+} from './ton';
+export type { ParsedTonAddress } from './ton';

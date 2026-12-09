@@ -40,7 +40,7 @@ export function Tabs({
               'inline-flex items-center gap-1.5 rounded-lg font-medium transition-colors',
               size === 'sm' ? 'h-7 px-2.5 text-2xs' : 'h-8 px-3 text-xs',
               selected
-                ? 'bg-primary/15 text-primary-strong shadow-[inset_0_0_0_1px_rgba(124,92,255,0.25)]'
+                ? 'bg-primary/15 text-primary-strong shadow-[inset_0_0_0_1px_rgba(129,74,200,0.3)]'
                 : 'text-muted hover:bg-white/[0.04] hover:text-ink',
             )}
           >

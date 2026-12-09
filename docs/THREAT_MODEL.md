@@ -40,6 +40,10 @@ Out of scope: legacy `crosschain-hub`, Solana/EVM programs, Helm/Terraform, host
 | `POST /api/v1/merkle/*` | Public | Field-element leaves / proofs |
 | `POST /api/v1/credentials/issue-demo` | Public | Issues demo credentials with a public key; returns vault |
 | `POST /api/v1/credentials/verify` | Public | Presentation + nonce |
+| `GET /api/v1/standards` | Public | Configuration state only; no secrets |
+| `POST /api/v1/standards/bsi/check` | Public | Algorithm names and optional key sizes |
+| `POST /api/v1/standards/eidas/validate` | Public / config-gated | Forwards documents to a configured QTSP |
+| `GET /api/v1/web3/ton/account` | Public | Address lookup; outbound TON API fetch |
 | Web UI forms | Public | Witness processed locally |
 | Browser `localStorage` | Same-origin | Aggregate activity only |
 | Build/deploy pipeline | Maintainer-only | Supply-chain surface |
@@ -56,6 +60,8 @@ There is no authenticated entry point in v0.1.0.
 | Impersonate an issuer | High for demo | High for real identity | Issuer allowlist; demo key explicitly untrusted | Anyone can mint demo credentials; no issuer authentication |
 | Spoof API via DNS/HTTP | Low with TLS | High | TLS assumed; HSTS not configured by the app | Operator must configure HSTS |
 | Forge a Schnorr proof | Very low under assumptions | Critical | Strict verification | Depends on curve/hash assumptions |
+| Substitute a holder DID | Medium | High | DID is derived from holder key, signed by issuer and re-checked | Requires issuer key compromise to forge |
+| Impersonate a QTSP endpoint | Low with TLS | High | Endpoint fixed by environment; response marked external | Operator must secure DNS/TLS and credentials |
 
 ### 4.2 Tampering
 
@@ -66,6 +72,8 @@ There is no authenticated entry point in v0.1.0.
 | Modify Merkle path/index | Structural checks + root recomputation | None identified |
 | Modify disclosed credential value | Leaf/path mismatch | None identified |
 | Modify credential metadata/signature | ECDSA verification fails | None identified |
+| Modify holderDid | Issuer signature and DID/key binding fail | None identified |
+| Poison TON upstream response | Untrusted display data only; no value action | Integrator must not treat it as ownership proof |
 | Modify ECIES ciphertext/AAD | AES-GCM authentication fails | None identified |
 | Modify JS bundle at rest | Subresource integrity not used; TLS + platform integrity | Compromised host can alter behaviour |
 | Modify logs | Operator trust | Operator-dependent |
@@ -89,6 +97,7 @@ There is no authenticated entry point in v0.1.0.
 | Verbose error leaks data | Bounded reasons; no body echo | Reason strings may reveal which check failed (acceptable) |
 | Timing side channels | Not assessed | Potential key/value leakage in hostile co-located settings |
 | Browser extensions | None | Full witness access possible |
+| QTSP/TON upstream sees forwarded data | Explicit external boundary; minimal fields forwarded | Subject to provider logging, retention and jurisdiction |
 
 ### 4.5 Denial of service
 
@@ -100,6 +109,9 @@ There is no authenticated entry point in v0.1.0.
 | Expensive Merkle builds | API caps 256 leaves; depth ≤16 | CPU bounded but non-trivial |
 | Credential issuance spam | Rate limit | Public endpoint remains abusable within limits |
 | Log flooding | Rate limit | Operator-level |
+| Slow or malicious QTSP | 10 s timeout; 512 KiB response cap; 502 on failure | Provider can still delay within timeout |
+| TON API abuse/poisoning | Fixed address format; outbound endpoint configured; response cap | Public endpoint is rate-limited and untrusted |
+| Worker isolate bypasses rate limit | Per-isolate limiter acknowledged | Use platform rate limiting or shared store |
 
 ### 4.6 Elevation of privilege
 

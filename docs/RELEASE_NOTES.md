@@ -1,6 +1,6 @@
 # Release Notes — v0.1.0-rc.1
 
-**Date:** 2026-12-08
+**Date:** 2026-12-09
 **Platform version:** 0.1.0
 **Stage:** Release Candidate
 **License:** MIT (new platform); legacy `crosschain-hub/` remains enterprise-licensed
@@ -21,7 +21,13 @@ This release introduces RivicQ Protocol as a standalone, inspectable product. It
 - Stateless `/api/v1` verification API with strict parsing, body caps and rate limiting.
 - Full product surface: architecture explorer, Proof Studio, verification explorer, Merkle workbench, identity workbench, guided demo, playground, docs, security, account centre and legal pages.
 - Internal audit of the legacy prototype with file/line evidence.
-- 26 core tests focused on valid and tampered paths.
+- 36 core tests focused on valid and tampered paths, including DID, BSI policy and TON address cases.
+- `did:key` support over secp256k1 with DID documents and holder DID binding in credentials.
+- Configurable external eIDAS/QTSP validation connector (503 until configured).
+- BSI TR-02102-1 algorithm policy mapping; explicitly not a certification.
+- Read-only TON account observation and optional Notcoin jetton observation.
+- Cloudflare Workers build via OpenNext, plus deployment workflow.
+- Visual system refreshed to the RivicQ palette and Figtree typography.
 - Clear separation from the legacy `crosschain-hub` prototype and from RivicQ CSPM/EaaS.
 
 ## 3. New packages
@@ -45,6 +51,10 @@ Endpoints:
 - `POST /api/v1/merkle/verify`
 - `POST /api/v1/credentials/issue-demo`
 - `POST /api/v1/credentials/verify`
+- `GET /api/v1/standards`
+- `POST /api/v1/standards/bsi/check`
+- `POST /api/v1/standards/eidas/validate`
+- `GET /api/v1/web3/ton/account`
 
 Characteristics:
 
@@ -72,12 +82,12 @@ The legacy code remains for provenance only, is excluded from the new build, and
 
 ## 6. Documentation
 
-Sixteen documents are shipped, including:
+Seventeen documents are shipped, including:
 
 - `PRODUCT_OVERVIEW`, `PROTOCOL_ARCHITECTURE`, `PROOF_LIFECYCLE`
 - `SECURITY_MODEL`, `THREAT_MODEL`, `SECURITY_REVIEW`, `KNOWN_LIMITATIONS`, `PROTOCOL_AUDIT`
 - `FEATURE_IMPLEMENTATION_MATRIX`, `API_REFERENCE`, `SDK_GUIDE`, `DEMO_GUIDE`
-- `PROTOCOL_DEPLOYMENT`, `GO_LIVE_CHECKLIST`, `PRODUCT_ROADMAP`, `RELEASE_NOTES`
+- `PROTOCOL_DEPLOYMENT`, `GO_LIVE_CHECKLIST`, `PRODUCT_ROADMAP`, `STANDARDS_INTEGRATION`, `RELEASE_NOTES`
 
 Docs are rendered in-app at `/docs`; Markdown files are the source of truth.
 

@@ -291,7 +291,7 @@ function DiagramNode({ node, selected, onSelect }: { node: ArchitectureNode; sel
         height={NODE_HEIGHT}
         rx={9}
         fill={selected ? '#17142a' : entry.fill}
-        stroke={selected ? '#7c5cff' : entry.stroke}
+        stroke={selected ? '#814ac8' : entry.stroke}
         strokeWidth={selected ? 2 : 1.2}
       />
       <circle cx={node.x + 13} cy={node.y + 15} r={3} fill={entry.dot} />

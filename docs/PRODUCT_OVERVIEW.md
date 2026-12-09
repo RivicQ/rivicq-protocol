@@ -26,10 +26,11 @@ The repository ships:
 - **Pedersen range proof** using bit decomposition and CDS94 OR proofs, for 1–16 bit ranges. Proves that a commitment opens to a value in `[0, 2^bits)`.
 - **Pedersen commitments** over secp256k1 with an independently derived H generator, plus Poseidon commitments over BN254.
 - **Poseidon Merkle trees** over BN254 with inclusion proofs, tree visualisation, and tamper rejection.
-- **Selective-disclosure credentials** with demo issuance, Merkleized attributes, ECDSA issuer signatures and a nonce-bound Schnorr holder proof.
+- **Selective-disclosure credentials** with demo issuance, Merkleized attributes, ECDSA issuer signatures, a nonce-bound Schnorr holder proof and did:key holder binding.
 - **ECIES envelope encryption** using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.
 - **Versioned verification API** with schema validation, body limits, per-instance rate limiting, request IDs and witness-safe logging.
-- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity workbench, guided playground, developer portal, API playground, security centre, documentation and licensing.
+- **A standards and Web3 interop surface**: did:key and DID documents, a configurable external eIDAS/QTSP connector, BSI TR-02102 algorithm mapping, and read-only TON/Notcoin observation.
+- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity workbench, standards page, guided playground, developer portal, API playground, security centre, documentation and licensing.
 
 Everything marked implemented above executes real algorithms, not placeholders. Negative paths are covered by tests and by tamper controls in the UI.
 
@@ -38,7 +39,8 @@ Everything marked implemented above executes real algorithms, not placeholders. 
 - **Not audited.** No independent third-party security audit has been completed. Internal review and automated tests are not a substitute.
 - **Not post-quantum.** secp256k1 and P-256 are classical elliptic curves. The “quantum era” framing in RivicQ communications is a roadmap position, not a property of this release.
 - **Not Groth16.** There is no zk-SNARK circuit proving, no trusted setup and no on-chain verifier in this release.
-- **Not an identity authority.** The credential demo uses a public deterministic issuer key. Anyone can mint demo credentials. It demonstrates selective disclosure, not KYC or eIDAS compliance.
+- **Not an identity authority.** The credential demo uses a public deterministic issuer key. Anyone can mint demo credentials. It demonstrates selective disclosure, not KYC or eIDAS compliance. DID binding identifies a key, not a legal person.
+- **Not an eIDAS certification, TON custodian or payment processor.** eIDAS results come only from a configured QTSP; TON is read-only observation.
 - **Not a production key-management system.** No HSM, revocation, issuer registry, API authentication or tenant isolation exists.
 - **Not the legacy prototype.** `crosschain-hub/` contains simulated proofs and placeholder verification. It is retained for historical reference only.
 
@@ -106,7 +108,7 @@ npm run typecheck  # all workspaces
 npm run build      # production build (syncs docs first)
 ```
 
-The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key.
+The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`.
 
 ## Release posture
 

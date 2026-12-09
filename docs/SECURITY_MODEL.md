@@ -33,6 +33,9 @@ Out of scope:
 | Verification verdicts | Low/medium | Transient response |
 | API availability | Medium | Deployment |
 | Aggregate activity | Low | Browser `localStorage` |
+| eIDAS API key | High | Deployment secret / Worker binding |
+| TON API key | Medium | Deployment secret / Worker binding |
+| QTSP validation responses | Medium | Transient; may contain certificate metadata |
 
 ## 3. Trust boundaries and assumptions
 
@@ -68,7 +71,15 @@ Implications:
 - There is no revocation registry, status check or expiry enforcement beyond the `issuedAt`/metadata fields.
 - The issuer signature covers the attributes root, not the individual attribute values in plaintext.
 
-### 3.4 Cryptographic assumptions
+### 3.4 Standards and external services
+
+- **DID binding.** `holderDid` is derived from the holder key and signed into the credential. The verifier rejects a DID that does not resolve to `holderPublicKey`. This binds the credential to a DID document identity, not to a legal person.
+- **eIDAS connector.** The API treats the QTSP as an untrusted external service. It caps request and response sizes, applies a timeout, does not log bodies and marks upstream output as external. A compromised or dishonest QTSP can return any verdict; RivicQ does not independently validate it.
+- **BSI mapping.** The checker is deterministic local logic. It cannot certify compliance and must not be used as an authorisation decision.
+- **TON/Notcoin observation.** Address parsing is local; account and jetton data are untrusted external input. No ownership proof exists, so the data must not authorise value transfers or entitlements.
+- **Cloudflare Workers.** Secrets are Worker bindings. The in-memory rate limiter is per isolate, so production requires platform rate limiting or a shared store. Outbound fetches must be allowlisted and monitored.
+
+### 3.5 Cryptographic assumptions
 
 | Construction | Assumption |
 | --- | --- |
