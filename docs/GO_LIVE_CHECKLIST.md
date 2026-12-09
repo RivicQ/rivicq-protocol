@@ -19,7 +19,7 @@
 | README and licensing | ✅ Done | Files present; legacy split documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |
-| Commit and push | ⏳ Pending | GitHub credentials unverified |
+| Commit and push | ⚠️ Blocked | Local commit created; GitHub rejected push: account email unverified |
 
 ## 2. Honesty and content review
 
@@ -121,7 +121,7 @@ Inspect every hit. Negations are fine; unsupported positive claims are not.
 | No auth/RBAC | Cannot expose beyond controlled audiences | Platform |
 | No revocation | Stale credentials remain valid | Protocol |
 | No persistence | No audit trail or replay cache | Platform |
-| GitHub push credentials unverified | Release not yet published | Engineering |
+| GitHub account email unverified (SSH key rejected on push) | Release not yet published | Account owner |
 | No staging/prod credentials | Deployment not executed | Operations |
 | No production issuer | Only demo credentials exist | Identity |
 
