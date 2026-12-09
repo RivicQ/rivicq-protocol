@@ -1,108 +1,29 @@
-version: '3.8'
-
 services:
-  # Solana Program Builder
-  builder:
+  web:
     build:
       context: .
       dockerfile: Dockerfile
-      target: builder
-    image: rivicq/crosschain-hub-builder:${VERSION:-latest}
-    volumes:
-      - .:/build
-      - cargo-cache:/cargo
-    environment:
-      - CARGO_HOME=/cargo
-      - RUSTUP_HOME=/rustup
-    command: tail -f /dev/null
-
-  # Solana Test Validator
-  solana-validator:
-    image: solanalabs/solana:v2.2.0
-    container_name: solana-validator
+    image: rivicq/rivicq-protocol:${VERSION:-0.1.0}
+    restart: unless-stopped
     ports:
-      - "8899:8899"
-      - "8900:8900"
-      - "9900:9900"
-    volumes:
-      - solana-data:/solana-data
+      - "3000:3000"
     environment:
-      - SOLANA_METRICS_CONFIG=disabled
-      - RUST_LOG=error
-    command: >
-      solana-test-validator
-      --ledger /solana-data/ledger
-      --rpc-port 8899
-      --limit-ledger-size 10000000
-      --bpf-program CrossChainHub1111111111111111111111111111112 /build/target/release/crosschain_hub.so
-
-  # Development environment
-  dev:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runtime
-    image: rivicq/crosschain-hub:${VERSION:-latest}
-    volumes:
-      - .:/app
-    environment:
-      - RUST_LOG=debug
-      - SOLANA_NETWORK=localnet
-    depends_on:
-      - solana-validator
-    networks:
-      - rivicq-net
-
-  # Production build (minimal runtime image)
-  production:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runtime
-    image: rivicq/crosschain-hub:${VERSION:-latest}
-    restart: unless-stopped
-    environment:
-      - RUST_LOG=info
-      - SOLANA_NETWORK=${SOLANA_NETWORK:-mainnet-beta}
-      - RPC_URL=${RPC_URL}
-      - WEBHOOK_URL=${WEBHOOK_URL}
-    networks:
-      - rivicq-net
+      - NODE_ENV=production
+      - RIVICQ_TRUSTED_ISSUER_KEYS=${RIVICQ_TRUSTED_ISSUER_KEYS:-}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     labels:
-      - "com.rivicq.service=crosschain-hub"
-      - "com.rivicq.version=2.0.0"
+      - "com.rivicq.product=protocol"
+      - "com.rivicq.version=${VERSION:-0.1.0}"
 
-  # Enterprise version with additional features
-  enterprise:
-    build:
-      context: .
-      dockerfile: Dockerfile.enterprise
-      target: runtime
-    image: rivicq/crosschain-hub-enterprise:${VERSION:-latest}
-    restart: unless-stopped
-    environment:
-      - RUST_LOG=info
-      - SOLANA_NETWORK=${SOLANA_NETWORK:-mainnet-beta}
-      - ENTERPRISE_MODE=true
-      - VAULT_ENABLED=true
-      - KEY_ROTATION_ENABLED=true
-      - AUDIT_LOGGING=true
-    volumes:
-      - enterprise-secrets:/secrets
-      - audit-logs:/var/log/rivicq
-    networks:
-      - rivicq-net
-    labels:
-      - "com.rivicq.service=crosschain-hub-enterprise"
-      - "com.rivicq.tier=enterprise"
-
-volumes:
-  cargo-cache:
-  solana-data:
-  enterprise-secrets:
-  audit-logs:
-
-networks:
-  rivicq-net:
-    driver: bridge
-    name: rivicq-prod-network
+# This compose file runs the new web platform only.
+# The legacy crosschain-hub stack (Solana validator, Rust builder, enterprise
+# vault) is intentionally absent. Do not deploy it with this product.

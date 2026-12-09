@@ -1,0 +1,289 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #060609;
+  --bg-elevated: #0a0a11;
+  --surface: #0e0e17;
+  --surface-2: #13131e;
+  --border: #21212d;
+  --border-strong: #313143;
+  --text: #f1f1f6;
+  --muted: #9c9cb1;
+  --faint: #6b6b7f;
+  --primary: #7c5cff;
+  --primary-soft: rgba(124, 92, 255, 0.14);
+  --primary-strong: #9a82ff;
+  --primary-deep: #4b2ed9;
+  --success: #3ddc97;
+  --warning: #f0b35b;
+  --danger: #ff6482;
+  --info: #57c8ff;
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, system-ui, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #262635;
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #35354a;
+}
+
+.skip-link {
+  position: fixed;
+  top: -48px;
+  left: 16px;
+  z-index: 100;
+  background: var(--primary);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: top 150ms ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+.page-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(900px 480px at 18% -8%, rgba(124, 92, 255, 0.16), transparent 60%),
+    radial-gradient(700px 380px at 88% 4%, rgba(87, 200, 255, 0.07), transparent 60%);
+}
+
+.grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  height: 1px;
+}
+
+.mono {
+  font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.brand-border {
+  position: relative;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, rgba(124, 92, 255, 0.7), rgba(124, 92, 255, 0.08) 45%, rgba(87, 200, 255, 0.35)) border-box;
+  border: 1px solid transparent;
+}
+
+.tech-chip {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  width: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.icon-button:hover {
+  color: var(--text);
+  border-color: rgba(124, 92, 255, 0.45);
+}
+
+.diagram-canvas {
+  background:
+    radial-gradient(600px 300px at 50% -20%, rgba(124, 92, 255, 0.09), transparent 60%),
+    var(--bg-elevated);
+}
+
+.diagram-node {
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+.diagram-node:hover {
+  filter: brightness(1.15);
+}
+
+.shimmer-line {
+  background: linear-gradient(90deg, #1a1a26 25%, #262637 37%, #1a1a26 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.prose-rivicq {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.prose-rivicq h1,
+.prose-rivicq h2,
+.prose-rivicq h3,
+.prose-rivicq h4 {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 140px;
+}
+.prose-rivicq h1 {
+  font-size: 26px;
+  margin: 0 0 16px;
+}
+.prose-rivicq h2 {
+  font-size: 19px;
+  margin: 36px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.prose-rivicq h3 {
+  font-size: 15px;
+  margin: 24px 0 8px;
+}
+.prose-rivicq p {
+  margin: 0 0 14px;
+}
+.prose-rivicq a {
+  color: var(--primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-rivicq ul,
+.prose-rivicq ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+.prose-rivicq li {
+  margin: 4px 0;
+}
+.prose-rivicq code {
+  font-family: 'SF Mono', ui-monospace, monospace;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #d6ccff;
+}
+.prose-rivicq pre {
+  background: #08080d;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+}
+.prose-rivicq pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #cfcfe2;
+}
+.prose-rivicq blockquote {
+  border-left: 2px solid var(--primary);
+  margin: 0 0 16px;
+  padding: 4px 0 4px 16px;
+  color: var(--muted);
+}
+.prose-rivicq table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  display: block;
+  overflow-x: auto;
+}
+.prose-rivicq th,
+.prose-rivicq td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-rivicq th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prose-rivicq hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+}
+.prose-rivicq strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

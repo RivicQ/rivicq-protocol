@@ -1,0 +1,150 @@
+# Release Notes — v0.1.0-rc.1
+
+**Date:** 2026-12-08
+**Platform version:** 0.1.0
+**Stage:** Release Candidate
+**License:** MIT (new platform); legacy `crosschain-hub/` remains enterprise-licensed
+
+## 1. Summary
+
+This release introduces RivicQ Protocol as a standalone, inspectable product. It replaces the previous prototype’s simulated cryptography with real implementations, a stateless verification API, an interactive Next.js experience and honest documentation.
+
+**This is a pre-release.** No independent audit has been completed. Do not rely on it for production trust decisions.
+
+## 2. Highlights
+
+- Real Schnorr proofs of knowledge over secp256k1.
+- Real Pedersen commitments and CDS94 OR range proofs (1–16 bits).
+- Real Poseidon Merkle trees and inclusion proofs over BN254.
+- Real selective-disclosure credentials with Merkleized attributes, ECDSA issuer signatures and Schnorr holder proofs.
+- Real ECIES (P-256 ECDH + HKDF-SHA-256 + AES-256-GCM).
+- Stateless `/api/v1` verification API with strict parsing, body caps and rate limiting.
+- Full product surface: architecture explorer, Proof Studio, verification explorer, Merkle workbench, identity workbench, guided demo, playground, docs, security, account centre and legal pages.
+- Internal audit of the legacy prototype with file/line evidence.
+- 26 core tests focused on valid and tampered paths.
+- Clear separation from the legacy `crosschain-hub` prototype and from RivicQ CSPM/EaaS.
+
+## 3. New packages
+
+| Package | Description |
+| --- | --- |
+| `@rivicq/protocol-core` | Cryptographic engine (TypeScript) |
+| `@rivicq/protocol-sdk` | Typed API client (source-only) |
+| `@rivicq/web` | Next.js application and API |
+
+## 4. API v1
+
+Endpoints:
+
+- `GET /api/v1/health`
+- `GET /api/v1/protocol`
+- `POST /api/v1/verify/knowledge`
+- `POST /api/v1/verify/range`
+- `POST /api/v1/commitments/verify`
+- `POST /api/v1/merkle/build`
+- `POST /api/v1/merkle/verify`
+- `POST /api/v1/credentials/issue-demo`
+- `POST /api/v1/credentials/verify`
+
+Characteristics:
+
+- Public, unauthenticated, stateless.
+- 96 KiB body cap.
+- 60 requests/minute per client key, per instance.
+- Structured logs without request bodies.
+- Consistent error envelope with `requestId`.
+
+See `docs/API_REFERENCE.md`.
+
+## 5. Corrected legacy claims
+
+The legacy prototype (`crosschain-hub/`) claimed Groth16 proofs, post-quantum readiness and regulatory compliance. Review found:
+
+- “Proofs” generated with `Math.random()` and verified by array length.
+- XOR substituted for MiMC.
+- Repeating-key XOR substituted for ECIES.
+- Solana program ID set to the SPL Token program address.
+- eIDAS functions that ignore signature bytes.
+- Tests asserting the mocks.
+- Conflicting licensing.
+
+The legacy code remains for provenance only, is excluded from the new build, and is documented in `docs/PROTOCOL_AUDIT.md`. It is not supported.
+
+## 6. Documentation
+
+Sixteen documents are shipped, including:
+
+- `PRODUCT_OVERVIEW`, `PROTOCOL_ARCHITECTURE`, `PROOF_LIFECYCLE`
+- `SECURITY_MODEL`, `THREAT_MODEL`, `SECURITY_REVIEW`, `KNOWN_LIMITATIONS`, `PROTOCOL_AUDIT`
+- `FEATURE_IMPLEMENTATION_MATRIX`, `API_REFERENCE`, `SDK_GUIDE`, `DEMO_GUIDE`
+- `PROTOCOL_DEPLOYMENT`, `GO_LIVE_CHECKLIST`, `PRODUCT_ROADMAP`, `RELEASE_NOTES`
+
+Docs are rendered in-app at `/docs`; Markdown files are the source of truth.
+
+## 7. Security posture
+
+- Witness stays client-side; verification endpoints accept public artifacts only.
+- Demo issuance is the one endpoint that returns private vault material; it is clearly labelled and uses a public deterministic key.
+- Credential verification enforces an issuer allowlist and nonce binding.
+- No authentication, persistence, revocation or external audit.
+- No post-quantum claim.
+
+Read `docs/SECURITY_MODEL.md` and `docs/KNOWN_LIMITATIONS.md` before integrating.
+
+## 8. Breaking changes
+
+Relative to the legacy prototype, everything is a breaking change. There is no compatibility layer:
+
+- Different package names, APIs, artifact formats and deployment model.
+- Legacy Solana/EVM/eIDAS/Arcium code is not exposed.
+- Legacy Docker/Helm/Terraform are not part of this deployment.
+
+If you depended on the prototype’s UI or “proof” format, migrate to the new core and API; the formats are intentionally incompatible.
+
+## 9. Known issues
+
+- No third-party audit.
+- No authentication/authorisation.
+- Rate limiting is per instance.
+- No persistence, replay cache or revocation.
+- Demo issuer is public and insecure for identity.
+- No CSP/HSTS in application configuration.
+- No production issuer key management.
+- The local production build, lint, typecheck and tests pass; the container image could not be built in the release environment (Docker unavailable).
+- Staging and production deployments are not provisioned.
+- HTTP hardening is partial (no CSP, no HSTS).
+- The previous Next.js 14 / React 18 / Zod 3 stack was upgraded to Next.js 16.5.1, React 19.3.1 and Zod 4.6.7 after `npm audit` reported critical advisories; production dependency audit now reports 0 vulnerabilities.
+
+## 10. Verification
+
+```bash
+npm ci
+npm run typecheck
+npm run test:all
+npm run lint
+npm run build
+npm run start
+```
+
+Then:
+
+```bash
+curl -s http://localhost:3000/api/v1/health | jq
+```
+
+Open `/demo`, `/studio`, `/merkle`, `/identity` and `/explorer` and exercise the tamper controls. Every tamper should fail.
+
+## 11. Licensing
+
+- New platform: MIT (`LICENSE`).
+- Legacy prototype: enterprise terms (`LICENSE-ENTERPRISE`).
+- Third-party notices: `LICENSE-NOTICE`.
+- The RivicQ name and logo remain trademarks of RivicQ Inc.; no trademark licence is granted.
+
+## 12. Upgrade and support
+
+There is no upgrade path from the legacy prototype. For evaluation support, use the repository issues. For security reports, email `security@rivicq.com` privately.
+
+## 13. What’s next
+
+See `docs/PRODUCT_ROADMAP.md`: independent audit, authentication, shared rate limiting, production issuers, revocation and operational maturity.

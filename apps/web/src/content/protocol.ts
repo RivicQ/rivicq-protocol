@@ -1,0 +1,159 @@
+export const PLATFORM_VERSION = '0.1.0';
+export const RELEASE_STAGE = 'Release Candidate';
+
+export interface ProtocolAlgorithm {
+  id: string;
+  name: string;
+  kind: string;
+  status: 'implemented' | 'experimental' | 'planned';
+  detail: string;
+  assumption: string;
+}
+
+export const algorithms: ProtocolAlgorithm[] = [
+  {
+    id: 'schnorr',
+    name: 'Proof of knowledge',
+    kind: 'Zero-knowledge proof',
+    status: 'implemented',
+    detail: 'Schnorr sigma protocol over secp256k1 with SHA-256 Fiat–Shamir. Proves possession of the private key behind a public key for a bound message, without revealing the key.',
+    assumption: 'Discrete logarithm over secp256k1 and the random oracle model.',
+  },
+  {
+    id: 'range',
+    name: 'Range proof',
+    kind: 'Zero-knowledge proof',
+    status: 'implemented',
+    detail: 'Pedersen bit-decomposition with CDS94 OR-proofs. Proves a commitment opens to a value inside [0, 2^bits) for 1–16 bits without revealing the value.',
+    assumption: 'Discrete logarithm over secp256k1, random oracle, Pedersen hiding/binding.',
+  },
+  {
+    id: 'merkle',
+    name: 'Merkle inclusion',
+    kind: 'Commitment structure',
+    status: 'implemented',
+    detail: 'Poseidon Merkle tree over BN254 with verifiable inclusion paths. Tampered leaves, roots, or paths fail verification.',
+    assumption: 'Collision resistance of Poseidon over BN254 (circomlib-compatible constants).',
+  },
+  {
+    id: 'selective-disclosure',
+    name: 'Selective disclosure',
+    kind: 'Credential proof',
+    status: 'experimental',
+    detail: 'Issuer-signed credential with Merkleized attributes. Holders disclose selected values and prove key possession bound to a verifier nonce.',
+    assumption: 'Trust in the issuer key. The bundled demo issuer is public and grants no real identity assurance.',
+  },
+  {
+    id: 'groth16',
+    name: 'Groth16 zk-SNARK',
+    kind: 'Zero-knowledge proof',
+    status: 'planned',
+    detail: 'Not implemented in this repository. Requires audited R1CS circuits, a circuit-specific trusted setup ceremony, and a verifier key management process.',
+    assumption: 'Not yet applicable.',
+  },
+];
+
+export const primitives = [
+  { name: 'Poseidon', target: 'BN254 scalar field', status: 'implemented' as const, use: 'Merkle internal nodes, commitments, attribute leaves' },
+  { name: 'Schnorr / Fiat–Shamir', target: 'secp256k1 + SHA-256', status: 'implemented' as const, use: 'Knowledge proofs, holder proof of possession' },
+  { name: 'Pedersen commitments', target: 'secp256k1', status: 'implemented' as const, use: 'Range proofs, commitment demos' },
+  { name: 'CDS94 OR proofs', target: 'secp256k1', status: 'implemented' as const, use: 'Bit-decomposition range proofs' },
+  { name: 'ECDSA', target: 'secp256k1', status: 'experimental' as const, use: 'Demo credential issuer signatures' },
+  { name: 'ECIES', target: 'P-256 / HKDF / AES-256-GCM', status: 'implemented' as const, use: 'Encrypted payload envelopes in the SDK' },
+  { name: 'MiMC-7-style', target: 'BN254', status: 'experimental' as const, use: 'Research only; non-standard constants; not in proofs' },
+  { name: 'Groth16', target: 'BN254', status: 'planned' as const, use: 'Not implemented' },
+] as const;
+
+export const releaseNotes = [
+  {
+    version: '0.1.0-rc.1',
+    date: '2026-12-08',
+    title: 'Protocol platform release candidate',
+    points: [
+      'New cryptographic core with real Schnorr knowledge proofs, Pedersen range proofs, Poseidon Merkle trees, commitments, ECIES and selective-disclosure credentials.',
+      'Versioned verification API v1 with schema validation, rate limiting and witness-safe structured logging.',
+      'Proof Studio, Verification Explorer, Merkle explorer, credential workbench, architecture explorer, and public playground.',
+      'Honest audit documentation: legacy prototype classified, limitations documented, no fabricated metrics.',
+    ],
+  },
+  {
+    version: '2.0.0',
+    date: '2024-01-15',
+    title: 'Legacy crosschain-hub prototype (not production)',
+    points: [
+      'Retained for historical reference only; proof generation was simulated and verification was a placeholder.',
+      'Not part of the verified product surface. See docs/PROTOCOL_AUDIT.md.',
+    ],
+  },
+];
+
+export const notices = [
+  {
+    tone: 'warning' as const,
+    title: 'No independent security audit yet',
+    detail: 'The v0.1.0 verification surface has completed internal review and automated testing only. Do not treat it as audited production cryptography.',
+    href: '/security',
+  },
+  {
+    tone: 'info' as const,
+    title: 'Demo issuer is intentionally public',
+    detail: 'Playground credentials use a deterministic demo issuer key. Anyone can mint them; they prove the workflow, not real identity.',
+    href: '/identity',
+  },
+  {
+    tone: 'danger' as const,
+    title: 'Not post-quantum',
+    detail: 'secp256k1 and P-256 are not post-quantum secure. The RivicQ quantum-era roadmap is documented; no PQ claims are made for this release.',
+    href: '/docs/KNOWN_LIMITATIONS',
+  },
+];
+
+export const integrationStatus = [
+  { label: 'Verification API v1', status: 'Available', tone: 'implemented' as const, detail: 'Live on this deployment at /api/v1 with independent verification.' },
+  { label: 'TypeScript SDK', status: 'Source available', tone: 'experimental' as const, detail: 'Typed client in packages/sdk. npm publication pending release approval.' },
+  { label: 'Client-side generation', status: 'Available', tone: 'implemented' as const, detail: 'Proofs are generated in the browser; private witnesses never leave the client.' },
+  { label: 'Managed proof service', status: 'Planned', tone: 'planned' as const, detail: 'No hosted witness service is offered; witness custody is a roadmap decision.' },
+  { label: 'Webhooks', status: 'Planned', tone: 'planned' as const, detail: 'Verification event delivery is not implemented.' },
+  { label: 'Organisation auth & keys', status: 'Planned', tone: 'planned' as const, detail: 'Account centre is local-only; no server account system exists yet.' },
+];
+
+export const workflows = [
+  {
+    title: 'Prove key possession',
+    description: 'Generate a Schnorr proof for a bound message and verify it through the independent API.',
+    href: '/studio',
+    tag: 'Zero-knowledge',
+  },
+  {
+    title: 'Prove a value is in range',
+    description: 'Commit to a synthetic amount and prove it lies in a bit-bounded range without revealing it.',
+    href: '/studio',
+    tag: 'Range proof',
+  },
+  {
+    title: 'Verify Merkle inclusion',
+    description: 'Build a Poseidon tree over synthetic records, inspect an inclusion path, and demonstrate tamper rejection.',
+    href: '/merkle',
+    tag: 'Commitments',
+  },
+  {
+    title: 'Selective credential disclosure',
+    description: 'Issue a demo credential and reveal a single predicate while hiding the remaining attributes.',
+    href: '/identity',
+    tag: 'Credentials',
+  },
+];
+
+export const errorCodes = [
+  { code: 'INVALID_JSON', status: 400, meaning: 'Body was not valid JSON.' },
+  { code: 'VALIDATION_ERROR', status: 422, meaning: 'Schema validation failed; details list paths and messages.' },
+  { code: 'BODY_TOO_LARGE', status: 413, meaning: 'Body exceeded the 96 KiB API limit.' },
+  { code: 'RATE_LIMITED', status: 429, meaning: 'Token bucket exhausted; retry after the Retry-After header.' },
+  { code: 'METHOD_NOT_ALLOWED', status: 405, meaning: 'Wrong HTTP method for the endpoint.' },
+  { code: 'INVALID_POINT', status: 400, meaning: 'A compressed secp256k1 point was malformed or off-curve.' },
+  { code: 'INVALID_SCALAR', status: 400, meaning: 'A scalar was out of range or zero where non-zero was required.' },
+  { code: 'INVALID_FIELD_ELEMENT', status: 400, meaning: 'A BN254 field element was not canonical.' },
+  { code: 'MERKLE_PROOF_INVALID', status: 400, meaning: 'Merkle proof structure was malformed.' },
+  { code: 'ECIES_DECRYPT_FAILED', status: 400, meaning: 'Wrong key, tampered envelope, or malformed ECIES data.' },
+  { code: 'INTERNAL_ERROR', status: 500, meaning: 'Unexpected server error; quote the requestId to support.' },
+];

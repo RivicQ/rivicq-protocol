@@ -1,0 +1,251 @@
+# SDK Guide
+
+**Package:** `@rivicq/protocol-sdk` v0.1.0
+**Status:** Source-only Release Candidate. Not published to npm.
+**License:** MIT
+
+## 1. What the SDK is
+
+A small typed client over the `/api/v1` verification API. It:
+
+- wraps fetch with JSON handling, timeouts and typed responses,
+- maps API errors to `RivicQApiError`,
+- exposes every verification endpoint.
+
+It does **not**:
+
+- generate proofs or credentials (use `@rivicq/protocol-core`),
+- hold private keys,
+- authenticate (the optional API key is not enforced),
+- retry automatically.
+
+## 2. Installation in this monorepo
+
+```bash
+npm install
+```
+
+Workspace packages are linked automatically:
+
+- `@rivicq/protocol-core`
+- `@rivicq/protocol-sdk`
+
+For an external project before npm publication, use a local path or workspace:
+
+```json
+{
+  "dependencies": {
+    "@rivicq/protocol-sdk": "file:../rivicq-protocol/packages/sdk",
+    "@rivicq/protocol-core": "file:../rivicq-protocol/packages/core"
+  }
+}
+```
+
+Both packages export TypeScript source (`./src/index.ts`) and require a bundler/tsconfig that resolves TypeScript directly.
+
+## 3. Quick start
+
+```ts
+import { RivicQClient, RivicQApiError } from '@rivicq/protocol-sdk';
+
+const client = new RivicQClient({
+  baseUrl: 'https://your-deployment.example',
+  timeoutMs: 15_000,
+});
+
+const health = await client.getHealth();
+console.log(health.status, health.version);
+
+const protocol = await client.getProtocolInfo();
+for (const algorithm of protocol.algorithms) {
+  console.log(algorithm.id, algorithm.status);
+}
+```
+
+`baseUrl` is required. Trailing slashes are removed. `fetchImpl` can be supplied for tests or non-standard runtimes.
+
+## 4. Options
+
+| Option | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `baseUrl` | string | required | Origin of the deployment |
+| `fetchImpl` | `typeof fetch` | global `fetch` | For tests/adapters |
+| `apiKey` | string | undefined | Sent as `x-api-key`; **not enforced server-side** |
+| `timeoutMs` | number | 15000 | Aborts the request via `AbortController` |
+
+## 5. Methods
+
+### 5.1 Health and metadata
+
+```ts
+const health = await client.getHealth();
+// { status: 'ok', version, uptimeSeconds, time, checks }
+
+const info = await client.getProtocolInfo();
+// { protocol, version, environment, algorithms[], limitations[] }
+```
+
+### 5.2 Knowledge proof verification
+
+```ts
+import { createKnowledgeProof } from '@rivicq/protocol-core';
+
+const proof = createKnowledgeProof(privateKey, 'release candidate');
+const result = await client.verifyKnowledge(publicKey, 'release candidate', proof);
+// { valid, reason?, requestId, verificationMs, engine }
+```
+
+The SDK sends `{ publicKey, message, proof }`. The statement values must match the artifact.
+
+### 5.3 Range proof verification
+
+```ts
+import { createRangeProof } from '@rivicq/protocol-core';
+
+const proof = createRangeProof({ value: 21, bits: 8, context: 'age-check' });
+const result = await client.verifyRange(proof, 'age-check');
+```
+
+`expectedContext` is optional; when supplied, an artifact with a different context fails.
+
+### 5.4 Commitment opening verification
+
+```ts
+const result = await client.verifyCommitment(commitment, value.toString(), blinding);
+```
+
+Reminder: this reveals the value to the verifier. Prefer `verifyRange` when confidentiality matters.
+
+### 5.5 Merkle
+
+```ts
+const built = await client.buildMerkleTree(['0x1', '0x2', '0x3'], 3);
+// { root, depth, leafCount, capacity, requestId }
+
+const ok = await client.verifyMerkleProof({
+  root: built.root,
+  leaf: '0x2',
+  index: 1,
+  pathElements: ['…'],
+  pathIndices: [0],
+});
+```
+
+Build locally with `PoseidonMerkleTree` for up to 4096 leaves; the API build endpoint is capped at 256.
+
+### 5.6 Demo credentials
+
+```ts
+import { generateKeyPair } from '@rivicq/protocol-core';
+
+const holder = generateKeyPair();
+const issued = await client.issueDemoCredential({
+  holderPublicKey: holder.publicKey,
+  attributes: [
+    { name: 'birthdate', value: '1990-01-01' },
+    { name: 'country', value: 'NL' },
+  ],
+});
+
+// issued.vault is private — keep it client-side.
+```
+
+```ts
+const result = await client.verifyCredential(presentation, nonce);
+// { valid, disclosed?, issuer?, reason?, requestId, verificationMs, engine }
+```
+
+The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification.
+
+## 6. Generating artifacts alongside the SDK
+
+The API verifies; core generates. Typical holder flow:
+
+```ts
+import {
+  generateKeyPair,
+  createKnowledgeProof,
+  createRangeProof,
+  createPedersenCommitment,
+  PoseidonMerkleTree,
+  issueCredential,
+  createCredentialPresentation,
+} from '@rivicq/protocol-core';
+
+const keys = generateKeyPair();
+const knowledge = createKnowledgeProof(keys.privateKey, 'hello');
+const range = createRangeProof({ value: 42, bits: 8, context: 'demo' });
+const commitment = createPedersenCommitment(1234n);
+
+const tree = PoseidonMerkleTree.fromLeaves(['0x1', '0x2']);
+const proof = tree.getProof(1);
+```
+
+Do not send private keys, values, blindings or vaults to the verification API.
+
+## 7. Error handling
+
+```ts
+try {
+  await client.verifyRange(proof, 'expected-context');
+} catch (error) {
+  if (error instanceof RivicQApiError) {
+    console.error(error.status, error.code, error.requestId, error.details);
+    // 400/405/413/422/429/500 are transport/input failures.
+    // A valid=false verdict is NOT an exception: it returns normally.
+  }
+}
+```
+
+`RivicQApiError` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `status` | HTTP status |
+| `code` | API error code |
+| `requestId` | Correlation ID |
+| `details` | Optional schema issues |
+
+A verification failure (`valid: false`) resolves successfully. Treat it as a normal result, not an exception.
+
+## 8. Timeouts and cancellation
+
+The client applies `timeoutMs` to each call. There is no built-in retry. For production integrations, add bounded retries with backoff for network errors and 5xx, but do not retry 4xx or 429 blindly.
+
+The SDK does not currently accept an external `AbortSignal`.
+
+## 9. Runtime requirements
+
+- Modern runtime with `fetch` and `AbortController` (Node 20+, modern browsers, edge runtimes that support Node-compatible fetch).
+- TypeScript 5.x recommended.
+- Core proof generation requires `crypto.getRandomValues` and, for ECIES, `crypto.subtle`.
+
+## 10. Security notes
+
+- Never put witness material in API requests.
+- Treat artifacts as public. They prove statements, not confidentiality.
+- A `valid: true` result is only as meaningful as the issuer allowlist and statement you configure.
+- Demo credentials are worthless for identity.
+- Pin your deployment’s API origin; do not derive it from untrusted input.
+- There is no certificate pinning, request signing or server authentication beyond TLS.
+
+## 11. Versioning
+
+- SDK version tracks the platform (`0.1.0`).
+- API path is `/api/v1`.
+- No compatibility guarantee is offered before 1.0.
+- Source-only distribution means consumers compile the SDK themselves.
+
+## 12. Roadmap for the SDK
+
+- npm publication with built ESM/CJS and `.d.ts`.
+- External `AbortSignal` support.
+- Configurable retry policy.
+- Optional request signing / API keys once authentication exists.
+- Higher-level helpers for verifier nonce issuance (requires server state).
+
+## 13. Related documents
+
+- `API_REFERENCE.md`
+- `DEMO_GUIDE.md`
+- `KNOWN_LIMITATIONS.md`

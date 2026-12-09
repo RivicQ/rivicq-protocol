@@ -1,60 +1,48 @@
-# Stage 1: Builder
-FROM rust:1.77-bookworm AS builder
+# RivicQ Protocol web application image.
+# The legacy Rust prototype is preserved in Dockerfile.legacy and is not built here.
 
-# Install required dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    pkg-config \
-    libssl-dev \
-    libudev-dev \
-    protobuf-compiler \
-    clang \
-    && rm -rf /var/lib/apt/lists/*
+FROM node:22-bookworm-slim AS deps
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Set environment variables
-ENV CARGO_HOME=/cargo
-ENV RUSTUP_HOME=/rustup
-ENV PATH=/cargo/bin:$PATH
+COPY package.json package-lock.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/sdk/package.json ./packages/sdk/package.json
+RUN npm ci
 
-# Create cargo directory
-RUN mkdir -p $CARGO_HOME
+FROM node:22-bookworm-slim AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 
-WORKDIR /build
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
 
-# Copy Cargo files from crosschain-hub
-COPY crosschain-hub/Cargo.toml crosschain-hub/Cargo.lock ./
-COPY crosschain-hub/src ./src
+FROM node:22-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
 
-# Build the program
-RUN cargo build --release --locked 2>&1 || cargo build --release
+RUN groupadd --system --gid 1001 nodejs \
+  && useradd --system --uid 1001 --gid nodejs nextjs
 
-# Stage 2: Runtime
-FROM debian:bookworm-slim AS runtime
+COPY package.json package-lock.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/sdk/package.json ./packages/sdk/package.json
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Install runtime dependencies
-RUN apt-get update && apt-get install -y \
-    ca-certificates \
-    libssl3 \
-    tzdata \
-    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/apps/web/.next ./apps/web/.next
+COPY --from=builder /app/apps/web/public ./apps/web/public
+COPY --from=builder /app/apps/web/next.config.mjs ./apps/web/next.config.mjs
+COPY --from=builder /app/apps/web/package.json ./apps/web/package.json
 
-# Create non-root user
-RUN useradd -m -u 1000 -s /bin/bash appuser
+USER nextjs
+EXPOSE 3000
 
-WORKDIR /home/appuser
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-# Copy the compiled program
-COPY --from=builder /build/target/release/crosschain_hub.so /home/appuser/
-COPY --from=builder /build/target/release/crosschain_hub /home/appuser/
-
-# Copy necessary files
-COPY --chown=appuser:appuser crosschain-hub /home/appuser/
-
-# Set permissions
-RUN chmod 755 /home/appuser/crosschain_hub.so \
-    && chmod 755 /home/appuser/crosschain_hub
-
-USER appuser
-
-# Default command - shows help
-CMD ["--help"]
+CMD ["npm", "run", "start", "--workspace", "@rivicq/web"]

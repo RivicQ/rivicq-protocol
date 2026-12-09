@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+apps/web/public/docs/
+.env
+.env.local
+.env.*.local
+.vercel
+.DS_Store
+npm-debug.log*
+*.log
+sbom.json
+trivy-results.sarif
+/tmp/

@@ -1,0 +1,31 @@
+{
+  "name": "@rivicq/protocol-core",
+  "version": "0.1.0",
+  "description": "RivicQ Protocol cryptographic engine — real Merkle, commitment, Schnorr, range-proof, ECIES and credential primitives",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "poseidon-lite": "^0.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^5.1.2"
+  }
+}

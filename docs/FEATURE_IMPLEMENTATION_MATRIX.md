@@ -1,0 +1,127 @@
+# Feature Implementation Matrix
+
+**Applies to:** v0.1.0-rc.1
+**Legend:** Implemented = real, exercised code; Experimental = implemented but not recommended for production reliance; Planned = not built; Legacy = old prototype, unsupported.
+
+## 1. Protocol capabilities
+
+| Capability | Core | API v1 | Web UI | SDK | Tests | Status | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Schnorr knowledge proof | Yes | `/verify/knowledge` | Proof Studio | `verifyKnowledge` | Positive + tamper | Implemented | secp256k1, SHA-256 Fiat–Shamir |
+| Pedersen commitment | Yes | `/commitments/verify` | Proof Studio | `verifyCommitment` | Positive + tamper | Implemented | Opening verification reveals the value |
+| Pedersen range proof | Yes | `/verify/range` | Proof Studio | `verifyRange` | Positive + tamper | Implemented | 1–16 bits, CDS94 OR proofs |
+| Poseidon Merkle build | Yes | `/merkle/build` | Merkle Workbench | `buildMerkleTree` | Positive + tamper | Implemented | BN254; API build cap 256 leaves |
+| Poseidon Merkle inclusion | Yes | `/merkle/verify` | Merkle Workbench | `verifyMerkleProof` | Positive + tamper | Implemented | Path/index consistency enforced |
+| Demo credential issuance | Yes | `/credentials/issue-demo` | Identity Workbench | `issueDemoCredential` | Positive | Experimental | Public deterministic issuer |
+| Selective disclosure presentation | Yes | — (local) | Identity Workbench | — | Positive | Experimental | Constructed in the holder client |
+| Credential presentation verification | Yes | `/credentials/verify` | Identity Workbench | `verifyCredential` | Positive + tamper | Experimental | Issuer allowlist + nonce binding |
+| ECIES envelope encryption | Yes | — (local) | Guided Demo | — | Round trip + tamper | Implemented | P-256/HKDF/AES-256-GCM; 64 KiB |
+| Poseidon commitment | Yes | — | — | — | Positive | Implemented | Available in core |
+| MiMC permutation | Yes | — | — | — | Sanity only | Experimental | Not used in proofs; not circomlib-compatible |
+| Groth16 zk-SNARK | No | No | No | No | No | Planned | Requires circuits, setup, audit |
+| Post-quantum signatures | No | No | No | No | No | Planned | Research only |
+| On-chain verification | No | No | No | No | No | Legacy | `crosschain-hub` only; unsupported |
+| Revocation / status list | No | No | No | No | No | Planned | Critical production gap |
+| Key management (HSM/KMS) | No | No | No | No | No | Planned | No production issuer lifecycle |
+| Authentication / RBAC | No | No | No | No | No | Planned | `x-api-key` reserved, unenforced |
+| Persistence / audit trail | No | No | No | No | No | Planned | Stateless by design in v0.1.0 |
+| Shared rate limiting | No | No | No | No | No | Planned | Per-instance token bucket only |
+| eIDAS integration | No | No | No | No | No | Legacy | Legacy field checks are not verification |
+
+## 2. Web experience
+
+| Route | Purpose | Live API | Persistence | Status |
+| --- | --- | --- | --- | --- |
+| `/` | Product overview, live health, session stats | Health | Local aggregate | Implemented |
+| `/architecture` | Interactive layered architecture explorer | No | None | Implemented |
+| `/studio` | Generate and verify knowledge/range/commitment artifacts | Verify endpoints | None | Implemented |
+| `/explorer` | Inspect raw API envelopes and verdicts | Verify endpoints | None | Implemented |
+| `/merkle` | Build trees, select leaves, verify inclusion, tamper | Merkle endpoints | None | Implemented |
+| `/identity` | Issue demo credential, present, verify, tamper | Credential endpoints | None | Implemented |
+| `/demo` | Four guided workflows with timelines | Verify/Merkle/Credential | Local aggregate | Implemented |
+| `/playground` | Live API console with samples and curl | All POST endpoints | None | Implemented |
+| `/developers` | Integration paths and quick start | Links | None | Implemented |
+| `/docs` | Documentation index by category | No | None | Implemented |
+| `/docs/[slug]` | Rendered Markdown docs | No | None | Implemented |
+| `/api` | Endpoint reference with examples | No | None | Implemented |
+| `/security` | Security model, threat model, limitations, disclosure | No | None | Implemented |
+| `/account` | Local-only inventory and aggregate activity | No | Local only | Implemented |
+| `/legal` | Licensing map and notices | No | None | Implemented |
+
+## 3. API surface
+
+| Endpoint | Method | Auth | Rate limited | Body cap | Status |
+| --- | --- | --- | --- | --- | --- |
+| `/api/v1/health` | GET | None | Yes | n/a | Implemented |
+| `/api/v1/protocol` | GET | None | Yes | n/a | Implemented |
+| `/api/v1/verify/knowledge` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/verify/range` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/commitments/verify` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/merkle/build` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/merkle/verify` | POST | None | Yes | 96 KiB | Implemented |
+| `/api/v1/credentials/issue-demo` | POST | None | Yes | 96 KiB | Experimental (demo) |
+| `/api/v1/credentials/verify` | POST | None | Yes | 96 KiB | Experimental |
+
+There is no authentication, no per-key quota and no tenant separation.
+
+## 4. SDK surface
+
+| Method | Endpoint | Implemented |
+| --- | --- | --- |
+| `getHealth()` | `GET /health` | Yes |
+| `getProtocolInfo()` | `GET /protocol` | Yes |
+| `verifyKnowledge(publicKey, message, proof)` | `POST /verify/knowledge` | Yes |
+| `verifyRange(proof, expectedContext?)` | `POST /verify/range` | Yes |
+| `verifyCommitment(commitment, value, blinding)` | `POST /commitments/verify` | Yes |
+| `buildMerkleTree(leaves, depth?)` | `POST /merkle/build` | Yes |
+| `verifyMerkleProof(proof)` | `POST /merkle/verify` | Yes |
+| `issueDemoCredential(input)` | `POST /credentials/issue-demo` | Yes |
+| `verifyCredential(presentation, nonce)` | `POST /credentials/verify` | Yes |
+| Local generation helpers | n/a (use core) | Not in SDK |
+
+The SDK is source-only in this release; it is not published to npm. `apiKey` is sent as `x-api-key` but unenforced.
+
+## 5. Engineering quality
+
+| Area | State |
+| --- | --- |
+| TypeScript strict mode | Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1) |
+| Core unit tests | 26 passing (positive and negative) |
+| Web end-to-end tests | None |
+| Property-based/fuzz tests | None |
+| Lint | Passing (ESLint 10, flat config) |
+| Production build | Passing (Next.js 16.5.1, 32 routes) |
+| Container image | New Dockerfile provided; not built (Docker unavailable in release environment) |
+| CI | Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch |
+| Dependency scanning | `npm audit --omit=dev`: 0 vulnerabilities; CodeQL, Gitleaks, Trivy and SBOM configured in CI |
+| External audit | None |
+| Accessibility audit | None |
+| Localisation | English only |
+
+## 6. Explicitly not implemented (do not imply otherwise)
+
+- Groth16, PLONK, halo2 or any general circuit proof.
+- Post-quantum cryptography.
+- Production identity proofing or eIDAS integration.
+- Regulatory certification (GDPR/BaFin/SOC 2/ISO 27001).
+- On-chain proofs or token transfer.
+- Accounts, billing, teams or RBAC.
+- Credential revocation, expiry or status checks.
+- Server-side audit logs or analytics.
+- Mobile or native clients.
+- A public npm release.
+
+## 7. Release gate summary
+
+For a Release Candidate, the following must be true:
+
+- [x] Real cryptographic primitives with tests.
+- [x] Strict verification and witness boundary.
+- [x] Honest UI and documentation status labels.
+- [x] Legacy prototype internally reviewed and quarantined.
+- [x] Full typecheck, test, lint and production build pass.
+- [ ] CI executed on GitHub and container build verified.
+- [ ] Repository push and tagged release.
+- [ ] External audit (blocks production, not evaluation).
+
+See `GO_LIVE_CHECKLIST.md` for the production gate.

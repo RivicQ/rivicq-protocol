@@ -1,0 +1,44 @@
+name: Legacy CI (manual)
+
+# The legacy Rust prototype under crosschain-hub/ is not part of the RivicQ
+# Protocol platform. It is quarantined for provenance and is never built or
+# deployed by the main pipeline. This workflow exists only for maintainers who
+# explicitly want to inspect the old code. It is not a supported build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  legacy-check:
+    name: Legacy Rust checks (unsupported)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: crosschain-hub
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+        continue-on-error: true
+
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+        continue-on-error: true
+
+      - name: Tests
+        run: cargo test --all-features
+        continue-on-error: true

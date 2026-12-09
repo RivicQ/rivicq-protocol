@@ -1,0 +1,220 @@
+# Internal Security Review — v0.1.0-rc.1
+
+**Date:** 2026-12-08
+**Reviewers:** RivicQ internal engineering
+**Status:** Internal review only. **This is not a third-party security audit.**
+**Scope:** New platform code (`packages/core`, `packages/sdk`, `apps/web`). Legacy `crosschain-hub/` is covered separately by `PROTOCOL_AUDIT.md` and was not remediated.
+
+## 1. Objectives
+
+1. Confirm that shipped cryptography performs the stated operations and is not simulated.
+2. Review strict parsing and negative-path behaviour for each verifier.
+3. Check the witness boundary: no private key, range value, blinding or vault accepted by the API.
+4. Review API error handling, logging and rate limiting for accidental data exposure.
+5. Identify gaps that block production use and record them honestly.
+
+## 2. Method
+
+- Manual code review of every module in `packages/core`.
+- Manual review of all `/api/v1` route handlers, shared wrapper, logger, rate limiter and issuer configuration.
+- Review of client components that handle witnesses.
+- Automated positive and negative tests via Vitest (26 tests at review time).
+- TypeScript strict-mode type checking across the web app and core.
+- Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.
+- Build verification of the Next.js application.
+
+The review did not include formal verification, fuzzing at scale, differential testing against another implementation, timing analysis or dependency source audit.
+
+## 3. Summary
+
+| Area | Result |
+| --- | --- |
+| Real cryptography vs simulation | Pass. All implemented algorithms execute real curve/field/hash operations. |
+| Strict parser behaviour | Pass with notes. Negative paths tested. |
+| Witness boundary | Pass for API. Demo issuance returns a vault by design; documented. |
+| Logging | Pass. No bodies; sensitive-key redaction present. |
+| Error handling | Pass with notes. Reasons are bounded and safe. |
+| Rate limiting | Implemented, per-instance only. |
+| Authentication | Not implemented. |
+| Auditability | No external audit. Tests only. |
+
+No critical vulnerabilities were identified in the reviewed surface during this internal review. This statement is not a warranty and carries the limits of an internal, time-boxed process.
+
+## 4. Findings and disposition
+
+### F-01 — Zero-scalar multiplication threw instead of producing the identity
+
+- **Severity:** Medium (correctness)
+- **Location:** `packages/core/src/pedersen.ts`
+- **Issue:** The underlying secp256k1 library rejects multiplication by zero. Range proofs and commitment code legitimately multiply by zero in edge paths, causing thrown errors.
+- **Fix:** Central `mulPoint` helper maps scalar 0 (mod n) to the point at infinity and delegates otherwise.
+- **Status:** Fixed; covered by tests.
+
+### F-02 — ECDSA verification argument encoding
+
+- **Severity:** Medium (correctness)
+- **Location:** `packages/core/src/credentials.ts`
+- **Issue:** Credential signature verification initially passed a signature object rather than raw compact bytes to the curve implementation, producing unreliable verification.
+- **Fix:** Parse compact signature and pass `toCompactRawBytes()`; validate the 64-byte compact format before parsing.
+- **Status:** Fixed; valid and tampered credentials tested.
+
+### F-03 — WebCrypto `BufferSource` typing rejected by strict TypeScript
+
+- **Severity:** Low (build correctness)
+- **Location:** `packages/core/src/encoding.ts`, `ecies.ts`
+- **Issue:** `Uint8Array` values were not accepted directly by strict WebCrypto typings in the build environment.
+- **Fix:** `toArrayBuffer` helper creates a clean `ArrayBuffer` for IV, AAD, salt, info and plaintext.
+- **Status:** Fixed.
+
+### F-04 — Demo issuance route accepted a stray undefined issuer key
+
+- **Severity:** Low (code hygiene; potential confusion)
+- **Location:** `apps/web/src/app/api/v1/credentials/issue-demo/route.ts`
+- **Issue:** A leftover `issuerPublicKey: undefined as never` cast existed from an earlier signature shape.
+- **Fix:** Removed. Issuance uses the explicit demo issuer private key and derives the public key internally.
+- **Status:** Fixed.
+
+### F-05 — Credential nonce binding required two layers
+
+- **Severity:** High if missing
+- **Location:** API credential verification
+- **Issue:** Core presentation verification binds the presentation’s own nonce into the holder proof, but a verifier must also ensure that nonce equals the challenge the verifier issued. Otherwise a presentation could be replayed with the holder’s chosen nonce.
+- **Fix:** The API requires a separate `nonce` field and checks `presentation.nonce === nonce` in addition to cryptographic verification. The UI generates a fresh nonce per presentation and demonstrates failure when a different nonce is used.
+- **Status:** Fixed; tested manually and in UI. Multi-use verifier nonce issuance is still not a stateful service.
+
+### F-06 — Issuer trust was implicit
+
+- **Severity:** High if omitted
+- **Location:** `apps/web/src/lib/server/config.ts`
+- **Issue:** Credential verification without an allowlist would accept any self-signed issuer key.
+- **Fix:** `trustedIssuerKeys()` reads `RIVICQ_TRUSTED_ISSUER_KEYS` and defaults to the demo issuer only. Verification passes the allowlist explicitly. The protocol metadata endpoint exposes the trust-policy source.
+- **Status:** Fixed by design. Production issuer lifecycle remains a gap.
+
+### F-07 — Diagnostic fields in range verifier could be undefined
+
+- **Severity:** Low (response hygiene)
+- **Location:** `packages/core/src/range.ts`
+- **Issue:** Some failure paths returned optional fields inconsistently.
+- **Fix:** Optional fields are only included when defined; failure reasons are bounded.
+- **Status:** Fixed.
+
+### F-08 — UI used a non-existent spacing utility
+
+- **Severity:** Low (build/UX)
+- **Location:** UI components
+- **Issue:** `h-9.5` was not a valid Tailwind class.
+- **Fix:** Replaced with explicit `h-[38px]`.
+- **Status:** Fixed.
+
+### F-09 — Strict input bounds on Merkle and credentials
+
+- **Severity:** Medium (DoS)
+- **Location:** Core and API schemas
+- **Observation:** Merkle depth is limited (1–16 core, API build caps 256 leaves), path lengths are bounded, attribute counts are bounded (1–32 core, 1–16 API issuance), and message/context lengths are capped.
+- **Status:** Implemented. Fuzzing and worst-case CPU profiling are still recommended.
+
+### F-10 — No CSP; limited HTTP hardening
+
+- **Severity:** Medium (defence in depth)
+- **Location:** `apps/web/next.config.mjs`
+- **Observation:** Security headers include nosniff, frame denial, referrer policy, permissions policy and COOP. No Content-Security-Policy and no HSTS are set by the application.
+- **Status:** Open. Add CSP (with nonce/hash strategy) and HSTS at the platform before production.
+
+### F-11 — Rate limiter is per-instance and IP-header dependent
+
+- **Severity:** Medium (availability/abuse)
+- **Location:** `apps/web/src/lib/server/rate-limit.ts`
+- **Observation:** Buckets are in-memory, capped, and keyed by the first `x-forwarded-for` value or `x-real-ip`, falling back to `local`. Direct exposure allows header spoofing; multiple instances multiply the effective limit.
+- **Status:** Accepted for v0.1.0. Requires a shared limiter and trusted-proxy configuration for production.
+
+### F-12 — No authentication or authorisation
+
+- **Severity:** High (deployment scope)
+- **Location:** Entire API
+- **Observation:** There is no API authentication. The SDK’s `apiKey` option sends `x-api-key`, but the server does not enforce it.
+- **Status:** Accepted and documented. Do not expose as an authorisation boundary. Planned for a later release.
+
+## 5. Test coverage at review time
+
+Core test files:
+
+- `packages/core/src/primitives.test.ts` — field canonicalisation, Poseidon/MiMC sanity, commitment openings, Merkle construction/inclusion/tamper.
+- `packages/core/src/protocol.test.ts` — knowledge proofs (valid, wrong message/key/response/challenge), range proofs (valid, tampered branch, wrong context), ECIES (round trip, wrong key, AAD tamper), credentials (issuance, selective disclosure, wrong holder, tampered value, nonce binding, issuer allowlist).
+
+Result: **26 tests passing** at review time. The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.
+
+## 6. Manual tamper evidence
+
+The following were exercised manually through the UI and API:
+
+| Tamper | Observed |
+| --- | --- |
+| Edit proof message | Rejected |
+| Edit embedded challenge | Rejected |
+| Edit range branch share | Rejected with branch reason |
+| Change Merkle leaf/root/sibling | Rejected |
+| Change disclosed credential value | Rejected |
+| Use a different verifier nonce | Rejected |
+| Wrong ECIES recipient key | Rejected |
+| Malformed point/scalar | Rejected with parse error |
+| Oversize body | 413 |
+| Wrong method | 405 |
+
+## 7. Open items before production
+
+1. Independent third-party audit of core and API.
+2. CSP and HSTS; dependency and container scanning in CI.
+3. Authentication, authorisation and tenant isolation.
+4. Shared rate limiting and trusted proxy configuration.
+5. Production issuer key management, revocation and schema governance.
+6. Persistent, privacy-reviewed audit logging and retention policy.
+7. Browser end-to-end tests and fuzzing for parsers.
+8. Timing and side-channel assessment for high-assurance contexts.
+9. Removal or hard disablement of demo issuance in production builds.
+10. Incident response, key compromise and rollback runbooks.
+
+## 8. Review conclusion
+
+The v0.1.0 release candidate implements real cryptography for its scoped statements and enforces a witness boundary in the API. It is suitable for evaluation, demos and controlled integration pilots. It is **not** suitable for production trust decisions until the open items above — above all, an independent audit — are closed.
+
+## 10. Post-review dependency remediation (release verification)
+
+After the internal review, `npm audit --omit=dev` revealed critical and high advisories affecting the previous stack (Next.js 14.2.35, its nested PostCSS, and Zod 3.x). The following remediation was performed before release verification:
+
+| Change | From | To |
+| --- | --- | --- |
+| Next.js | 14.2.35 | 16.5.1 |
+| React / React DOM | 18.3.1 | 19.3.1 |
+| Zod | 3.24.x | 4.6.7 |
+| ESLint | 8.x (`next lint`) | 10.16.0 (flat config) |
+
+Additional adjustments:
+
+- `z.record(z.unknown())` updated to `z.record(z.string(), z.unknown())` for Zod 4.
+- Dynamic docs route `params` updated to the async Promise form required by Next.js 16.
+- ESLint migrated to `eslint.config.mjs`; `next lint` was removed in Next.js 16.
+- TypeScript `jsx` set to `react-jsx` by the Next.js 16 build; no behavior change.
+
+Verification after remediation:
+
+- `npm run typecheck` — passes across all workspaces.
+- `npm run test:all` — 26 tests passing.
+- `npm run lint` — passes.
+- `npm run build` — passes (Next.js 16.5.1, 32 routes).
+- `npm audit --omit=dev --audit-level=high` — 0 vulnerabilities.
+- Runtime smoke: health, docs and studio routes return 200; malformed proof returns `valid: false`.
+- Container build and scan: **not verified** (Docker daemon unavailable in the release environment).
+
+Residual dependency caveats:
+
+- Container scanning (Trivy) and SBOM generation are configured in CI but have not run on a published image.
+- The dependency upgrade was not independently audited.
+- CSP and HSTS remain open items (F-10).
+
+## 11. Related documents
+
+- `SECURITY_MODEL.md`
+- `THREAT_MODEL.md`
+- `KNOWN_LIMITATIONS.md`
+- `PROTOCOL_AUDIT.md`
+- `GO_LIVE_CHECKLIST.md`

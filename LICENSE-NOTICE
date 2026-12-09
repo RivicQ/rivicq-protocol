@@ -1,0 +1,60 @@
+THIRD-PARTY NOTICES — RIVICQ PROTOCOL
+
+Copyright (c) 2026 RivicQ Inc.
+
+This project depends on third-party open-source software. This notice is a
+summary, not a replacement for the authoritative license texts distributed
+with each package (for example in node_modules/<package>/LICENSE).
+
+DIRECT RUNTIME DEPENDENCIES (NEW PLATFORM)
+
+- next (MIT)
+- react, react-dom (MIT)
+- zod (MIT)
+- marked (MIT)
+- lucide-react (ISC)
+- clsx (MIT)
+- tailwind-merge (MIT)
+
+DIRECT RUNTIME DEPENDENCIES (CRYPTOGRAPHIC ENGINE)
+
+- @noble/curves (MIT)
+- @noble/hashes (MIT)
+- poseidon-lite (MIT)
+
+BUILD AND DEVELOPMENT DEPENDENCIES
+
+- typescript (Apache-2.0)
+- tailwindcss, postcss, autoprefixer (MIT)
+- eslint, eslint-config-next (MIT)
+- vitest (MIT)
+- @types/* (MIT)
+
+TRANSITIVE DEPENDENCIES
+
+A complete dependency tree is captured in package-lock.json. License
+information for transitive packages is available in their package metadata.
+If a dependency's license conflicts with the MIT or enterprise terms of this
+repository, that dependency remains governed by its own license, and this
+repository does not relicense it.
+
+LEGACY PROTOTYPE
+
+The crosschain-hub/ directory contains a legacy prototype that may reference
+Solana, Ethereum, Rust and other third-party components. Those components
+remain subject to their own licenses. The legacy prototype itself is
+proprietary; see LICENSE-ENTERPRISE.
+
+TRADEMARKS
+
+RivicQ and the RivicQ logo are trademarks of RivicQ Inc. No trademark license
+is granted by this notice. All other trademarks are the property of their
+respective owners.
+
+SPDX SUMMARY
+
+- Platform code: MIT
+- Legacy prototype: Proprietary (see LICENSE-ENTERPRISE)
+- Third-party packages: as declared by each package
+
+Questions: enterprise@rivicq.com

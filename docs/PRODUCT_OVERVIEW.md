@@ -1,0 +1,132 @@
+# RivicQ Protocol — Product Overview
+
+**Version:** 0.1.0 (release candidate `v0.1.0-rc.1`)
+**Status:** Not independently audited. Evaluation and integration release.
+**Repository:** <https://github.com/RivicQ/rivicq-protocol>
+**Product URL:** this deployment.
+
+## What this product is
+
+RivicQ Protocol is a privacy-preserving verification platform. It lets a holder construct a cryptographic artifact that proves a **precisely scoped statement** — knowledge of a key, inclusion of a value in a set, a number inside a range, or a signature over a selectively disclosed credential — and lets an independent verifier check that artifact without receiving the private witness.
+
+The repository ships:
+
+| Component | Package / path | Status |
+| --- | --- | --- |
+| Cryptographic protocol core | `packages/core` (`@rivicq/protocol-core`) | Implemented, tested |
+| Web product | `apps/web` (`@rivicq/web`) | Implemented |
+| Verification API v1 | `apps/web/src/app/api/v1` | Implemented |
+| TypeScript SDK | `packages/sdk` (`@rivicq/protocol-sdk`) | Experimental, source-only |
+| Documentation | `docs/` and `/docs` | Implemented |
+| Legacy prototype | `crosschain-hub/` | Legacy, not verified, not deployed |
+
+## What works today
+
+- **Schnorr proof of knowledge** over secp256k1 with SHA-256 Fiat–Shamir. Proves possession of the private key behind a stated public key for a stated message.
+- **Pedersen range proof** using bit decomposition and CDS94 OR proofs, for 1–16 bit ranges. Proves that a commitment opens to a value in `[0, 2^bits)`.
+- **Pedersen commitments** over secp256k1 with an independently derived H generator, plus Poseidon commitments over BN254.
+- **Poseidon Merkle trees** over BN254 with inclusion proofs, tree visualisation, and tamper rejection.
+- **Selective-disclosure credentials** with demo issuance, Merkleized attributes, ECDSA issuer signatures and a nonce-bound Schnorr holder proof.
+- **ECIES envelope encryption** using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.
+- **Versioned verification API** with schema validation, body limits, per-instance rate limiting, request IDs and witness-safe logging.
+- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity workbench, guided playground, developer portal, API playground, security centre, documentation and licensing.
+
+Everything marked implemented above executes real algorithms, not placeholders. Negative paths are covered by tests and by tamper controls in the UI.
+
+## What this product is not
+
+- **Not audited.** No independent third-party security audit has been completed. Internal review and automated tests are not a substitute.
+- **Not post-quantum.** secp256k1 and P-256 are classical elliptic curves. The “quantum era” framing in RivicQ communications is a roadmap position, not a property of this release.
+- **Not Groth16.** There is no zk-SNARK circuit proving, no trusted setup and no on-chain verifier in this release.
+- **Not an identity authority.** The credential demo uses a public deterministic issuer key. Anyone can mint demo credentials. It demonstrates selective disclosure, not KYC or eIDAS compliance.
+- **Not a production key-management system.** No HSM, revocation, issuer registry, API authentication or tenant isolation exists.
+- **Not the legacy prototype.** `crosschain-hub/` contains simulated proofs and placeholder verification. It is retained for historical reference only.
+
+## Who it is for
+
+- **Protocol engineers** evaluating Schnorr, Pedersen range proofs, Poseidon Merkle commitments and selective disclosure in a readable TypeScript implementation.
+- **Application teams** that want an independent verification endpoint and a witness-local generation flow they can inspect end to end.
+- **Security reviewers** who need explicit assumptions, negative tests and an honest limitations list.
+- **Technical stakeholders** who prefer live artifacts over architecture slideware.
+
+Typical evaluation questions this product supports:
+
+| Question | Where to start |
+| --- | --- |
+| What does the system actually implement? | `/architecture`, `/security`, `FEATURE_IMPLEMENTATION_MATRIX.md` |
+| Can I see a real proof and verify it myself? | `/studio`, `/explorer` |
+| How are credentials selectively disclosed? | `/identity` |
+| How does a Merkle inclusion proof behave under tampering? | `/merkle` |
+| Can I call the API without reading the SDK? | `/playground` |
+| What is missing before production? | `GO_LIVE_CHECKLIST.md`, `KNOWN_LIMITATIONS.md` |
+
+## Core design principles
+
+1. **Witness locality.** Private keys, values, blindings and credential vaults are created and used in the browser. The API has no witness endpoint. The server verifies public artifacts only.
+2. **Independent verification.** The verifier does not trust a frontend-generated “valid” flag. It re-parses encodings, recomputes challenges and checks the algebraic equations.
+3. **Explicit status.** Every capability is labelled implemented, experimental, planned or legacy. Status is defensible against the code.
+4. **No fabricated metrics.** The product does not publish invented usage, latency, certification or customer numbers. Runtime values shown in the UI are measured per request.
+5. **Bounded claims.** Proofs are about statements and assumptions, not real-world truth. The UI and documentation repeat this where it matters.
+
+## System in one diagram
+
+```
+Holder browser                          Independent verifier
+┌──────────────────────────┐            ┌──────────────────────────┐
+│ private witness          │            │ API v1                   │
+│ key / value / vault      │            │ schema + rate limit      │
+│        │                 │            │        │                 │
+│        ▼                 │  public    │        ▼                 │
+│ protocol core            │  artifact  │ protocol core            │
+│ generate + self-verify   │ ─────────► │ strict verify            │
+└──────────────────────────┘            └──────────────────────────┘
+        witness never sent                    verdict + requestId
+```
+
+## Repository layout
+
+```
+apps/web                 Next.js product, API routes, documentation UI
+packages/core            protocol engine and tests
+packages/sdk             typed API client (source-only)
+docs/                    audit, architecture, security, API, deployment
+crosschain-hub/          legacy prototype — do not deploy
+helm/, terraform/        legacy infrastructure — not part of this product
+```
+
+## Getting started
+
+From the repository root:
+
+```bash
+npm install
+npm run dev        # web app at http://localhost:3000
+npm test           # protocol core test suite
+npm run typecheck  # all workspaces
+npm run build      # production build (syncs docs first)
+```
+
+The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key.
+
+## Release posture
+
+| Area | v0.1.0 status |
+| --- | --- |
+| Cryptographic implementation | Implemented and tested for scoped statements |
+| External audit | None |
+| Production authentication | None |
+| Demo issuer | Public by design |
+| Rate limiting | In-memory, per instance |
+| Persistence | None in the application |
+| Licensing | MIT for new platform; legacy enterprise terms for `crosschain-hub` |
+| Deployment | Container and platform instructions documented; managed staging/production not provisioned by this repository |
+
+## Licensing summary
+
+The new platform (`apps/web`, `packages/core`, `packages/sdk`, documentation and root configuration) is MIT licensed. The legacy `crosschain-hub/` prototype remains under proprietary legacy terms. See `LICENSE`, `LICENSE-ENTERPRISE`, `LICENSE-NOTICE` and `/legal`.
+
+## Contact
+
+- Security reports: `security@rivicq.com`
+- Licensing: `legal@rivicq.com`
+- General: <https://rivicq.com>

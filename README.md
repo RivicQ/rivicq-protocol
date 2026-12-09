@@ -1,227 +1,159 @@
-# RivicQ - Privacy Protocol for Web3
+# RivicQ Protocol
 
 <p align="center">
-  <img src="https://rivicq.com/logo.png" alt="RivicQ" width="200"/>
+  <img src="apps/web/public/brand/rivicq-logo.svg" alt="RivicQ" width="96" height="96" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/rivic-q/rivicq-protocol/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"/>
-  </a>
-  <img src="https://img.shields.io/badge/Version-2.0.0-blue.svg" alt="Version"/>
-  <img src="https://img.shields.io/badge/ZKProofs-Groth16-orange.svg" alt="ZK Proofs"/>
-  <img src="https://img.shields.io/badge/Status-Active-success.svg" alt="Status"/>
-  <a href="https://discord.gg/rivicq">
-    <img src="https://img.shields.io/discord/1234567890" alt="Discord"/>
-  </a>
-  <img src="https://img.shields.io/badge/Legal-GDPR--Compliant-blueviolet.svg" alt="GDPR"/>
-  <img src="https://img.shields.io/badge/Legal-BaFin--Ready-red.svg" alt="BaFin"/>
+  <strong>Privacy-preserving verification with real cryptography.</strong><br />
+  Prove a statement. Disclose only what is required. Let any verifier check it independently.
 </p>
 
----
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0--rc.1-blue" />
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
+  <img alt="Status" src="https://img.shields.io/badge/status-release%20candidate-orange" />
+  <img alt="Audit" src="https://img.shields.io/badge/audit-none%20yet-critical" />
+</p>
 
-## What is RivicQ?
+> **Honest status:** v0.1.0 Release Candidate. No independent third-party audit. No post-quantum security. No Groth16. Demo credentials are not identity. See [Known Limitations](docs/KNOWN_LIMITATIONS.md).
 
-**RivicQ** is a comprehensive privacy protocol for Web3 that enables confidential blockchain transactions using zero-knowledge proofs (ZK-SNARKs) while maintaining regulatory compliance. Built with German engineering precision and EU regulatory compliance at its core.
+## What this is
 
----
+RivicQ Protocol is a standalone privacy verification product. Holders generate proofs in the browser from private witness; verifiers check public artifacts through a stateless HTTP API. The same TypeScript engine powers both sides.
 
-## Open Source Features (MIT License)
+It is not a blockchain, a token, a compliance certification, an identity provider or a fork of the previous prototype. It is deliberately separate from RivicQ CSPM and EaaS.
 
-| Feature | Description |
-|---------|-------------|
-| **ZK Proofs** | Zero-knowledge proofs using MiMC7 & Poseidon hash functions |
-| **Merkle Tree** | Binary tree for commitment verification (2^20 leaves) |
-| **Confidential Transfers** | Hide sender, recipient, and amount |
-| **Identity Proofs** | Anonymous authentication without revealing identity |
-| **Range Proofs** | Prove value is within a range without revealing exact amount |
-| **ECIES Encryption** | Industry-standard encrypted communications |
+## What works today
 
-## Enterprise Features (Proprietary License)
+| Capability | Algorithm | Status |
+| --- | --- | --- |
+| Proof of knowledge | Schnorr over secp256k1, SHA-256 Fiat–Shamir | **Implemented** |
+| Range proof | Pedersen commitments + CDS94 OR proofs, 1–16 bits | **Implemented** |
+| Commitments | Pedersen secp256k1; Poseidon BN254 | **Implemented** |
+| Merkle inclusion | Poseidon BN254, up to 4096 leaves in core | **Implemented** |
+| Envelope encryption | ECIES P-256 + HKDF-SHA-256 + AES-256-GCM | **Implemented** |
+| Selective disclosure | Merkleized attributes, ECDSA issuer, Schnorr holder proof | **Experimental** |
+| MiMC permutation | RivicQ MiMC-7-style, not circomlib-compatible | **Experimental** |
+| Groth16 / zk-SNARK circuits | — | **Planned** |
+| On-chain verification | — | **Legacy prototype only, unsupported** |
 
-| Feature | Description |
-|---------|-------------|
-| **Multi-Sig Vaults** | M-of-N signature requirements for team funds |
-| **Timelock Vaults** | Scheduled releases with configurable delays |
-| **Rate Limiting** | TPS and volume controls per user/address |
-| **Access Control** | Role-based permissions (RBAC) |
-| **Audit Logging** | Immutable logs for compliance & forensics |
-| **Key Rotation** | Automatic key rotation with guardian approval |
-| **Hardware Wallet** | Ledger & Trezor integration |
-| **Shielded Pool** | Enhanced privacy with larger anonymity set |
-| **Circuit Breaker** | Emergency pause for critical operations |
-| **Social Recovery** | Guardian-based account recovery |
-| **MEV Protection** | Flashbots integration for front-run protection |
-| **Cross-Chain** | Multi-chain proof verification |
+Witness (private keys, values, blindings, credential vaults) never goes to the verification API. Generation is client-side. See [Proof Lifecycle](docs/PROOF_LIFECYCLE.md).
 
----
-
-## Quick Demo
-
-```typescript
-import { createRivicQWallet, createRivicQConfidential } from './rivicq-oss';
-
-// Create a privacy wallet
-const wallet = createRivicQWallet();
-await wallet.initialize();
-
-// Create confidential transfer
-const confidential = createRivicQConfidential();
-const result = await confidential.createConfidentialTransfer(
-  wallet.privateKey,
-  1000000n,
-  recipientAddress,
-  senderBalance
-);
-```
-
----
-
-## Supported Chains
-
-| Chain | Status |
-|-------|--------|
-| Ethereum | ✅ |
-| Solana | ✅ |
-| BSC | ✅ |
-| Polygon | ✅ |
-| Arbitrum | ✅ |
-| Optimism | ✅ |
-| Avalanche | ✅ |
-
----
-
-## Getting Started
+## Quick start
 
 ```bash
-# Clone
-git clone https://github.com/rivic-q/rivicq-protocol.git
-
-# Navigate to project
+git clone https://github.com/RivicQ/rivicq-protocol.git
 cd rivicq-protocol
-
-# Install dependencies
-cd ui && npm install
-
-# Build
-npm run build
+npm install
+npm run dev
 ```
 
----
+Open `http://localhost:3000`. No accounts, keys or cloud services required.
+
+```bash
+curl -s http://localhost:3000/api/v1/health | jq
+curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}'
+```
+
+### Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the web app |
+| `npm run build` | Production build (syncs docs first) |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | Typecheck all workspaces |
+| `npm run test:all` | Run all workspace tests |
+| `npm run lint` | Lint the web app |
+
+## Product surface
+
+- `/` — overview, live health, algorithm status
+- `/architecture` — interactive system explorer
+- `/studio` — generate, inspect and tamper with proofs
+- `/explorer` — raw API envelopes and verdicts
+- `/merkle` — build trees and inclusion proofs
+- `/identity` — demo credential issue/present/verify
+- `/demo` — four guided workflows
+- `/playground` — live API console with samples
+- `/docs` — 16 documents, rendered from this repository
+- `/security` — model, threats, limitations, disclosure
+- `/account` — local-only inventory and activity
+- `/api` — endpoint reference
+- `/legal` — licensing map
+
+## API v1
+
+```
+GET  /api/v1/health
+GET  /api/v1/protocol
+POST /api/v1/verify/knowledge
+POST /api/v1/verify/range
+POST /api/v1/commitments/verify
+POST /api/v1/merkle/build
+POST /api/v1/merkle/verify
+POST /api/v1/credentials/issue-demo
+POST /api/v1/credentials/verify
+```
+
+- 96 KiB body cap, 60 requests/minute per instance.
+- Consistent error envelope with `requestId`.
+- No authentication in v0.1.0; `x-api-key` is not enforced.
+- No persistence. Nothing is stored server-side.
+
+Full schemas: [docs/API_REFERENCE.md](docs/API_REFERENCE.md). Typed client: `@rivicq/protocol-sdk`.
+
+## Repository layout
+
+```
+apps/web                 Next.js app, API routes and UI
+packages/core            Cryptographic engine and verifiers
+packages/sdk             Typed API client
+docs                     Source-of-truth documentation
+crosschain-hub           Legacy prototype — unsupported, enterprise-licensed
+helm, terraform, ...     Legacy infrastructure — do not use for this product
+```
+
+Do not deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterprise`, `build.sh` or the legacy compose file with this product. See [Legacy Protocol Audit](docs/PROTOCOL_AUDIT.md).
+
+## Security
+
+- Report vulnerabilities privately to `security@rivicq.com`.
+- Read [Security Model](docs/SECURITY_MODEL.md), [Threat Model](docs/THREAT_MODEL.md) and [Known Limitations](docs/KNOWN_LIMITATIONS.md) before integrating.
+- The internal review documents real fixes and real gaps: [Security Review](docs/SECURITY_REVIEW.md).
+- Not audited. Not production-ready for trust decisions.
 
 ## Documentation
 
-- [Architecture](ui/src/lib/ARCHITECTURE.md)
-- [API Reference](docs/API.md)
-- [Security](docs/SECURITY.md)
+| Start here | Details |
+| --- | --- |
+| [Product overview](docs/PRODUCT_OVERVIEW.md) | Scope, personas, non-goals |
+| [Architecture](docs/PROTOCOL_ARCHITECTURE.md) | Layers, trust boundaries, failure modes |
+| [Proof lifecycle](docs/PROOF_LIFECYCLE.md) | Witness handling and tamper behaviour |
+| [Feature matrix](docs/FEATURE_IMPLEMENTATION_MATRIX.md) | Every capability and its status |
+| [API reference](docs/API_REFERENCE.md) | Request/response schemas |
+| [SDK guide](docs/SDK_GUIDE.md) | TypeScript integration |
+| [Demo guide](docs/DEMO_GUIDE.md) | What each demo proves |
+| [Deployment](docs/PROTOCOL_DEPLOYMENT.md) | Build, hosting, isolation |
+| [Go-live checklist](docs/GO_LIVE_CHECKLIST.md) | Production gate and blockers |
+| [Roadmap](docs/PRODUCT_ROADMAP.md) | Sequencing and research |
+| [Release notes](docs/RELEASE_NOTES.md) | v0.1.0-rc.1 contents |
 
----
-
-## License
+## Licensing
 
 | Component | License |
-|-----------|---------|
-| Open Source | [MIT](LICENSE) |
-| Enterprise | Proprietary |
+| --- | --- |
+| New platform (`apps/`, `packages/`, root docs) | MIT — see [LICENSE](LICENSE) |
+| Legacy prototype (`crosschain-hub/`) | Proprietary — see [LICENSE-ENTERPRISE](LICENSE-ENTERPRISE) |
+| Third-party dependencies | See [LICENSE-NOTICE](LICENSE-NOTICE) |
 
-**Contact:** enterprise@rivicq.com
+The root MIT license does not apply to `crosschain-hub/`. The RivicQ name and logo are trademarks of RivicQ Inc.; no trademark license is granted.
 
----
+## Versioning
 
-# Legal Notices
-
-## Copyright Notice
-
-```
-Copyright (c) 2024-2026 RivicQ Inc.
-All Rights Reserved.
-
-This software and all associated documentation are proprietary 
-and confidential. Unauthorized copying, distribution, or use of 
-this material, via any medium, is strictly prohibited.
-
-RivicQ® is a registered trademark of RivicQ Inc.
-```
-
-## German Law Compliance (Deutsches Recht)
-
-This software complies with applicable German laws including:
-
-- **BGB (Bürgerliches Gesetzbuch)**: Civil code requirements for software licensing
-- **HGB (Handelsgesetzbuch)**: Commercial code for business transactions  
-- **GDPR (DSGVO)**: General Data Protection Regulation compliance
-- **BaFin Requirements**: German Federal Financial Supervisory Authority standards
-- **GoBD**: Principles for proper accounting and record-keeping
-
-### Datenschutz (Privacy)
-
-RivicQ is designed with privacy-by-design principles compliant with:
-- EU GDPR (Regulation (EU) 2016/679)
-- German Federal Data Protection Act (BDSG)
-- EU ePrivacy Directive
-
-### Verbraucherschutz (Consumer Protection)
-
-All open source components are provided "AS IS" without warranties per German product liability laws (ProdHaftG).
-
-## EU Law Compliance
-
-This software complies with:
-
-- **EU General Data Protection Regulation (GDPR)**
-- **EU Digital Services Act (DSA)**
-- **EU Digital Markets Act (DMA)**
-- **EU MiCA Regulation** (Markets in Crypto-Assets)
-- **EU AMLD6** (Anti-Money Laundering Directive)
-
-### Zero-Knowledge Privacy
-
-Our ZK-based privacy technology ensures:
-- Transaction confidentiality without compromising network transparency
-- Selective disclosure for regulatory compliance
-- Cryptographic proof of funds without revealing balances
-
-## International Laws
-
-- **United States**: CCPA, FinCEN regulations
-- **United Kingdom**: FCA regulations, UK GDPR
-- **Singapore**: MAS regulations
-- **Japan**: PSA, JIS Q 15001
-
-## Trademarks
-
-**RivicQ®** and the RivicQ logo are registered trademarks of **RivicQ Inc.**
-
-All other trademarks, service marks, and trade names are the property of their respective owners.
-
-## Patents
-
-RivicQ Inc. owns and maintains intellectual property rights, including patents and patent applications, for the technologies disclosed in this repository.
-
-**Patent Licensing:** ip@rivicq.com
-
-## Disclaimer
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Platform `0.1.0`; release `v0.1.0-rc.1`. Algorithm and artifact versions are independent of the platform version. API version is in the path (`/api/v1`).
 
 ---
 
-## Contact
-
-| Type | Contact |
-|------|---------|
-| General | hello@rivicq.com |
-| Enterprise | enterprise@rivicq.com |
-| Security | security@rivicq.com |
-| Legal | legal@rivicq.com |
-| Patents | ip@rivicq.com |
-
----
-
-<p align="center">
-  <strong>© 2024-2026 RivicQ Inc. All rights reserved.</strong><br/>
-  Privacy for the Open Economy<br/>
-  Made with ❤️ in Germany 🇩🇪
-</p>
-
-# Trigger CI
+Copyright © 2026 RivicQ Inc. Platform code is MIT-licensed. Legacy prototype remains proprietary.

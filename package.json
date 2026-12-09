@@ -1,0 +1,28 @@
+{
+  "name": "rivicq-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RivicQ Protocol — privacy-preserving verification infrastructure",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @rivicq/web",
+    "build": "npm run build -w @rivicq/web",
+    "start": "npm run start -w @rivicq/web",
+    "test": "npm run test -w @rivicq/protocol-core",
+    "test:all": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint -w @rivicq/web"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RivicQ/rivicq-protocol.git"
+  },
+  "author": "RivicQ Inc."
+}
