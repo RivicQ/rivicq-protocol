@@ -159,3 +159,8 @@ capabilities and a read-only root filesystem.
 - TON/Notcoin remains read-only observation, not ownership proof or custody.
 - NetworkPolicy assumes the OpenShift ingress namespace label
   `network.openshift.io/policy-group: ingress`; adjust if your cluster differs.
+- The HTTPS egress policy excludes the private ranges. If Keycloak, Vault or the
+  QTSP runs inside the cluster/private network, add an explicit allow rule for
+  that namespace/service.
+- Generic Kubernetes (not OpenShift) may require `fsGroup`/ownership tuning for
+  the writable `.next/cache` and `/tmp` emptyDir volumes.

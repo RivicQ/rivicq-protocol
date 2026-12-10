@@ -67,12 +67,18 @@ async function api(path, init = {}) {
 const settings = await api(`/zones/${zoneId}/settings`);
 const current = new Map(settings.map((setting) => [setting.id, setting.value]));
 const changed = [];
+const skipped = [];
 for (const [id, value] of Object.entries(desired)) {
   if (JSON.stringify(current.get(id)) === JSON.stringify(value)) continue;
-  await api(`/zones/${zoneId}/settings/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ value }),
-  });
-  changed.push(id);
+  try {
+    await api(`/zones/${zoneId}/settings/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value }),
+    });
+    changed.push(id);
+  } catch (error) {
+    skipped.push({ id, reason: error instanceof Error ? error.message : 'Unknown error' });
+  }
 }
-console.log(JSON.stringify({ mode: 'apply', zoneId, changed, wafChecklist }, null, 2));
+console.log(JSON.stringify({ mode: 'apply', zoneId, changed, skipped, wafChecklist }, null, 2));
+if (skipped.length > 0) process.exitCode = 1;
