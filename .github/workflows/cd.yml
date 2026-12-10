@@ -54,8 +54,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
       - name: Inspect source image
         run: docker buildx imagetools inspect "$IMAGE_NAME:${{ github.event.inputs.source_tag }}"
+
+      - name: Verify signature and provenance identity
+        run: |
+          cosign verify \
+            --certificate-identity-regexp '^https://github.com/RivicQ/rivicq-protocol/.github/workflows/release.yml@refs/tags/.*$' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$IMAGE_NAME:${{ github.event.inputs.source_tag }}"
+          cosign verify-attestation \
+            --type spdxjson \
+            --certificate-identity-regexp '^https://github.com/RivicQ/rivicq-protocol/.github/workflows/release.yml@refs/tags/.*$' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$IMAGE_NAME:${{ github.event.inputs.source_tag }}"
 
       - name: Promote
         run: |

@@ -20,3 +20,14 @@ trivy-results.sarif
 .open-next/
 .wrangler/
 .dev.vars
+
+# Hardening artifacts
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+services.json
+kubeconfig
+*.kubeconfig
+rivicq-protocol.spdx.json
+results.sarif

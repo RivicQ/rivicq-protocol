@@ -144,7 +144,7 @@ export default function DevelopersPage() {
           </div>
         </Section>
 
-        <Section title="HTTP API v1" description="All endpoints are under /api/v1. No authentication is enforced in this release.">
+        <Section title="HTTP API v1" description="All endpoints are under /api/v1. Core demo endpoints are public; eIDAS and TON can require an API key or OIDC token.">
           <div className="overflow-hidden rounded-xl border border-line">
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-surface-2 text-2xs uppercase tracking-[0.08em] text-faint">

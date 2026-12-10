@@ -28,7 +28,8 @@ The repository ships:
 - **Poseidon Merkle trees** over BN254 with inclusion proofs, tree visualisation, and tamper rejection.
 - **Selective-disclosure credentials** with demo issuance, Merkleized attributes, ECDSA issuer signatures, a nonce-bound Schnorr holder proof and did:key holder binding.
 - **ECIES envelope encryption** using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.
-- **Versioned verification API** with schema validation, body limits, per-instance rate limiting, request IDs and witness-safe logging.
+- **Versioned verification API** with schema validation, body limits, configurable shared or per-instance rate limiting, request IDs and witness-safe logging.
+- **Deployment hardening**: CSP/HSTS, optional API-key/OIDC gate, Redis/Valkey shared limits, UBI/OpenShift manifests, Vault/ESO, OSSM mTLS, cosign/SBOM/provenance and Cloudflare edge controls.
 - **A standards and Web3 interop surface**: did:key and DID documents, a configurable external eIDAS/QTSP connector, BSI TR-02102 algorithm mapping, and read-only TON/Notcoin observation.
 - **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity workbench, standards page, guided playground, developer portal, API playground, security centre, documentation and licensing.
 
@@ -41,7 +42,7 @@ Everything marked implemented above executes real algorithms, not placeholders. 
 - **Not Groth16.** There is no zk-SNARK circuit proving, no trusted setup and no on-chain verifier in this release.
 - **Not an identity authority.** The credential demo uses a public deterministic issuer key. Anyone can mint demo credentials. It demonstrates selective disclosure, not KYC or eIDAS compliance. DID binding identifies a key, not a legal person.
 - **Not an eIDAS certification, TON custodian or payment processor.** eIDAS results come only from a configured QTSP; TON is read-only observation.
-- **Not a production key-management system.** No HSM, revocation, issuer registry, API authentication or tenant isolation exists.
+- **Not a production key-management system.** No HSM, revocation, issuer registry, RBAC or tenant isolation exists; external-service routes can require API-key/OIDC auth, but the core demo API is public.
 - **Not the legacy prototype.** `crosschain-hub/` contains simulated proofs and placeholder verification. It is retained for historical reference only.
 
 ## Who it is for
@@ -108,7 +109,7 @@ npm run typecheck  # all workspaces
 npm run build      # production build (syncs docs first)
 ```
 
-The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`.
+The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`. Optional hardening variables: `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL`, `RIVICQ_API_KEYS`, `RIVICQ_OIDC_*`, `RIVICQ_REDIS_URL`, `RIVICQ_RATE_LIMIT_PER_MINUTE`.
 
 ## Release posture
 
@@ -116,12 +117,12 @@ The product has no required environment variables for local demo use. `RIVICQ_TR
 | --- | --- |
 | Cryptographic implementation | Implemented and tested for scoped statements |
 | External audit | None |
-| Production authentication | None |
+| External-route authentication | Optional API key/OIDC; core demo API public |
 | Demo issuer | Public by design |
-| Rate limiting | In-memory, per instance |
+| Rate limiting | In-memory or optional shared Redis/Valkey |
 | Persistence | None in the application |
 | Licensing | MIT for new platform; legacy enterprise terms for `crosschain-hub` |
-| Deployment | Container and platform instructions documented; managed staging/production not provisioned by this repository |
+| Deployment | Container, Cloudflare and UBI/OpenShift bundles documented; staging/production not provisioned by this repository |
 
 ## Licensing summary
 

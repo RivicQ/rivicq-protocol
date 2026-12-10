@@ -17,7 +17,7 @@ export const apiEndpoints: ApiEndpoint[] = [
     method: 'GET',
     path: '/api/v1/health',
     title: 'Health',
-    summary: 'Liveness and basic engine checks. Suitable for uptime probes. No authentication.',
+    summary: 'Liveness and basic engine checks. Suitable for uptime probes. Public, no authentication.',
     response: 'status, version, time, uptimeSeconds, environment, checks',
   },
   {
@@ -116,8 +116,8 @@ export const apiEndpoints: ApiEndpoint[] = [
     method: 'GET',
     path: '/api/v1/standards',
     title: 'Standards status',
-    summary: 'Machine-readable DID methods, eIDAS configuration state, BSI profile and TON/Notcoin options. No secrets are returned.',
-    response: 'standard { did, eidas, bsi, web3, credentials }, requestId',
+    summary: 'Machine-readable DID methods, eIDAS/BSI/TON configuration, external-route auth and rate-limit backend. No secrets are returned.',
+    response: 'standard { did, eidas, bsi, web3, credentials }, security, requestId',
     notes: 'eIDAS and Notcoin configuration state only; endpoint URLs and keys are never exposed.',
   },
   {
@@ -138,7 +138,7 @@ export const apiEndpoints: ApiEndpoint[] = [
     summary: 'Forwards XAdES/PAdES/CAdES/JAdES artifacts to the configured QTSP validation service and returns an external-marked result.',
     body: JSON.stringify({ format: 'xades', document: 'AA==', signature: 'AA==' }, null, 2),
     response: 'configured, external, upstreamStatus, accepted, body, disclaimer, requestId',
-    notes: 'Requires RIVICQ_EIDAS_VALIDATION_URL. Returns 503 EIDAS_NOT_CONFIGURED without it. accepted means upstream 2xx, not local validation.',
+    notes: 'Requires RIVICQ_EIDAS_VALIDATION_URL and, when enabled, an API key or OIDC bearer token. Returns 503 EIDAS_NOT_CONFIGURED without an endpoint. accepted means upstream 2xx, not local validation.',
   },
   {
     id: 'ton-account',
@@ -147,7 +147,7 @@ export const apiEndpoints: ApiEndpoint[] = [
     title: 'TON account observation',
     summary: 'Validates a TON address and observes public account state and optional Notcoin jetton balance. Read-only.',
     response: 'address, account, notcoin, verification { mode, ownershipProven: false }, requestId',
-    notes: 'No signing, payment, custody or TON Connect ownership proof. Notcoin requires RIVICQ_NOTCOIN_JETTON_MASTER.',
+    notes: 'Requires an API key or OIDC bearer token when external-route auth is enabled. No signing, payment, custody or TON Connect ownership proof. Notcoin requires RIVICQ_NOTCOIN_JETTON_MASTER.',
   },
   {
     id: 'credentials-verify',

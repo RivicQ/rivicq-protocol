@@ -27,6 +27,12 @@ export const docs: DocMeta[] = [
     category: 'Protocol',
   },
   {
+    slug: 'SECURITY_HARDENING_ANALYSIS',
+    title: 'Security hardening & cloud deployment',
+    description: 'OpenShift/Red Hat, Keycloak, Valkey, Vault, cosign, Cloudflare controls, verification evidence and residual risks.',
+    category: 'Security',
+  },
+  {
     slug: 'PROOF_LIFECYCLE',
     title: 'Proof lifecycle',
     description: 'Statement selection, witness handling, artifact assembly, verification and tamper rejection, step by step.',
@@ -53,7 +59,7 @@ export const docs: DocMeta[] = [
   {
     slug: 'KNOWN_LIMITATIONS',
     title: 'Known limitations',
-    description: 'The honest list: missing audit, no post-quantum security, demo issuer, JS timing, no revocation, no auth.',
+    description: 'The honest list: missing audit, no post-quantum security, demo issuer, JS timing, partial auth, no revocation.',
     category: 'Security',
   },
   {

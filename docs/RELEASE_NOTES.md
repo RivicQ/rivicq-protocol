@@ -1,6 +1,6 @@
 # Release Notes — v0.1.0-rc.1
 
-**Date:** 2026-12-09
+**Date:** 2026-12-10
 **Platform version:** 0.1.0
 **Stage:** Release Candidate
 **License:** MIT (new platform); legacy `crosschain-hub/` remains enterprise-licensed
@@ -21,12 +21,17 @@ This release introduces RivicQ Protocol as a standalone, inspectable product. It
 - Stateless `/api/v1` verification API with strict parsing, body caps and rate limiting.
 - Full product surface: architecture explorer, Proof Studio, verification explorer, Merkle workbench, identity workbench, guided demo, playground, docs, security, account centre and legal pages.
 - Internal audit of the legacy prototype with file/line evidence.
-- 36 core tests focused on valid and tampered paths, including DID, BSI policy and TON address cases.
+- 43 automated tests (36 core + 7 web) focused on valid, tampered, auth and rate-limit paths, including DID, BSI policy and TON address cases.
 - `did:key` support over secp256k1 with DID documents and holder DID binding in credentials.
 - Configurable external eIDAS/QTSP validation connector (503 until configured).
 - BSI TR-02102-1 algorithm policy mapping; explicitly not a certification.
 - Read-only TON account observation and optional Notcoin jetton observation.
-- Cloudflare Workers build via OpenNext, plus deployment workflow.
+- Cloudflare Workers build via OpenNext, plus deployment workflow and edge-hardening script.
+- Optional API-key/OIDC gate for external-service routes, fail-closed when required but unconfigured.
+- Optional Redis/Valkey shared rate limiter with hashed client keys and in-memory fallback.
+- CSP/HSTS and additional security headers in production.
+- UBI/OpenShift Kustomize bundle with restricted SCC posture, NetworkPolicy, HPA/PDB, Vault/ESO, Keycloak, OSSM and Kyverno examples.
+- Release supply chain: Trivy gate, SPDX SBOM, keyless cosign, SBOM attestation, build provenance and promotion verification.
 - Visual system refreshed to the RivicQ palette and Figtree typography.
 - Clear separation from the legacy `crosschain-hub` prototype and from RivicQ CSPM/EaaS.
 
@@ -58,9 +63,9 @@ Endpoints:
 
 Characteristics:
 
-- Public, unauthenticated, stateless.
+- Core demo/verification endpoints are public and stateless; eIDAS and TON can require API-key/OIDC auth.
 - 96 KiB body cap.
-- 60 requests/minute per client key, per instance.
+- 60 requests/minute default per client key; shared across replicas when `RIVICQ_REDIS_URL` is set.
 - Structured logs without request bodies.
 - Consistent error envelope with `requestId`.
 
@@ -82,12 +87,12 @@ The legacy code remains for provenance only, is excluded from the new build, and
 
 ## 6. Documentation
 
-Seventeen documents are shipped, including:
+Eighteen documents are shipped, including:
 
 - `PRODUCT_OVERVIEW`, `PROTOCOL_ARCHITECTURE`, `PROOF_LIFECYCLE`
 - `SECURITY_MODEL`, `THREAT_MODEL`, `SECURITY_REVIEW`, `KNOWN_LIMITATIONS`, `PROTOCOL_AUDIT`
 - `FEATURE_IMPLEMENTATION_MATRIX`, `API_REFERENCE`, `SDK_GUIDE`, `DEMO_GUIDE`
-- `PROTOCOL_DEPLOYMENT`, `GO_LIVE_CHECKLIST`, `PRODUCT_ROADMAP`, `STANDARDS_INTEGRATION`, `RELEASE_NOTES`
+- `PROTOCOL_DEPLOYMENT`, `GO_LIVE_CHECKLIST`, `PRODUCT_ROADMAP`, `STANDARDS_INTEGRATION`, `SECURITY_HARDENING_ANALYSIS`, `RELEASE_NOTES`
 
 Docs are rendered in-app at `/docs`; Markdown files are the source of truth.
 
@@ -96,7 +101,9 @@ Docs are rendered in-app at `/docs`; Markdown files are the source of truth.
 - Witness stays client-side; verification endpoints accept public artifacts only.
 - Demo issuance is the one endpoint that returns private vault material; it is clearly labelled and uses a public deterministic key.
 - Credential verification enforces an issuer allowlist and nonce binding.
-- No authentication, persistence, revocation or external audit.
+- External-service routes have an optional API-key/OIDC gate; core demo endpoints remain public. No persistence, revocation, RBAC or external audit.
+- CSP/HSTS are emitted in production; the CSP allows inline scripts (documented residual risk).
+- Container scanning/signing and SBOM/provenance are automated but have not run because no release tag can be pushed.
 - No post-quantum claim.
 
 Read `docs/SECURITY_MODEL.md` and `docs/KNOWN_LIMITATIONS.md` before integrating.
@@ -114,15 +121,16 @@ If you depended on the prototype’s UI or “proof” format, migrate to the ne
 ## 9. Known issues
 
 - No third-party audit.
-- No authentication/authorisation.
-- Rate limiting is per instance.
+- External-route auth is optional; core demo API remains unauthenticated. No RBAC or tenant isolation.
+- Shared rate limiting requires `RIVICQ_REDIS_URL`; otherwise per instance. Workers remain per isolate.
 - No persistence, replay cache or revocation.
 - Demo issuer is public and insecure for identity.
-- No CSP/HSTS in application configuration.
+- CSP allows inline scripts; no WAF/DDoS rules are applied.
+- OpenShift/Cloudflare artifacts are not live-deployed.
 - No production issuer key management.
 - The local production build, lint, typecheck and tests pass; the container image could not be built in the release environment (Docker unavailable).
 - Staging and production deployments are not provisioned.
-- HTTP hardening is partial (no CSP, no HSTS).
+- HTTP hardening is implemented with a documented CSP inline-script gap.
 - The previous Next.js 14 / React 18 / Zod 3 stack was upgraded to Next.js 16.5.1, React 19.3.1 and Zod 4.6.7 after `npm audit` reported critical advisories; production dependency audit now reports 0 vulnerabilities.
 
 ## 10. Verification

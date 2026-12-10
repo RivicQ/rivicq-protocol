@@ -19,3 +19,12 @@ Dockerfile.enterprise
 docker-compose.yml
 build.sh
 INFRASTRUCTURE_README.md
+
+open-next
+.open-next
+.wrangler
+.deploy
+deploy
+*.spdx.json
+sbom.json
+*.sarif

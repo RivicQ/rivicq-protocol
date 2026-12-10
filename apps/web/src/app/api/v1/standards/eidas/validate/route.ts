@@ -15,7 +15,7 @@ const schema = z.object({
 type Body = z.infer<typeof schema>;
 
 export async function POST(request: Request) {
-  return withApi<Body>(request, { method: 'POST', requireBody: true }, async ({ body, requestId }) => {
+  return withApi<Body>(request, { method: 'POST', requireBody: true, auth: 'external' }, async ({ body, requestId }) => {
     const parsed = schema.parse(body);
     const config = eidasConfig();
     if (!config.configured) {

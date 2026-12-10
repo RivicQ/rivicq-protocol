@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rivicq-protocol-config
+  labels:
+    app.kubernetes.io/name: rivicq-protocol
+data:
+  NODE_ENV: production
+  PORT: "3000"
+  NEXT_TELEMETRY_DISABLED: "1"
+  RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL: "true"
+  RIVICQ_RATE_LIMIT_PER_MINUTE: "120"
+  RIVICQ_OIDC_REQUIRED_SCOPE: rivicq:verify
+  # Set these to the Red Hat build of Keycloak realm that issues API tokens.
+  RIVICQ_OIDC_ISSUER: https://keycloak.example.com/realms/rivicq
+  RIVICQ_OIDC_AUDIENCE: rivicq-protocol-api
+  # Optional: pin the JWKS endpoint when discovery is not reachable from the pod.
+  # RIVICQ_OIDC_JWKS_URL: https://keycloak.example.com/realms/rivicq/protocol/openid-connect/certs
+  # Optional external validation/observation services. Leave unset to keep them disabled.
+  # RIVICQ_EIDAS_VALIDATION_URL: https://qtsp.example.com/api
+  # RIVICQ_TON_API_URL: https://toncenter.com/api/v3

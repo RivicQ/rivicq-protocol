@@ -30,6 +30,13 @@ Do **not** use the legacy `helm/`, `terraform/`, `Dockerfile.enterprise`, `cross
 | `NODE_ENV` | Production: yes | undefined | `production` enables production behaviour |
 | `PORT` | Hosting-dependent | 3000 | HTTP port for `next start` |
 | `RIVICQ_TRUSTED_ISSUER_KEYS` | Production: yes | demo issuer | Comma-separated compressed secp256k1 issuer public keys |
+| `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL` | Production: yes | auto | Require API key/OIDC on eIDAS and TON routes |
+| `RIVICQ_API_KEYS` | Optional | unset | Comma-separated API keys (≥16 chars) for external routes |
+| `RIVICQ_OIDC_ISSUER` / `RIVICQ_OIDC_AUDIENCE` | Optional | unset | OIDC issuer and audience for bearer validation |
+| `RIVICQ_OIDC_JWKS_URL` | Optional | discovery | Override JWKS URL when discovery is unavailable |
+| `RIVICQ_OIDC_REQUIRED_SCOPE` | Optional | unset | Required OIDC scope on external routes |
+| `RIVICQ_REDIS_URL` | Optional | unset | Redis/Valkey URL for a shared rate limiter |
+| `RIVICQ_RATE_LIMIT_PER_MINUTE` | Optional | 60 | Shared/per-process bucket capacity (10–6000) |
 
 ### 3.1 Trusted issuer keys
 
@@ -99,18 +106,21 @@ Managed platforms impose their own request body limits, timeouts and IP handling
 
 ## 7. Reverse proxy and rate limiting
 
-The built-in limiter is per-process and keyed from forwarding headers:
+The limiter is keyed from forwarding headers:
 
 1. first value in `x-forwarded-for`,
 2. else `x-real-ip`,
-3. else `local`.
+3. else `cf-connecting-ip`,
+4. else `local`.
+
+With `RIVICQ_REDIS_URL`, a Redis/Valkey Lua token bucket coordinates limits across replicas; client keys are SHA-256 hashed before storage. Without it, buckets are per process and global capacity multiplies by replica count. Redis failures fall back to memory after a short backoff.
 
 Requirements:
 
 - Only trust forwarding headers from a proxy you control.
 - The proxy must overwrite, not append untrusted client values.
-- For multiple instances, add a shared limiter (gateway or Redis-backed) because app-level buckets do not coordinate.
-- Consider a WAF and DDoS protection at the edge; none ships with the app.
+- Use `RIVICQ_REDIS_URL` or an edge limiter for multi-instance deployments.
+- Apply a WAF and DDoS protection at the edge; the Cloudflare checklist is in `deploy/cloudflare/README.md`.
 
 Example nginx front matter (illustrative, not a complete config):
 
@@ -125,13 +135,13 @@ client_max_body_size 128k;
 | Concern | Behaviour |
 | --- | --- |
 | Statelessness | API holds no sessions; any instance can serve any request |
-| Rate limit | Per instance; global limit = limit × replicas |
+| Rate limit | Shared with `RIVICQ_REDIS_URL`; otherwise per instance (global limit = limit × replicas) |
 | Demo issuance | Public and stateless; spam multiplies with replicas |
 | Docs | Served statically from the build |
 | Cold start | Node + Next.js startup; crypto modules load fast |
 | CPU | Proof verification is CPU-bound; monitor p95 latency |
 
-Horizontal scaling is architecturally possible but must be paired with a shared limiter and gateway controls.
+Horizontal scaling is architecturally possible but must be paired with a shared limiter (`RIVICQ_REDIS_URL`) and gateway controls.
 
 ## 9. Security configuration checklist
 
@@ -208,16 +218,7 @@ If any of these are applied to this product, deployment is unsupported and unsaf
 
 See `GO_LIVE_CHECKLIST.md`.
 
-## 16. Related documents
-
-- `PROTOCOL_ARCHITECTURE.md`
-- `SECURITY_MODEL.md`
-- `THREAT_MODEL.md`
-- `GO_LIVE_CHECKLIST.md`
-- `KNOWN_LIMITATIONS.md`
-
-
-## 10. Cloudflare Workers via OpenNext
+## 16. Cloudflare Workers via OpenNext
 
 The web application can be adapted for Cloudflare Workers with `@opennextjs/cloudflare`.
 
@@ -248,3 +249,25 @@ npm run cf:deploy --workspace @rivicq/web
 - eIDAS and TON routes require outbound fetch and provider allowlisting.
 - The OpenNext build has been verified locally; no Worker has been deployed from this environment.
 - Review `STANDARDS_INTEGRATION.md` before enabling eIDAS or Notcoin paths.
+
+
+## 17. OpenShift / Red Hat bundle
+
+`deploy/openshift` provides UBI 9, Kustomize base/overlays, restricted SCC posture, read-only root filesystem, NetworkPolicy, HPA/PDB, TLS Route, optional Valkey, Vault/External Secrets, Keycloak, OSSM STRICT mTLS, ServiceMonitor and Kyverno.
+
+```bash
+kubectl kustomize deploy/openshift/overlays/production
+oc apply -k deploy/openshift/overlays/production
+```
+
+See `deploy/openshift/README.md` and `docs/SECURITY_HARDENING_ANALYSIS.md`. The manifests have been rendered locally but not applied to a live cluster.
+
+## 18. Related documents
+
+- `SECURITY_HARDENING_ANALYSIS.md`
+- `STANDARDS_INTEGRATION.md`
+- `PROTOCOL_ARCHITECTURE.md`
+- `SECURITY_MODEL.md`
+- `THREAT_MODEL.md`
+- `GO_LIVE_CHECKLIST.md`
+- `KNOWN_LIMITATIONS.md`

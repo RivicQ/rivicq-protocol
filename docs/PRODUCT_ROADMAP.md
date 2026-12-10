@@ -28,9 +28,9 @@
 **Goal:** safe for controlled pilots with real integrators.
 
 - Independent third-party audit of `packages/core` and API; publish findings.
-- Authentication (API keys or OAuth) and per-client quotas.
-- Shared rate limiting (Redis or gateway) and trusted-proxy validation.
-- CSP, HSTS, dependency scanning, SBOM and signed images.
+- External-route API-key/OIDC auth is implemented; per-client quotas, RBAC and tenant isolation remain.
+- Shared rate limiting (Redis/Valkey) is implemented; trusted-proxy and edge-authoritative limits remain deployment work.
+- CSP/HSTS, dependency scanning, SBOM and signed-image workflows are implemented; release execution and WAF rules remain.
 - Browser end-to-end suite plus parser fuzzing.
 - Better error taxonomy and stable machine-readable reasons.
 - SDK npm publication with built artifacts and typed declarations.

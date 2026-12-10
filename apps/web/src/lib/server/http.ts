@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { ProtocolError } from '@rivicq/protocol-core';
 import { logger } from './logger';
 import { takeToken } from './rate-limit';
+import { authorizeExternal } from './auth';
 
 export const API_VERSION = 'v1';
 export const PLATFORM_VERSION = '0.1.0';
@@ -18,6 +19,7 @@ interface ApiOptions {
   method: 'GET' | 'POST';
   requireBody?: boolean;
   demo?: boolean;
+  auth?: 'external';
 }
 
 export function jsonResponse(
@@ -61,6 +63,7 @@ async function run<T>(
   const url = new URL(request.url);
   const path = url.pathname;
   let status = 500;
+  let authMethod: 'anonymous' | 'api-key' | 'oidc' = 'anonymous';
 
   const finish = (response: NextResponse): NextResponse => {
     status = response.status;
@@ -74,11 +77,21 @@ async function run<T>(
       return finish(response);
     }
 
-    const limit = takeToken(request);
+    const limit = await takeToken(request);
     if (!limit.allowed) {
       const response = errorResponse(429, 'RATE_LIMITED', 'Too many requests. Please retry later.', requestId);
       response.headers.set('retry-after', String(limit.retryAfterSeconds));
       return finish(response);
+    }
+
+    if (options.auth === 'external') {
+      const decision = await authorizeExternal(request);
+      if (!decision.ok) {
+        const response = errorResponse(decision.status, decision.code, decision.message, requestId);
+        if (decision.status === 401) response.headers.set('www-authenticate', 'Bearer realm="rivicq"');
+        return finish(response);
+      }
+      authMethod = decision.method;
     }
 
     let body = undefined as T;
@@ -130,6 +143,7 @@ async function run<T>(
       status,
       durationMs: Math.round(performance.now() - started),
       ...(options.demo ? { demo: true } : {}),
+      ...(options.auth === 'external' ? { authMethod } : {}),
     });
   }
 }

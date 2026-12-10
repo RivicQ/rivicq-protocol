@@ -27,7 +27,7 @@
 - **No production issuer lifecycle.** No HSM/KMS, key rotation, issuer onboarding, schema registry, revocation or status list.
 - **No revocation or expiry enforcement.** A stolen or outdated credential remains verifiable.
 - **No holder authentication.** A credential is bound to a holder public key, but nothing proves the presenter is a real person or the intended subject.
-- **No verifier authentication.** Any client can call the public API; the SDK’s `apiKey` is sent but not enforced.
+- **Authentication is partial.** eIDAS and TON routes can require API keys or OIDC bearer tokens, but the core demo/verification API remains public and there is no RBAC, tenant isolation or per-key quota.
 - **Issuer allowlist is deployment configuration.** A misconfigured deployment can trust the wrong issuers. There is no transparency log.
 - **DID support is deliberately narrow.** Only did:key derivation/resolution and did:web document construction exist. There is no HTTP DID resolver, DID registry, key rotation, DIDComm, wallet integration or resolution caching.
 - **eIDAS is an external-service connector, not local validation.** The platform does not parse certificate chains, download trust lists, check revocation or determine qualified status. Without a QTSP endpoint and contract, the route returns 503.
@@ -68,17 +68,16 @@
 | Verifier nonce | 8–128 characters |
 | ECIES plaintext | 1 byte … 64 KiB |
 | API body | 96 KiB |
-| API rate limit | 60 requests/minute, per client key, per instance |
+| API rate limit | 60/minute default (`RIVICQ_RATE_LIMIT_PER_MINUTE`), per client key; shared when `RIVICQ_REDIS_URL` is set |
 
 ## 6. Deployment and operations
 
-- **Single-process assumptions.** Rate limiting and activity are per instance. No shared cache, queue, database or session store.
-- **No horizontal-scaling guarantees.** The stateless API can scale, but limits multiply per replica.
-- **No CSP or HSTS in application config.** Some security headers are set; CSP/HSTS must be configured at the platform.
-- **No WAF or DDoS protection.** Application-level caps only.
-- **No SLA, monitoring stack, alerting or on-call runbook** in this repository.
+- **Shared rate limiting is opt-in.** A Redis/Valkey backend is implemented, but without `RIVICQ_REDIS_URL` limits are per instance. No session store or queue is included.
+- **CSP/HSTS are implemented at the application layer with a residual gap.** The CSP allows inline scripts because nonce CSP blocked prerendered Next.js pages; no WAF or DDoS protection is applied by the repository.
+- **Cloud/OpenShift bundle is unapplied.** UBI/OpenShift/Kustomize, Keycloak, Vault/ESO, OSSM, Kyverno and Cloudflare artifacts are manifest/dry-run verified but not live-tested.
+- **No SLA, monitoring stack, alerting or on-call runbook** in this repository; optional ServiceMonitor and cloud checklists are provided.
 - **Staging and production are not provisioned.** Deployment has never been executed from this release.
-- **Container image is provided but not scanned or signed** in this release.
+- **Container signing/scanning is automated but not executed.** Trivy, SBOM, cosign and provenance are wired into release; no release tag has been pushed.
 - **TON support is read-only.** Account and jetton balances come from a public TON API. There is no TON Connect signature verification, transaction signing, payment, custody or cryptographic ownership proof.
 - **Notcoin requires explicit configuration.** Without `RIVICQ_NOTCOIN_JETTON_MASTER`, Notcoin checks are unconfigured. Public TON endpoints are rate-limited and outside any SLA.
 - **Cloudflare Workers is build-verified, deploy-unverified.** The OpenNext build passes locally, but no Worker has been deployed. The in-memory rate limiter is per isolate and weaker than on a Node server; use Cloudflare rate limiting or a shared store before production.
@@ -103,11 +102,11 @@
 ## 9. What would remove the most important limitations
 
 1. Independent third-party audit.
-2. Authentication, authorisation and tenant isolation.
+2. Authorisation, tenant isolation and per-key quotas on top of the external-route gate.
 3. Production issuer key management with revocation.
-4. Shared rate limiting and hardened edge configuration.
+4. Trusted-proxy configuration and authoritative edge rate limits.
 5. Persistent, privacy-reviewed audit logging.
-6. CSP/HSTS, dependency scanning and signed images.
+6. Nonce/hash CSP, applied WAF/DDoS rules and executed signed-image releases.
 7. Post-quantum migration plan.
 8. Formal evaluation of timing behaviour.
 

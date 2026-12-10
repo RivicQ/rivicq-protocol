@@ -42,13 +42,13 @@ Out of scope: legacy `crosschain-hub`, Solana/EVM programs, Helm/Terraform, host
 | `POST /api/v1/credentials/verify` | Public | Presentation + nonce |
 | `GET /api/v1/standards` | Public | Configuration state only; no secrets |
 | `POST /api/v1/standards/bsi/check` | Public | Algorithm names and optional key sizes |
-| `POST /api/v1/standards/eidas/validate` | Public / config-gated | Forwards documents to a configured QTSP |
-| `GET /api/v1/web3/ton/account` | Public | Address lookup; outbound TON API fetch |
+| `POST /api/v1/standards/eidas/validate` | Config-gated | Forwards documents to a configured QTSP; optional API-key/OIDC gate |
+| `GET /api/v1/web3/ton/account` | Config-gated | Address lookup; outbound TON API fetch; optional API-key/OIDC gate |
 | Web UI forms | Public | Witness processed locally |
 | Browser `localStorage` | Same-origin | Aggregate activity only |
 | Build/deploy pipeline | Maintainer-only | Supply-chain surface |
 
-There is no authenticated entry point in v0.1.0.
+Only eIDAS and TON can require authentication in v0.1.0; the core demo endpoints remain public.
 
 ## 4. Threat analysis
 
@@ -111,13 +111,13 @@ There is no authenticated entry point in v0.1.0.
 | Log flooding | Rate limit | Operator-level |
 | Slow or malicious QTSP | 10 s timeout; 512 KiB response cap; 502 on failure | Provider can still delay within timeout |
 | TON API abuse/poisoning | Fixed address format; outbound endpoint configured; response cap | Public endpoint is rate-limited and untrusted |
-| Worker isolate bypasses rate limit | Per-isolate limiter acknowledged | Use platform rate limiting or shared store |
+| Worker isolate bypasses rate limit | Per-isolate limiter acknowledged | Use Cloudflare edge rate limiting; Redis/Valkey is available on Node/OpenShift |
 
 ### 4.6 Elevation of privilege
 
 | Threat | Mitigation | Residual |
 | --- | --- | --- |
-| Call privileged endpoint | No privileged endpoints exist | No auth means everything is public |
+| Call privileged endpoint | External routes can require API-key/OIDC auth | Core demo endpoints remain public; no RBAC or tenant isolation |
 | Tenant isolation bypass | No tenants exist | Future accounts must introduce isolation |
 | Prototype/legacy code accidentally deployed | New root Dockerfile targets web app only; docs mark legacy | Human process risk |
 | Co-deployment with CSPM/EaaS | Documented prohibition | Human process risk |
@@ -151,8 +151,8 @@ If the app is exposed directly and a client sets `x-forwarded-for` arbitrarily, 
 
 If an XSS vulnerability existed, it could read witness currently in memory and local activity.
 
-- **Mitigation:** React escaping, no `dangerouslySetInnerHTML` on user content (only trusted synced docs), no third-party scripts, strict headers. No CSP yet.
-- **Residual:** A supply-chain or app vulnerability could compromise the origin. Add CSP and audit dependencies.
+- **Mitigation:** React escaping, no `dangerouslySetInnerHTML` on user content (only trusted synced docs), no third-party scripts, strict headers, CSP/HSTS in production.
+- **Residual:** The CSP allows inline scripts because the prerendered Next.js pages cannot use a request nonce. A supply-chain or app vulnerability could still compromise the origin.
 
 ### Scenario E: Quantum adversary records artifacts
 
@@ -164,11 +164,11 @@ If an XSS vulnerability existed, it could read witness currently in memory and l
 
 1. No external audit.
 2. Public demo issuer and demo issuance endpoint.
-3. No authentication/authorisation.
+3. External-route auth is optional; core demo API remains public; no RBAC/tenant isolation.
 4. No persistence, replay cache or revocation.
-5. In-memory per-instance rate limiting.
+5. In-memory per-instance rate limiting unless Redis/Valkey is configured; Workers remain per isolate.
 6. JavaScript timing/side-channel exposure.
-7. No CSP/HSTS in application config.
+7. CSP allows inline scripts; WAF/DDoS rules are deployment controls, not shipped.
 8. Host/platform logging beyond application control.
 9. Classical cryptography only.
 
@@ -177,7 +177,7 @@ If an XSS vulnerability existed, it could read witness currently in memory and l
 Blocking before production use:
 
 - Independent audit of core primitives and API.
-- Authentication, authorisation and tenant isolation design.
+- Authorisation, tenant isolation and per-key quotas; keep the external-route auth gate enabled.
 - Production issuer key management (HSM/KMS) and revocation.
 - Shared rate limiting and gateway hardening.
 - CSP, HSTS and dependency monitoring.

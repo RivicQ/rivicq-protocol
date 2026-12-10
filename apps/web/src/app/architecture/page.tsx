@@ -45,7 +45,7 @@ export default function ArchitecturePage() {
             <Layers className="h-3.5 w-3.5" /> Architecture
           </>
         }
-        badge={<Badge variant="brand">9 views</Badge>}
+        badge={<Badge variant="brand">10 views</Badge>}
         title="How the protocol actually works"
         description="Every view below reflects this repository, not a future-state deck. Nodes are explicitly labelled implemented, experimental or planned. Select a component to inspect its technology and semantics."
         actions={

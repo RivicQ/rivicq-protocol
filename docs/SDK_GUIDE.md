@@ -16,7 +16,7 @@ It does **not**:
 
 - generate proofs or credentials (use `@rivicq/protocol-core`),
 - hold private keys,
-- authenticate (the optional API key is not enforced),
+- authenticate external-service routes when the deployment enables the gate,
 - retry automatically.
 
 ## 2. Installation in this monorepo
@@ -70,7 +70,7 @@ for (const algorithm of protocol.algorithms) {
 | --- | --- | --- | --- |
 | `baseUrl` | string | required | Origin of the deployment |
 | `fetchImpl` | `typeof fetch` | global `fetch` | For tests/adapters |
-| `apiKey` | string | undefined | Sent as `x-api-key`; **not enforced server-side** |
+| `apiKey` | string | undefined | Sent as `x-api-key`; enforced on eIDAS/TON routes when external-route auth is enabled |
 | `timeoutMs` | number | 15000 | Aborts the request via `AbortController` |
 
 ## 5. Methods

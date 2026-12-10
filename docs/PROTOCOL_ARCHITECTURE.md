@@ -26,7 +26,7 @@ The browser product and the HTTP API are two ways to access the same protocol en
                                ▼
 ┌─────────────────────────── verifier ───────────────────────────────┐
 │ Next.js Route Handlers /api/v1                                     │
-│   ├── body cap (96 KiB) + rate limit (60/min per instance)         │
+│   ├── body cap (96 KiB) + rate limit (60/min default)              │
 │   ├── Zod schema validation                                        │
 │   ├── witness-safe structured logging (metadata only)              │
 │   └── @rivicq/protocol-core strict verifier                        │
@@ -66,7 +66,7 @@ Pure TypeScript. No network calls. Deterministic verification, randomized genera
 ### 2.3 Verification API (`apps/web/src/app/api/v1`)
 
 - Route Handlers with Node.js runtime.
-- A shared wrapper (`lib/server/http.ts`) enforces method, body size, JSON parse, token-bucket rate limit, Zod validation, safe error mapping, requestId and no-store headers.
+- A shared wrapper (`lib/server/http.ts`) enforces method, body size, JSON parse, token-bucket rate limit (optional shared Redis/Valkey), optional API-key/OIDC gate for external-service routes, Zod validation, safe error mapping, requestId and no-store headers.
 - Structured logs (`lib/server/logger.ts`) include method, path, status, duration and requestId. Request bodies are never logged; defensive redaction is applied to sensitive field names.
 - The API is stateless in v0.1.0. It does not persist artifacts, witnesses, credentials or activity.
 
@@ -74,7 +74,7 @@ Pure TypeScript. No network calls. Deterministic verification, randomized genera
 
 - Thin typed client over `/api/v1`.
 - Supports health, protocol metadata, all verification endpoints, Merkle build/verify, demo credential issuance and credential verification.
-- Not published to npm in this release; source-only. The `apiKey` option is sent as `x-api-key` but is **not enforced** by the server yet.
+- Not published to npm in this release; source-only. The `apiKey` option is sent as `x-api-key` and is enforced on eIDAS/TON routes when external-route auth is enabled.
 
 ## 3. Trust boundaries
 

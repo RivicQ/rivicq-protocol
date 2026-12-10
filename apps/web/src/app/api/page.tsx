@@ -122,9 +122,10 @@ export default function ApiReferencePage() {
           </div>
         </Section>
 
-        <Callout variant="warning" title="No authentication in v0.1.0">
-          Requests are keyed only by originating IP for rate limiting. Do not deploy the demo issuance or commitment-opening
-          endpoints as a public production service without an authentication and authorisation layer.
+        <Callout variant="info" title="Authentication is opt-in on external-service routes">
+          eIDAS and TON routes can require an API key or OIDC bearer token and fail closed when the gate is enabled without
+          configuration. The core demo API remains public by design. Do not expose demo issuance or commitment opening as a
+          production authorisation boundary.
         </Callout>
       </div>
     </div>

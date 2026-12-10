@@ -84,7 +84,7 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 - `/standards` — DID, eIDAS, BSI, TON/Notcoin interop
 - `/demo` — four guided workflows
 - `/playground` — live API console with samples
-- `/docs` — 17 documents, rendered from this repository
+- `/docs` — 18 documents, rendered from this repository
 - `/security` — model, threats, limitations, disclosure
 - `/account` — local-only inventory and activity
 - `/api` — endpoint reference
@@ -108,9 +108,10 @@ POST /api/v1/standards/eidas/validate
 GET  /api/v1/web3/ton/account
 ```
 
-- 96 KiB body cap, 60 requests/minute per instance.
+- 96 KiB body cap, 60 requests/minute default per client key; optional shared Redis/Valkey limiter.
 - Consistent error envelope with `requestId`.
-- No authentication in v0.1.0; `x-api-key` is not enforced.
+- External-service routes support optional API-key/OIDC auth; core demo endpoints remain public.
+- CSP, HSTS, COOP/CORP and strict security headers in production.
 - No persistence. Nothing is stored server-side.
 - eIDAS and TON routes depend on external services and refuse or degrade honestly when unconfigured.
 
@@ -134,6 +135,7 @@ Do not deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterprise`,
 - Report vulnerabilities privately to `security@rivicq.com`.
 - Read [Security Model](docs/SECURITY_MODEL.md), [Threat Model](docs/THREAT_MODEL.md) and [Known Limitations](docs/KNOWN_LIMITATIONS.md) before integrating.
 - The internal review documents real fixes and real gaps: [Security Review](docs/SECURITY_REVIEW.md).
+- Hardening and cloud controls, with evidence and residual risks: [Security Hardening Analysis](docs/SECURITY_HARDENING_ANALYSIS.md).
 - Not audited. Not production-ready for trust decisions.
 
 ## Documentation

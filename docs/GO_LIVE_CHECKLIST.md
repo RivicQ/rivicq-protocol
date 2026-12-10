@@ -8,25 +8,28 @@
 | Item | Status | Evidence required |
 | --- | --- | --- |
 | Core cryptography implemented (no mocks) | ✅ Done | `packages/core/src/*`, `SECURITY_REVIEW.md` |
-| Negative/tamper tests | ✅ Done | 36 Vitest tests |
+| Negative/tamper tests | ✅ Done | 43 Vitest tests (36 core + 7 web) |
 | Web typecheck | ✅ Done | `npx tsc -p apps/web --noEmit` |
 | Full workspace typecheck | ✅ Done | `npm run typecheck` passes |
-| Full test run | ✅ Done | `npm run test:all`, 36 passing |
+| Full test run | ✅ Done | `npm run test:all`, 43 passing |
 | ESLint | ✅ Done | `npm run lint` passes (ESLint 10 flat config) |
 | Production build | ✅ Done | Next.js 16.5.1, 33 routes |
-| Container build | ⏳ Pending | Docker daemon unavailable in release environment |
+| Container build | ⏳ Pending | Docker daemon unavailable; UBI Dockerfile and manifests unbuilt |
 | Cloudflare Workers build | ✅ Done | `npm run cf:build --workspace @rivicq/web`, OpenNext 1.20.20 |
-| Cloudflare deployment | ⏳ Pending | No Cloudflare account/API token in release environment |
+| Cloudflare deployment | ⏳ Pending | Credentials not supplied in this session; build verified |
 | DID and holder binding tests | ✅ Done | did:key positive/tamper and credential binding tests |
 | eIDAS unconfigured behaviour | ✅ Done | API returns 503 `EIDAS_NOT_CONFIGURED` |
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
-| Docs completeness | ✅ Done | 17 docs synced into `public/docs` during build |
+| Docs completeness | ✅ Done | 18 docs synced into `public/docs` during build |
 | README and licensing | ✅ Done | Files present; legacy split documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |
-| Commit and push | ⚠️ Blocked | Local commit created; GitHub rejected push: account email unverified |
+| Container signing/SBOM/provenance | ⚠️ Wired | Release workflow updated; not executed because no tag can be pushed |
+| OpenShift manifests | ✅ Verified | `kubectl kustomize` succeeds for production and staging overlays; not applied |
+| Cloudflare edge hardening | ⚠️ Dry-run | Script prints plan; zone settings/WAF not applied |
+| Commit and push | ⚠️ Blocked | Local commits created; GitHub rejected push: account email unverified |
 
 ## 2. Honesty and content review
 
@@ -45,17 +48,19 @@
 - [x] Strict parsing and canonical checks for points, scalars and field elements.
 - [x] Witness boundary: no witness-accepting verification endpoint.
 - [x] Body cap and schema bounds.
-- [x] Rate limiter with bounded memory.
+- [x] Rate limiter with bounded memory; optional Redis/Valkey shared limiter verified against local Redis 8.12.2.
 - [x] Structured logs without bodies.
-- [x] Security headers (nosniff, frame denial, referrer, permissions, COOP).
+- [x] Security headers including CSP, HSTS, nosniff, frame denial, referrer, permissions, COOP/CORP.
+- [x] API-key/OIDC gate for external-service routes; fail-closed when required and unconfigured.
+- [x] Auth and rate-limit tests added (7 web tests).
 - [x] Issuer allowlist with demo default.
 - [x] Nonce binding for credential presentations.
 - [x] No secrets committed.
 - [x] `npm audit --omit=dev --audit-level=high` reports 0 vulnerabilities.
 - [x] Dependency lockfile committed (`package-lock.json`).
-- [ ] Container scan and image signing.
-- [ ] CSP and HSTS configured at the deployment edge.
-- [ ] Auth design accepted for the deployment audience.
+- [ ] Container scan and image signing executed (workflow wired).
+- [x] CSP and HSTS emitted by the application; edge WAF/HSTS settings not applied.
+- [x] External-route auth design implemented; core demo remains public pending product decision.
 
 ## 4. Production gate (not yet met)
 
@@ -63,12 +68,12 @@ Do not describe the product as production-ready until all items are complete:
 
 - [ ] Independent third-party security audit of core and API.
 - [ ] Audit findings triaged and remediated or accepted in writing.
-- [ ] Authentication and authorisation appropriate to the audience.
+- [ ] Authorisation/RBAC and per-key quotas appropriate to the audience; external-route gate exists.
 - [ ] Tenant isolation if multi-customer.
 - [ ] Production issuer onboarding, key custody (HSM/KMS), rotation and revocation.
 - [ ] Credential revocation/expiry policy and implementation.
-- [ ] Shared rate limiting and trusted-proxy validation.
-- [ ] CSP, HSTS, WAF/DDoS posture.
+- [ ] Shared rate limiting configured in production and trusted-proxy validation completed (implementation verified locally).
+- [ ] WAF/DDoS posture applied; CSP/HSTS are implemented with an inline-script gap.
 - [ ] Persistent, privacy-reviewed audit logging with retention.
 - [ ] Monitoring, alerting, on-call and runbooks.
 - [ ] Incident response and key-compromise procedures.
@@ -81,7 +86,7 @@ Do not describe the product as production-ready until all items are complete:
 - [ ] `RIVICQ_TRUSTED_ISSUER_KEYS` set to production issuers only.
 - [ ] eIDAS QTSP contract, trust anchors, credentials and legal interpretation in place before enabling the connector.
 - [ ] TON ownership-proof flow added and reviewed before any value-bearing action; read-only observation alone is insufficient.
-- [ ] Cloudflare-specific rate limiting or shared limiter configured if deployed on Workers.
+- [ ] Cloudflare edge rate limiting/WAF configured if deployed on Workers; Redis is not used on Workers.
 - [ ] DID hosting/resolution policy defined if did:web documents are advertised.
 
 ## 5. Deployment verification (when executed)
@@ -98,14 +103,16 @@ Do not describe the product as production-ready until all items are complete:
 - [ ] Malformed JSON returns `INVALID_JSON`.
 - [ ] Tampered proof returns `valid: false`.
 - [ ] Docs pages render with synced Markdown.
-- [ ] `GET /api/v1/standards` reports expected configuration state.
+- [ ] `GET /api/v1/standards` reports expected configuration, auth and rate-limit backend state.
 - [ ] `POST /api/v1/standards/bsi/check` returns findings and disclaimer.
 - [ ] eIDAS route returns 503 when unconfigured, and a marked external response when configured.
+- [ ] External-service routes return 401 without credentials and 200 with a valid API key/Keycloak token when the gate is enabled.
 - [ ] TON route accepts a valid address, rejects a bad checksum and reports `ownershipProven: false`.
 - [ ] No secrets in client bundles or logs.
 - [ ] Demo issuance blocked or gated as intended.
 - [ ] Trusted proxy overwrites forwarding headers.
-- [ ] TLS chain valid; HSTS active.
+- [ ] TLS chain valid; CSP/HSTS headers present.
+- [ ] Shared limiter returns 429 after the configured burst.
 - [ ] Rollback to previous image succeeds.
 
 ## 6. Commands to run
@@ -133,12 +140,13 @@ Inspect every hit. Negations are fine; unsupported positive claims are not.
 | Blocker | Impact | Owner |
 | --- | --- | --- |
 | No third-party audit | Cannot claim audited or production trust | Security |
-| No auth/RBAC | Cannot expose beyond controlled audiences | Platform |
+| No RBAC/tenant isolation | External routes can be gated; core demo API is public | Platform |
 | No revocation | Stale credentials remain valid | Protocol |
 | No persistence | No audit trail or replay cache | Platform |
 | GitHub account email unverified (SSH key rejected on push) | Release not yet published | Account owner |
-| No staging/prod credentials | Deployment not executed | Operations |
+| No staging/prod credentials supplied in this session | Deployment not executed | Operations |
 | No production issuer | Only demo credentials exist | Identity |
+| OIDC/Keycloak/OpenShift/Cloudflare not live-tested | Edge and cluster controls unverified | Platform |
 
 ## 8. Sign-off
 

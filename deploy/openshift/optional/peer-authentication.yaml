@@ -1,0 +1,10 @@
+# Requires Red Hat OpenShift Service Mesh (Istio). Enforces STRICT mTLS for
+# every workload in the namespace, including the web deployment and Valkey.
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: rivicq-protocol
+spec:
+  mtls:
+    mode: STRICT

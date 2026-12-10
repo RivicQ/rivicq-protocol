@@ -3,7 +3,7 @@
 **Platform:** RivicQ Protocol 0.1.0 (Release Candidate)
 **Base path:** `/api/v1`
 **Content type:** `application/json`
-**Status:** Public evaluation API. No authentication. No SLA.
+**Status:** Public evaluation API with optional authentication on external-service routes. No SLA.
 
 ## 1. Conventions
 
@@ -12,7 +12,8 @@
 | Header | Required | Notes |
 | --- | --- | --- |
 | `content-type: application/json` | POST | JSON only |
-| `x-api-key` | No | Accepted by the SDK but **not enforced** in v0.1.0 |
+| `x-api-key` | Conditional | Required on external-service routes when auth is enabled |
+| `authorization: Bearer <token>` | Conditional | API key or OIDC JWT on external-service routes when auth is enabled |
 | `x-forwarded-for` / `x-real-ip` | No | Used for rate-limit keying; set by your proxy |
 
 ### 1.2 Response headers
@@ -25,6 +26,9 @@
 | `x-rivicq-demo` | `true` on demo issuance only |
 | `retry-after` | Seconds, on 429 |
 | `allow` | On 405 |
+| `www-authenticate` | On 401 |
+| `content-security-policy` | On HTML responses |
+| `strict-transport-security` | On HTTPS production responses |
 
 ### 1.3 Verification envelope
 
@@ -66,16 +70,24 @@ Proof-verifying endpoints return:
 | 405 | `METHOD_NOT_ALLOWED` | Wrong method |
 | 413 | `BODY_TOO_LARGE` | Over 96 KiB |
 | 422 | `VALIDATION_ERROR` | Schema failure; `details` may be present |
+| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS` | External route requires or rejected a credential |
+| 403 | `INSUFFICIENT_SCOPE` | OIDC token lacks the required scope |
 | 429 | `RATE_LIMITED` | Token bucket exhausted |
+| 503 | `AUTH_NOT_CONFIGURED`, `EIDAS_NOT_CONFIGURED` | Required auth or external connector is not configured |
 | 500 | `INTERNAL_ERROR` | Unhandled server error |
 
 ### 1.5 Limits
 
 - Body: 96 KiB (pre-checked `content-length` and post-read length).
-- Rate: 60 requests/minute per client key, per instance.
-- Client key: first `x-forwarded-for` address, else `x-real-ip`, else `local`.
-- No authentication, no per-key quota, no tenant isolation.
+- Rate: `RIVICQ_RATE_LIMIT_PER_MINUTE` (default 60) per client key. Shared across replicas when `RIVICQ_REDIS_URL` is set; otherwise per instance.
+- Client key: first `x-forwarded-for` address, else `x-real-ip`, else `cf-connecting-ip`, else `local`. Client keys are SHA-256 hashed before shared-store persistence.
+- No per-key quota or tenant isolation.
+- Core demo/verification endpoints are unauthenticated. `POST /api/v1/standards/eidas/validate` and `GET /api/v1/web3/ton/account` require an API key or OIDC bearer token when `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL=true` or auth is configured.
 - Algorithmic bounds are documented per endpoint.
+
+### 1.6 Authentication on external-service routes
+
+Auth is fail-closed when required but unconfigured (`503 AUTH_NOT_CONFIGURED`). API keys are compared as SHA-256 digests in constant time. OIDC tokens are verified against the configured issuer, audience, JWKS and optional required scope. This is not a general authorisation or tenant boundary for the core demo API.
 
 ## 2. Health
 
@@ -289,7 +301,7 @@ Checks performed:
 
 ### `GET /api/v1/standards`
 
-Returns machine-readable interoperability status: DID methods, eIDAS connector configuration, BSI profile identifier, TON read-only mode and Notcoin configuration. It does not return secrets or internal endpoint URLs.
+Returns machine-readable interoperability status: DID methods, eIDAS connector configuration, BSI profile identifier, TON read-only mode and Notcoin configuration. Also reports whether external-route auth is required, which methods are configured, and whether the rate limiter is shared. It does not return secrets or internal endpoint URLs.
 
 ## 12. BSI policy check
 
@@ -319,13 +331,13 @@ Returns machine-readable interoperability status: DID methods, eIDAS connector c
 | `signature` | string | Yes | 1–16,384 chars (base64) |
 | `chain` | string[] | No | ≤8 base64 certificates, each ≤32,768 chars |
 
-Forwards the artifacts to the QTSP service configured by `RIVICQ_EIDAS_VALIDATION_URL`. Returns 503 `EIDAS_NOT_CONFIGURED` when no endpoint is configured, and 502 `EIDAS_UPSTREAM_ERROR` on timeout or invalid upstream response. `accepted: true` means only that the upstream returned HTTP 2xx; it is not a local eIDAS verdict.
+Forwards the artifacts to the QTSP service configured by `RIVICQ_EIDAS_VALIDATION_URL`. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns 503 `EIDAS_NOT_CONFIGURED` when no endpoint is configured, and 502 `EIDAS_UPSTREAM_ERROR` on timeout or invalid upstream response. `accepted: true` means only that the upstream returned HTTP 2xx; it is not a local eIDAS verdict.
 
 ## 14. TON account observation
 
 ### `GET /api/v1/web3/ton/account?address=<address>`
 
-Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Returns the normalised address, observed status, nanoTON balance, Notcoin status and `ownershipProven: false`. Read-only: no signing, payment, custody or ownership proof.
+Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns the normalised address, observed status, nanoTON balance, Notcoin status and `ownershipProven: false`. Read-only: no signing, payment, custody or ownership proof.
 
 ## 15. Examples
 
@@ -365,7 +377,7 @@ See `SDK_GUIDE.md`.
 - Not a certificate authority.
 - Not a compliance oracle.
 - Not an audit log (nothing is persisted).
-- Not an authorisation boundary (no auth).
+- Not a general authorisation boundary; the core demo API is public, and only external-service routes can be gated.
 - Not an on-chain gateway.
 - Not an eIDAS certification or trust-list validator.
 - Not a TON ownership proof or payment service.

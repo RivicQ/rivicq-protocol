@@ -125,7 +125,7 @@ If any assumption fails, the corresponding claim fails. No post-quantum assumpti
 - Schema bounds on arrays and strings.
 - In-memory token bucket, 60 requests/minute per client key, per instance.
 - Structured logging without bodies.
-- Security headers on web responses: nosniff, frame denial, referrer policy, permissions policy, COOP.
+- Security headers on web responses: CSP, HSTS (production), nosniff, frame denial, referrer policy, permissions policy, COOP/CORP.
 - API responses marked `no-store`; API routes marked `noindex`.
 
 ## 5. Non-goals and explicit weaknesses
@@ -135,7 +135,7 @@ This release does **not** provide:
 1. **Independent audit assurance.** Internal review and tests only.
 2. **Post-quantum security.** secp256k1 and P-256 are broken by a sufficiently large quantum computer.
 3. **Production key management.** No HSM, KMS, threshold signing, key rotation or secure enclave.
-4. **Authentication or authorisation.** No API keys, OAuth, sessions, tenants or RBAC. `x-api-key` is not enforced.
+4. **General authentication or authorisation.** External-service routes can require API keys or OIDC bearer tokens, but there are no sessions, tenants, RBAC or per-key quotas, and the core demo/verification API remains public. See `SECURITY_HARDENING_ANALYSIS.md`.
 5. **Persistence or audit trails.** No database, no verification history, no replay cache.
 6. **Revocation.** No credential revocation or status list.
 7. **Identity proofing.** No KYC, liveness, government identity, eIDAS or sanctions screening.
@@ -143,8 +143,8 @@ This release does **not** provide:
 9. **Side-channel resistance.** No protection against power, electromagnetic, cache or remote timing adversaries in a hardened environment.
 10. **General-purpose zk-SNARKs.** No Groth16, PLONK or circuit compiler.
 11. **On-chain verification.** No Solana or EVM verifier program in this product.
-12. **Full HTTP hardening.** No CSP is configured; no WAF or DDoS protection ships with the app.
-13. **Multi-instance rate limiting.** The limiter is per process.
+12. **Full HTTP hardening.** CSP/HSTS and related headers are emitted, but the CSP allows inline scripts and no WAF, DDoS protection or shared edge rules ship with the app; those are deployment controls.
+13. **Multi-instance rate limiting.** Redis/Valkey support is implemented as an opt-in shared limiter; without it the limiter is per process. Cloudflare Workers remain per isolate.
 14. **Encrypted-at-rest storage.** The app stores nothing at rest; host-level storage security is operator-dependent.
 
 ## 6. Threat actors considered
@@ -155,8 +155,8 @@ This release does **not** provide:
 | Malicious verifier | Chooses requests, observes responses | No witness included in artifacts | Verifier can deny service or lie about verdicts |
 | Malicious holder | Crafts arbitrary artifacts | Strict parsing; equation checks; allowlists | Cannot forge proofs under assumptions, but can present demo credentials |
 | Malicious issuer (demo) | Mints credentials | Demo issuer explicitly untrusted for real identity | Demo credentials are trivially forgeable by anyone |
-| Resource-exhaustion attacker | Floods API | Body caps, rate limiting, bounded algorithms | Per-instance limiter; application-level DoS possible |
-| Compromised dependency | Supply-chain attack | Lockfile; limited dependency set | No formal supply-chain attestation |
+| Resource-exhaustion attacker | Floods API | Body caps, rate limiting, bounded algorithms, optional shared Redis limiter | Per-instance limiter without Redis; application-level DoS possible |
+| Compromised dependency | Supply-chain attack | Lockfile; limited dependency set; Trivy, SBOM, cosign/provenance workflow | Workflow not yet executed; no independent audit |
 | Compromised host/browser | Full access to witness | None | Complete compromise of holder secrets |
 | Quantum adversary | Breaks ECDLP | None | Total loss of classical proof security |
 
@@ -187,8 +187,8 @@ The demo issuer private key is derived from a public string and is therefore kno
 For any non-demo deployment:
 
 - Terminate TLS with a modern configuration.
-- Add authentication and authorisation at the gateway before exposing endpoints beyond a controlled audience.
-- Put a shared rate limiter or gateway in front of multiple instances.
+- Keep the external-route auth gate enabled in production and add gateway/edge authorisation before exposing any real credential or value-bearing endpoint.
+- Set `RIVICQ_REDIS_URL` on Node/OpenShift or enforce a shared limit at the edge for multi-instance deployments.
 - Configure a Content Security Policy and review third-party scripts (the app ships none).
 - Restrict access to the demo issuance endpoint or disable it.
 - Monitor logs for requestId-correlated errors without enabling body logging.

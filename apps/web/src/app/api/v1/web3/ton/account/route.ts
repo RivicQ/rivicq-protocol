@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const addressSchema = z.string().min(1).max(128);
 
 export async function GET(request: Request) {
-  return withApi(request, { method: 'GET' }, async ({ requestId }) => {
+  return withApi(request, { method: 'GET', auth: 'external' }, async ({ requestId }) => {
     const url = new URL(request.url);
     const address = addressSchema.parse(url.searchParams.get('address') ?? '');
     const parsed = parseTonAddress(address);

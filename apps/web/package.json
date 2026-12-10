@@ -13,12 +13,15 @@
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && wrangler dev",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload"
+    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "test": "vitest run"
   },
   "dependencies": {
     "@rivicq/protocol-core": "*",
     "@rivicq/protocol-sdk": "*",
     "clsx": "^2.1.1",
+    "ioredis": "^5.11.1",
+    "jose": "^6.3.1",
     "lucide-react": "^1.89.0",
     "marked": "^18.4.1",
     "next": "16.5.1",
@@ -38,6 +41,7 @@
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.6.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.172.1"
   }
 }

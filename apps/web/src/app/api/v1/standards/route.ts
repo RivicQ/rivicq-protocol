@@ -5,6 +5,8 @@ import {
   PRESENTATION_ALGORITHM,
 } from '@rivicq/protocol-core';
 import { jsonResponse, withApi } from '@/lib/server/http';
+import { authStatus } from '@/lib/server/auth';
+import { rateLimitConfig } from '@/lib/server/rate-limit';
 import { eidasConfig, tonConfig } from '@/lib/server/standards';
 
 export const runtime = 'nodejs';
@@ -90,6 +92,14 @@ export async function GET(request: Request) {
           credentials: {
             presentationAlgorithm: PRESENTATION_ALGORITHM,
             holderDidBinding: true,
+          },
+        },
+        security: {
+          externalRouteAuth: authStatus(),
+          rateLimit: {
+            perMinute: rateLimitConfig.perMinute,
+            backend: rateLimitConfig.backend,
+            shared: rateLimitConfig.shared,
           },
         },
         requestId,

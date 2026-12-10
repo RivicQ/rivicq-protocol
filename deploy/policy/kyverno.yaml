@@ -1,0 +1,78 @@
+# Kyverno policies for the rivicq-protocol namespace. Start in Audit mode,
+# review PolicyReports, then switch validationFailureAction to Enforce.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: rivicq-require-signed-images
+spec:
+  validationFailureAction: Audit
+  background: false
+  rules:
+    - name: verify-cosign-keyless-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - rivicq-protocol
+      verifyImages:
+        - imageReferences:
+            - "quay.io/rivicq/rivicq-protocol*"
+            - "ghcr.io/rivicq/rivicq-protocol*"
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/RivicQ/rivicq-protocol/.github/workflows/release.yml@refs/tags/*"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: rivicq-pod-hardening
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: require-non-root-and-seccomp
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - rivicq-protocol
+      validate:
+        message: "Pods must run as non-root with RuntimeDefault seccomp and no privilege escalation."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop:
+                      - ALL
+    - name: disallow-latest-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - rivicq-protocol
+      validate:
+        message: "Image tags must be pinned; ':latest' is not allowed."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"

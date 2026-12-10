@@ -23,9 +23,12 @@
 | On-chain verification | No | No | No | No | No | Legacy | `crosschain-hub` only; unsupported |
 | Revocation / status list | No | No | No | No | No | Planned | Critical production gap |
 | Key management (HSM/KMS) | No | No | No | No | No | Planned | No production issuer lifecycle |
-| Authentication / RBAC | No | No | No | No | No | Planned | `x-api-key` reserved, unenforced |
+| Authentication / RBAC | Partial | External routes | No | No | API-key tests | Experimental | API-key/OIDC gate for eIDAS/TON; no RBAC or tenant isolation |
 | Persistence / audit trail | No | No | No | No | No | Planned | Stateless by design in v0.1.0 |
-| Shared rate limiting | No | No | No | No | No | Planned | Per-instance token bucket only |
+| Shared rate limiting | No | Yes | No | No | Redis live test | Implemented | Redis/Valkey Lua bucket; in-memory fallback |
+| CSP/HSTS headers | No | Yes | Yes | n/a | Header smoke | Implemented | CSP allows inline scripts; WAF not included |
+| OpenShift/UBI deployment | n/a | n/a | n/a | n/a | Kustomize render | Experimental | Not applied to a live cluster |
+| Signed images + SBOM/provenance | n/a | n/a | n/a | n/a | Workflow review | Experimental | Workflow not executed |
 | DID did:key (secp256k1) | Yes | Status only | `/standards` | — | Positive + tamper | Implemented | Parse, derive, resolve, DID document |
 | Credential holder DID binding | Yes | `/credentials/issue-demo` | Identity Workbench | `issueDemoCredential` | Positive + tamper | Experimental | `holderDid` is signed and checked |
 | eIDAS connector | No | `/standards/eidas/validate` | `/standards` | `validateEidas` | Config/negative | Experimental | External QTSP service required; not local validation |
@@ -70,10 +73,10 @@
 | `/api/v1/credentials/verify` | POST | None | Yes | 96 KiB | Experimental |
 | `/api/v1/standards` | GET | None | Yes | n/a | Implemented |
 | `/api/v1/standards/bsi/check` | POST | None | Yes | 96 KiB | Implemented |
-| `/api/v1/standards/eidas/validate` | POST | None | Yes | 96 KiB | Experimental (config-gated) |
-| `/api/v1/web3/ton/account` | GET | None | Yes | n/a | Experimental (read-only) |
+| `/api/v1/standards/eidas/validate` | POST | Optional API key/OIDC | Yes | 96 KiB | Experimental (config-gated) |
+| `/api/v1/web3/ton/account` | GET | Optional API key/OIDC | Yes | n/a | Experimental (read-only) |
 
-There is no authentication, no per-key quota and no tenant separation.
+External-service routes support API-key/OIDC auth; core demo endpoints remain public. There is no per-key quota or tenant separation.
 
 ## 4. SDK surface
 
@@ -94,7 +97,7 @@ There is no authentication, no per-key quota and no tenant separation.
 | `getTonAccount(address)` | `GET /web3/ton/account` | Yes |
 | Local generation helpers | n/a (use core) | Not in SDK |
 
-The SDK is source-only in this release; it is not published to npm. `apiKey` is sent as `x-api-key` but unenforced.
+The SDK is source-only in this release; it is not published to npm. `apiKey` is sent as `x-api-key` and is enforced on eIDAS/TON routes when external-route auth is enabled.
 
 ## 5. Engineering quality
 
@@ -102,6 +105,7 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 | --- | --- |
 | TypeScript strict mode | Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1) |
 | Core unit tests | 36 passing (positive and negative) |
+| Web security tests | 7 passing (auth modes, API keys, rate-limit fallback) |
 | Web end-to-end tests | None |
 | Property-based/fuzz tests | None |
 | Lint | Passing (ESLint 10, flat config) |

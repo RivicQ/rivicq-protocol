@@ -1,0 +1,43 @@
+# Red Hat UBI 9 / Node.js 22 image for OpenShift.
+# The Debian-based Dockerfile remains the default for generic container hosts.
+# Build: podman build -f Dockerfile.ubi -t quay.io/rivicq/rivicq-protocol:0.1.0 .
+
+FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS deps
+USER 0
+WORKDIR /opt/app-root/src
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/sdk/package.json ./packages/sdk/package.json
+RUN npm ci && chown -R 1001:0 /opt/app-root/src
+
+FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS builder
+USER 0
+WORKDIR /opt/app-root/src
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /opt/app-root/src/node_modules ./node_modules
+COPY --chown=1001:0 . .
+RUN npm run build && chown -R 1001:0 /opt/app-root/src
+
+FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS runner
+USER 0
+WORKDIR /opt/app-root/src
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+COPY package.json package-lock.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/sdk/package.json ./packages/sdk/package.json
+RUN npm ci --omit=dev \
+  && mkdir -p apps/web/.next/cache /tmp/rivicq \
+  && chown -R 1001:0 /opt/app-root/src /tmp/rivicq
+COPY --from=builder /opt/app-root/src/apps/web/.next ./apps/web/.next
+COPY --from=builder /opt/app-root/src/apps/web/public ./apps/web/public
+COPY --from=builder /opt/app-root/src/apps/web/next.config.mjs ./apps/web/next.config.mjs
+USER 1001
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["npm", "run", "start", "--workspace", "@rivicq/web"]

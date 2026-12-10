@@ -35,7 +35,7 @@ const controls = [
     title: 'Abuse limits',
     status: 'Implemented',
     tone: 'experimental' as const,
-    detail: '96 KiB body cap and a 60 req/min in-memory token bucket. The limiter is per instance; multi-instance deployments need a shared store.',
+    detail: '96 KiB body cap and a 60 req/min default token bucket. Redis/Valkey coordinates replicas; otherwise limits are per instance. Workers use edge limits.',
   },
   {
     title: 'Issuer allowlisting',
@@ -50,10 +50,10 @@ const controls = [
     detail: 'No third-party audit, formal verification or side-channel assessment has been performed. Do not represent this release as audited.',
   },
   {
-    title: 'API authentication',
-    status: 'Not implemented',
-    tone: 'planned' as const,
-    detail: 'No API keys, OAuth, tenant isolation or authorisation policy exist in v0.1.0. Deploy behind your own access control if exposure matters.',
+    title: 'External-route authentication',
+    status: 'Configurable',
+    tone: 'experimental' as const,
+    detail: 'eIDAS and TON routes can require API keys or OIDC bearer tokens and fail closed when required but unconfigured. Core demo endpoints remain public; no RBAC or tenant isolation exists.',
   },
   {
     title: 'Constant-time execution',
@@ -69,6 +69,7 @@ const threats = [
   { threat: 'Tampered credential attributes', mitigation: 'Issuer signature over the attributes root; each disclosed opening is verified against the signed root.', status: 'Covered' },
   { threat: 'Presentation replay to another verifier', mitigation: 'Holder Schnorr proof binds credential digest, disclosed openings and verifier nonce.', status: 'Covered with fresh nonces' },
   { threat: 'Malformed input denial of service', mitigation: 'Body caps, schema bounds, panel size limits and rate limiting. Deep algorithmic DoS resistance is not formally tested.', status: 'Partially covered' },
+  { threat: 'XSS and framing', mitigation: 'CSP, HSTS, frame denial, COOP/CORP and strict headers. The CSP allows inline scripts because Next.js prerendered pages cannot use request nonces.', status: 'Partially covered' },
   { threat: 'Compromised demo issuer key', mitigation: 'The demo key is public by design. It grants no assurance and is allowlisted only for demos.', status: 'Out of scope' },
   { threat: 'Credential revocation', mitigation: 'Not implemented. There is no revocation registry or status check.', status: 'Gap' },
   { threat: 'Quantum adversary', mitigation: 'None. secp256k1 and P-256 are not post-quantum secure; no PQ claim is made.', status: 'Gap' },
