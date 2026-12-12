@@ -233,8 +233,18 @@ The web application can be adapted for Cloudflare Workers with `@opennextjs/clou
 ```bash
 npm run cf:build --workspace @rivicq/web
 npm run cf:preview --workspace @rivicq/web
-npm run cf:deploy --workspace @rivicq/web
+npm run cf:deploy:staging --workspace @rivicq/web
+npm run cf:deploy:production --workspace @rivicq/web
 ```
+
+Staging and production deploy to separate Workers so a staging promotion never overwrites production:
+
+| Environment | Worker name | Deploy |
+| --- | --- | --- |
+| Staging | `rivicq-protocol-staging` | `opennextjs-cloudflare deploy --env staging` |
+| Production | `rivicq-protocol-production` | `opennextjs-cloudflare deploy --env production` |
+
+The `deploy-cloudflare.yml` workflow selects the environment from its dispatch input and deploys with the matching `--env` flag; tag pushes deploy production. Use GitHub environments `staging` and `production` for separate secrets and approval rules. Attach the production custom domain only to `rivicq-protocol-production`.
 
 **Requirements**
 

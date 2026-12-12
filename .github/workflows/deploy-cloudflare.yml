@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-${{ github.ref }}
+  group: cloudflare-${{ inputs.environment || 'production' }}
   cancel-in-progress: false
 
 jobs:
@@ -39,6 +39,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
-          command: deploy
+          command: deploy --env ${{ inputs.environment || 'production' }}
       - name: Summary
-        run: echo "Deployed rivicq-protocol Worker. Attach protocol.rivicq.com as a custom domain in Cloudflare once DNS is ready."
+        run: |
+          echo "Deployed the ${{ inputs.environment || 'production' }} Worker (rivicq-protocol-${{ inputs.environment || 'production' }})." >> "$GITHUB_STEP_SUMMARY"
+          echo "Attach protocol.rivicq.com to rivicq-protocol-production only, once DNS is ready." >> "$GITHUB_STEP_SUMMARY"
