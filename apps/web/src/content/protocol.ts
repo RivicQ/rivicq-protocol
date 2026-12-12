@@ -44,6 +44,22 @@ export const algorithms: ProtocolAlgorithm[] = [
     assumption: 'Trust in the issuer key. The bundled demo issuer is public and grants no real identity assurance.',
   },
   {
+    id: 'privacy-passport',
+    name: 'Privacy passport',
+    kind: 'Leveled credential',
+    status: 'experimental',
+    detail: 'Leveled passport from pseudonymous to sovereign: issuer attestations, selective disclosure, issuer-bound Pedersen range predicates, multi-issuer quorum and nonce-bound holder proofs.',
+    assumption: 'Trust in allowlisted issuer keys. Demo issuers are public and deterministic; no revocation or real identity proofing.',
+  },
+  {
+    id: 'confidential-compute',
+    name: 'Confidential compute (research)',
+    kind: 'Sealed execution',
+    status: 'experimental',
+    detail: 'Arcium-style research simulation: ECIES sealed envelopes, in-process threshold predicate evaluation, signed execution receipts and Feldman VSS threshold shares.',
+    assumption: 'Local simulation only. Not the Arcium network, no MPC cluster, no hardware enclave or third-party attestation.',
+  },
+  {
     id: 'groth16',
     name: 'Groth16 zk-SNARK',
     kind: 'Zero-knowledge proof',
@@ -58,8 +74,9 @@ export const primitives = [
   { name: 'Schnorr / Fiat–Shamir', target: 'secp256k1 + SHA-256', status: 'implemented' as const, use: 'Knowledge proofs, holder proof of possession' },
   { name: 'Pedersen commitments', target: 'secp256k1', status: 'implemented' as const, use: 'Range proofs, commitment demos' },
   { name: 'CDS94 OR proofs', target: 'secp256k1', status: 'implemented' as const, use: 'Bit-decomposition range proofs' },
-  { name: 'ECDSA', target: 'secp256k1', status: 'experimental' as const, use: 'Demo credential issuer signatures' },
-  { name: 'ECIES', target: 'P-256 / HKDF / AES-256-GCM', status: 'implemented' as const, use: 'Encrypted payload envelopes in the SDK' },
+  { name: 'ECDSA', target: 'secp256k1', status: 'experimental' as const, use: 'Credential/passport issuer signatures, execution receipts' },
+  { name: 'ECIES', target: 'P-256 / HKDF / AES-256-GCM', status: 'implemented' as const, use: 'Sealed confidential envelopes' },
+  { name: 'Feldman VSS', target: 'secp256k1 scalar field', status: 'experimental' as const, use: 'Research threshold secret sharing (no MPC ceremony)' },
   { name: 'MiMC-7-style', target: 'BN254', status: 'experimental' as const, use: 'Research only; non-standard constants; not in proofs' },
   { name: 'Groth16', target: 'BN254', status: 'planned' as const, use: 'Not implemented' },
 ] as const;
@@ -73,6 +90,8 @@ export const releaseNotes = [
       'New cryptographic core with real Schnorr knowledge proofs, Pedersen range proofs, Poseidon Merkle trees, commitments, ECIES and selective-disclosure credentials.',
       'Versioned verification API v1 with schema validation, rate limiting and witness-safe structured logging.',
       'Proof Studio, Verification Explorer, Merkle explorer, credential workbench, architecture explorer, and public playground.',
+      'Experimental Privacy Passport workbench: leveled issuer attestations, selective disclosure, issuer-bound range predicates and multi-issuer quorum.',
+      'Experimental Arcium Lab: sealed envelopes, confidential predicate evaluation, signed execution receipts and threshold share research.',
       'Honest audit documentation: legacy prototype classified, limitations documented, no fabricated metrics.',
     ],
   },
@@ -97,7 +116,7 @@ export const notices = [
   {
     tone: 'info' as const,
     title: 'Demo issuer is intentionally public',
-    detail: 'Playground credentials use a deterministic demo issuer key. Anyone can mint them; they prove the workflow, not real identity.',
+    detail: 'Playground credentials and privacy passports use deterministic demo issuer keys. Anyone can mint them; they prove the workflow, not real identity.',
     href: '/identity',
   },
   {
@@ -113,6 +132,8 @@ export const integrationStatus = [
   { label: 'TypeScript SDK', status: 'Source available', tone: 'experimental' as const, detail: 'Typed client in packages/sdk. npm publication pending release approval.' },
   { label: 'Client-side generation', status: 'Available', tone: 'implemented' as const, detail: 'Proofs are generated in the browser; private witnesses never leave the client.' },
   { label: 'did:key identity binding', status: 'Available', tone: 'implemented' as const, detail: 'Holder DIDs are derived from secp256k1 keys and bound into signed credentials.' },
+  { label: 'Privacy Passport levels', status: 'Experimental', tone: 'experimental' as const, detail: 'Level 0–3 issuance and verification with demo issuers, selective disclosure and issuer-bound range predicates.' },
+  { label: 'Arcium-style confidential compute', status: 'Research', tone: 'experimental' as const, detail: 'Sealed envelopes, in-process predicate evaluation and signed receipts. Not the Arcium network or a hardware enclave.' },
   { label: 'eIDAS / QTSP connector', status: 'Config-gated', tone: 'experimental' as const, detail: 'Forwards artifacts to an external validation service; unconfigured deployments return 503.' },
   { label: 'BSI TR-02102 mapping', status: 'Policy only', tone: 'experimental' as const, detail: 'Algorithm guidance checker with explicit warnings. Not BSI certification.' },
   { label: 'TON / Notcoin observation', status: 'Read-only', tone: 'experimental' as const, detail: 'Public ledger observation only; no ownership proof, payments or custody.' },
@@ -151,12 +172,25 @@ export const workflows = [
     href: '/identity',
     tag: 'Credentials',
   },
+  {
+    title: 'Prove a leveled privacy passport',
+    description: 'Issue a passport, disclose minimal attributes and prove an issuer-bound threshold without revealing the value.',
+    href: '/passport',
+    tag: 'Passport',
+  },
+  {
+    title: 'Evaluate a sealed predicate',
+    description: 'Seal an input to the enclave, get a confidential threshold verdict and verify the signed execution receipt.',
+    href: '/confidential',
+    tag: 'Research',
+  },
 ];
 
 export const errorCodes = [
   { code: 'INVALID_JSON', status: 400, meaning: 'Body was not valid JSON.' },
   { code: 'VALIDATION_ERROR', status: 422, meaning: 'Schema validation failed; details list paths and messages.' },
   { code: 'BODY_TOO_LARGE', status: 413, meaning: 'Body exceeded the 96 KiB API limit.' },
+  { code: 'REPLAY_DETECTED', status: 409, meaning: 'Sealed envelope session was already used on this instance.' },
   { code: 'RATE_LIMITED', status: 429, meaning: 'Token bucket exhausted; retry after the Retry-After header.' },
   { code: 'METHOD_NOT_ALLOWED', status: 405, meaning: 'Wrong HTTP method for the endpoint.' },
   { code: 'INVALID_POINT', status: 400, meaning: 'A compressed secp256k1 point was malformed or off-curve.' },

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   createRangeProof,
   verifyRangeProof,
+  createPedersenCommitment,
   generateEciesKeyPair,
   encryptEcies,
   decryptEcies,
@@ -50,6 +51,14 @@ describe('range proofs', () => {
     expect(verifyRangeProof({ algorithm: 'x', version: 1 }).valid).toBe(false);
     const proof = createRangeProof({ value: 1n, bits: 2, context: '' });
     expect(verifyRangeProof({ ...proof, bits: 3 }).valid).toBe(false);
+  });
+
+  it('binds a range proof to a previously created commitment', () => {
+    const blinding = '0x' + '11'.repeat(32);
+    const commitment = createPedersenCommitment(42n, blinding).commitment;
+    const proof = createRangeProof({ value: 42n, bits: 8, context: 'bound-range', blinding });
+    expect(proof.commitment).toBe(commitment);
+    expect(verifyRangeProof(proof, 'bound-range').valid).toBe(true);
   });
 });
 

@@ -75,6 +75,18 @@ export const docs: DocMeta[] = [
     category: 'Protocol',
   },
   {
+    slug: 'PRIVACY_PASSPORT',
+    title: 'Privacy passport',
+    description: 'Leveled passport model: issuer attestations, selective disclosure, issuer-bound range predicates, quorum and sealed-claims references.',
+    category: 'Protocol',
+  },
+  {
+    slug: 'ARCIUM_CONFIDENTIAL_COMPUTE',
+    title: 'Confidential compute (research)',
+    description: 'Arcium-style research simulation: sealed envelopes, confidential predicate evaluation, execution receipts, threshold shares and limits.',
+    category: 'Protocol',
+  },
+  {
     slug: 'API_REFERENCE',
     title: 'API reference',
     description: 'Versioned HTTP surface, request/response schemas, headers, errors and rate-limit behaviour.',

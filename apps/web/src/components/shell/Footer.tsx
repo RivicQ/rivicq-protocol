@@ -9,6 +9,8 @@ const columns = [
       { href: '/explorer', label: 'Verification Explorer' },
       { href: '/merkle', label: 'Commitments & Merkle' },
       { href: '/identity', label: 'Identity & Credentials' },
+      { href: '/passport', label: 'Privacy Passport' },
+      { href: '/confidential', label: 'Arcium Lab (Research)' },
       { href: '/standards', label: 'Standards & Web3' },
       { href: '/demo', label: 'Playground' },
     ],
@@ -21,6 +23,8 @@ const columns = [
       { href: '/docs/API_REFERENCE', label: 'API Reference' },
       { href: '/docs/STANDARDS_INTEGRATION', label: 'Standards Integration' },
       { href: '/docs/SDK_GUIDE', label: 'SDK Guide' },
+      { href: '/docs/PRIVACY_PASSPORT', label: 'Privacy Passport Spec' },
+      { href: '/docs/ARCIUM_CONFIDENTIAL_COMPUTE', label: 'Confidential Compute' },
       { href: '/docs/PROTOCOL_DEPLOYMENT', label: 'Deployment' },
       { href: '/docs/RELEASE_NOTES', label: 'Release Notes' },
     ],
@@ -93,8 +97,7 @@ export function Footer() {
         <div className="mt-12 rounded-lg border border-warning/20 bg-warning/[0.04] px-4 py-3 text-2xs leading-relaxed text-muted">
           <span className="font-semibold text-warning">Verification scope.</span> Zero-knowledge proofs demonstrate a
           formally defined statement under stated assumptions. They do not prove arbitrary real-world claims, the
-          correctness of external data, or the security of an entire application. Demo flows use synthetic data; the
-          demo issuer key is public by design. This release has not undergone an independent third-party security audit.
+          correctness of external data, or the security of an entire application. Demo flows use synthetic data; demo issuer and enclave keys are public by design. Confidential compute is a local research simulation, not the Arcium network. This release has not undergone an independent third-party security audit.
           The legacy <span className="mono">crosschain-hub</span> prototype is retained for history and is not part of
           the verified product surface.
         </div>

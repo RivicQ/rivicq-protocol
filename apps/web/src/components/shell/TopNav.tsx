@@ -14,6 +14,8 @@ const navItems = [
   { href: '/explorer', label: 'Verification' },
   { href: '/merkle', label: 'Commitments' },
   { href: '/identity', label: 'Identity' },
+  { href: '/passport', label: 'Passport' },
+  { href: '/confidential', label: 'Arcium Lab' },
   { href: '/standards', label: 'Standards' },
   { href: '/developers', label: 'Developers' },
   { href: '/playground', label: 'API' },

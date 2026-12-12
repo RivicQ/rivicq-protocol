@@ -2,9 +2,15 @@ import type {
   AttributeVaultEntry,
   Credential,
   CredentialPresentation,
+  ExecutionReceipt,
   KnowledgeProof,
   MerkleVerificationInput,
+  PassportLevel,
+  PassportVault,
+  PrivacyPassport,
+  PrivacyPassportPresentation,
   RangeProof,
+  SealedComputeEnvelope,
 } from '@rivicq/protocol-core';
 
 export interface RivicQClientOptions {
@@ -160,6 +166,95 @@ export interface TonAccountResponse {
   requestId: string;
 }
 
+export interface ConfidentialKeyResponse {
+  enclave: {
+    id: string;
+    mode: 'demo' | 'configured';
+    publicKeyJwk: JsonWebKey;
+    signingPublicKey: string;
+    policyVersion: string;
+    acceptedContext: string;
+    maxPlaintextBytes: number;
+    maxTtlSeconds: number;
+  };
+  capabilities: Record<string, string>;
+  warnings: string[];
+  requestId: string;
+}
+
+export interface ConfidentialVerifyResponse {
+  valid: boolean;
+  verdict: 'satisfied' | 'not-satisfied' | 'failed';
+  result: Record<string, unknown>;
+  receipt: ExecutionReceipt;
+  receiptValid: boolean;
+  confidential: {
+    algorithm: string;
+    sessionId: string;
+    digest: string;
+    singleUse: boolean;
+    expiresAt: string;
+    mode: 'demo' | 'configured';
+  };
+  warnings?: string[];
+  requestId: string;
+  verificationMs: number;
+}
+
+export interface ReceiptVerifyResponse {
+  valid: boolean;
+  reason?: string;
+  receiptId?: string;
+  sessionId?: string;
+  verdict?: 'satisfied' | 'not-satisfied' | 'failed';
+  enclaveId?: string;
+  requestId: string;
+}
+
+export interface PassportIssueInput {
+  level: PassportLevel;
+  holderPublicKey: string;
+  holderDid?: string;
+  attributes: Array<{ name: string; value: string | number | boolean }>;
+  predicateAttributes?: Array<{ name: string; bits: number }>;
+  purpose?: string;
+  expiresInDays?: number;
+  schema?: string;
+}
+
+export interface PassportIssueResponse {
+  passport: PrivacyPassport;
+  vault: PassportVault;
+  levelPolicy: {
+    level: PassportLevel;
+    name: string;
+    description: string;
+    minAttestations: number;
+    minPredicateCommitments: number;
+    minPredicateProofs: number;
+    minDistinctPredicateClaims: number;
+    confidentialRequired: boolean;
+    maxValidityDays: number;
+  };
+  warning: string;
+  requestId: string;
+}
+
+export interface PassportVerifyResponse extends VerificationResponse {
+  level?: PassportLevel;
+  levelName?: string;
+  holderDid?: string;
+  disclosed?: Record<string, string>;
+  predicates?: Array<{
+    claim: string;
+    operator: 'gte' | 'lte';
+    threshold: string;
+    satisfied: boolean;
+  }>;
+  issuers?: string[];
+  confidential?: { sessionId: string; digest: string; envelopeVerified: boolean };
+}
+
 export class RivicQClient {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
@@ -302,6 +397,46 @@ export class RivicQClient {
 
   getTonAccount(address: string): Promise<TonAccountResponse> {
     return this.request(`/api/v1/web3/ton/account?address=${encodeURIComponent(address)}`);
+  }
+
+  getConfidentialKey(): Promise<ConfidentialKeyResponse> {
+    return this.request('/api/v1/confidential/key');
+  }
+
+  verifyConfidentialEnvelope(sealed: SealedComputeEnvelope): Promise<ConfidentialVerifyResponse> {
+    return this.request('/api/v1/confidential/verify', {
+      method: 'POST',
+      body: JSON.stringify({ sealed }),
+    });
+  }
+
+  verifyConfidentialReceipt(receipt: ExecutionReceipt): Promise<ReceiptVerifyResponse> {
+    return this.request('/api/v1/confidential/receipt/verify', {
+      method: 'POST',
+      body: JSON.stringify({ receipt }),
+    });
+  }
+
+  issueDemoPassport(input: PassportIssueInput): Promise<PassportIssueResponse> {
+    return this.request('/api/v1/passport/issue-demo', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  }
+
+  verifyPassport(
+    presentation: PrivacyPassportPresentation,
+    nonce: string,
+    requiredLevel?: PassportLevel,
+  ): Promise<PassportVerifyResponse> {
+    return this.request('/api/v1/passport/verify', {
+      method: 'POST',
+      body: JSON.stringify({
+        presentation,
+        nonce,
+        ...(requiredLevel === undefined ? {} : { requiredLevel }),
+      }),
+    });
   }
 }
 

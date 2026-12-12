@@ -38,7 +38,7 @@ export {
 } from './commitment';
 export type { PedersenCommitmentResult, PoseidonCommitmentResult } from './commitment';
 
-export { generateKeyPair, scalarToHex, SECP256K1_ORDER } from './pedersen';
+export { generateKeyPair, scalarToHex, SECP256K1_ORDER, getPublicKeyHex, parsePrivateKeyHex } from './pedersen';
 export {
   createKnowledgeProof,
   verifyKnowledgeProof,
@@ -55,7 +55,7 @@ export {
   RANGE_ALGORITHM,
   MAX_RANGE_BITS,
 } from './range';
-export type { RangeProof, BitProof } from './range';
+export type { RangeProof, RangeProofInput, BitProof, RangeVerificationResult } from './range';
 
 export {
   generateEciesKeyPair,
@@ -124,3 +124,82 @@ export {
   tonCrc16,
 } from './ton';
 export type { ParsedTonAddress } from './ton';
+
+export {
+  ARCIUM_SEAL_ALGORITHM,
+  ARCIUM_SEAL_VERSION,
+  ARCIUM_RECEIPT_ALGORITHM,
+  ARCIUM_RECEIPT_VERSION,
+  ARCIUM_SHARE_ALGORITHM,
+  ARCIUM_SHARE_VERSION,
+  ARCIUM_POLICY_VERSION,
+  ARCIUM_PREDICATE_CONTEXT,
+  ARCIUM_RESEARCH_DISCLAIMER,
+  MAX_SEALED_PLAINTEXT_BYTES,
+  MAX_SEAL_TTL_SECONDS,
+  MIN_SEAL_TTL_SECONDS,
+  MAX_SECRET_SHARES,
+  sealConfidentialPayload,
+  openConfidentialEnvelope,
+  verifySealedEnvelope,
+  createExecutionReceipt,
+  verifyExecutionReceipt,
+  splitConfidentialSecret,
+  combineConfidentialShares,
+  verifyConfidentialShare,
+  deriveEciesKeyPairFromSeed,
+  getDemoConfidentialEnclave,
+  randomEnvelopeSessionId,
+  sha256DigestOf,
+} from './arcium';
+export type {
+  SealedEnvelopePolicy,
+  SealedComputeEnvelope,
+  SealConfidentialPayloadInput,
+  OpenSealedEnvelopeOptions,
+  OpenedSealedEnvelope,
+  ExecutionReceiptBody,
+  ExecutionReceipt,
+  CreateExecutionReceiptInput,
+  ExecutionReceiptVerification,
+  ConfidentialShare,
+  SplitConfidentialSecretResult,
+  CombineConfidentialSharesResult,
+  DemoConfidentialEnclave,
+} from './arcium';
+
+export {
+  PASSPORT_TYPE,
+  PASSPORT_VERSION,
+  PASSPORT_PRESENTATION_ALGORITHM,
+  PASSPORT_PRESENTATION_VERSION,
+  PASSPORT_LEVEL_NAMES,
+  PASSPORT_LEVEL_POLICIES,
+  PASSPORT_WARNING,
+  issuePrivacyPassport,
+  presentPrivacyPassport,
+  verifyPrivacyPassportPresentation,
+  getDemoPassportIssuers,
+  passportLevelPolicy,
+  passportPresentationDigest,
+} from './passport';
+export type {
+  PassportLevel,
+  PassportPredicateOperator,
+  PassportLevelPolicy,
+  PassportPredicateCommitment,
+  PassportAttestation,
+  PassportSealedClaimsReference,
+  PrivacyPassport,
+  PassportPredicateOpening,
+  PassportVault,
+  IssuedPrivacyPassport,
+  PassportIssuer,
+  IssuePrivacyPassportInput,
+  PassportPredicateRequest,
+  PresentedPassportPredicate,
+  PrivacyPassportPresentation,
+  PresentPrivacyPassportInput,
+  PassportVerificationOptions,
+  PassportVerificationResult,
+} from './passport';

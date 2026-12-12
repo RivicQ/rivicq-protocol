@@ -10,29 +10,29 @@ import { Card, CardBody } from '@/components/ui/Card';
 export const metadata: Metadata = {
   title: 'Architecture',
   description:
-    'Interactive architecture explorer for the RivicQ Protocol: proof generation, verification, primitives, Merkle trees, identity, privacy, integration and deployment.',
+    'Interactive architecture explorer for the RivicQ Protocol: proof generation, verification, primitives, Merkle trees, identity, privacy, privacy passports, confidential compute, integration and deployment.',
 };
 
 const layers = [
   {
     title: 'Application layer',
     tech: 'Next.js 16',
-    detail: 'Dashboard, Proof Studio, Merkle and identity workbenches, developer portal and documentation.',
+    detail: 'Dashboard, Proof Studio, Merkle, identity, Privacy Passport and Confidential Lab workbenches, developer portal and documentation.',
   },
   {
     title: 'Protocol engine',
     tech: '@rivicq/protocol-core',
-    detail: 'Pure TypeScript primitives, proof builders and strict verifiers. No network dependencies in cryptographic paths.',
+    detail: 'Pure TypeScript primitives, proof builders, strict verifiers, leveled privacy passports and a research sealed-envelope simulation. No network dependencies in cryptographic paths.',
   },
   {
     title: 'Verification service',
     tech: '/api/v1',
-    detail: 'Schema-validated, rate-limited HTTP verification. Stateless in v0.1.0; artifacts and witnesses are not persisted.',
+    detail: 'Schema-validated, rate-limited HTTP verification plus passport and confidential routes. Stateless except for a per-instance sealed-envelope replay cache; artifacts are not persisted.',
   },
   {
     title: 'Integration surface',
     tech: '@rivicq/protocol-sdk',
-    detail: 'Typed client for verification, Merkle and demo credential flows. Source-only until npm publication is approved.',
+    detail: 'Typed client for verification, Merkle, credentials, privacy passports and confidential key/seal/receipt flows. Source-only until npm publication is approved.',
   },
 ];
 
@@ -45,7 +45,7 @@ export default function ArchitecturePage() {
             <Layers className="h-3.5 w-3.5" /> Architecture
           </>
         }
-        badge={<Badge variant="brand">10 views</Badge>}
+        badge={<Badge variant="brand">12 views</Badge>}
         title="How the protocol actually works"
         description="Every view below reflects this repository, not a future-state deck. Nodes are explicitly labelled implemented, experimental or planned. Select a component to inspect its technology and semantics."
         actions={
@@ -84,8 +84,9 @@ export default function ArchitecturePage() {
             negative tests. It does not mean audited, certified, or production-hardened.
           </Callout>
           <Callout variant="warning" title="What is deliberately absent">
-            Groth16, post-quantum constructions, on-chain verification, eIDAS, KYC and production issuer key management are not
-            implemented. They appear only as planned or out-of-scope nodes.
+            Groth16, post-quantum constructions, on-chain verification, production issuer key management and the Arcium network,
+            MPC cluster or hardware attestation are not implemented. They appear only as planned, external or research-simulation
+            labels.
           </Callout>
         </div>
 

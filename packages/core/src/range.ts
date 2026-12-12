@@ -46,6 +46,12 @@ export interface RangeProofInput {
   value: bigint | number | string;
   bits: number;
   context: string;
+  /**
+   * Optional overall blinding (hex scalar). When supplied, the proof commits to
+   * value·G + blinding·H instead of a fresh random blinding. This lets a
+   * commitment created earlier be proven in range without revealing its opening.
+   */
+  blinding?: string;
 }
 
 function parseValue(value: bigint | number | string): bigint {
@@ -67,6 +73,32 @@ function validateContext(context: unknown): string {
     fail('INVALID_INPUT', 'context must be a string of at most 512 bytes.');
   }
   return context;
+}
+
+/**
+ * Derive per-bit blindings whose weighted sum equals the requested overall
+ * blinding. The bit 0 blinding is solved for; all other bits use fresh
+ * randomness. A zero first blinding would make a zero-bit commitment the
+ * identity point, so it is resampled.
+ */
+function deriveBitBlindings(bits: number, fixed: bigint | undefined): bigint[] {
+  if (fixed === undefined) {
+    return Array.from({ length: bits }, () => randomScalar());
+  }
+  for (let attempt = 0; attempt < 32; attempt++) {
+    const blindings = new Array<bigint>(bits).fill(0n);
+    let weighted = 0n;
+    for (let index = 1; index < bits; index++) {
+      const random = randomScalar();
+      blindings[index] = random;
+      weighted = modOrder(weighted + random * (1n << BigInt(index)));
+    }
+    const first = modOrder(fixed - weighted);
+    if (first === 0n) continue;
+    blindings[0] = first;
+    return blindings;
+  }
+  fail('INVALID_INPUT', 'Unable to derive per-bit blindings for the supplied blinding.');
 }
 
 function branchChallenge(
@@ -104,6 +136,10 @@ export function createRangeProof(input: RangeProofInput): RangeProof {
   if (value < 0n || value >= 1n << BigInt(bits)) {
     fail('INVALID_RANGE', `Value must be in [0, ${(1n << BigInt(bits)) - 1n}].`);
   }
+  const fixedBlinding = input.blinding === undefined
+    ? undefined
+    : parseScalarHex(input.blinding, 'blinding', { allowZero: true });
+  const bitBlindings = deriveBitBlindings(bits, fixedBlinding);
 
   const bitCommitments: InstanceType<typeof Point>[] = [];
   const bitWitnesses: bigint[] = [];
@@ -111,7 +147,7 @@ export function createRangeProof(input: RangeProofInput): RangeProof {
 
   for (let index = 0; index < bits; index++) {
     const bit = Number((value >> BigInt(index)) & 1n);
-    const blinding = randomScalar();
+    const blinding = bitBlindings[index]!;
     bitValues.push(bit);
     bitWitnesses.push(blinding);
     bitCommitments.push(mulPoint(G, BigInt(bit)).add(mulPoint(pedersenH(), blinding)));
