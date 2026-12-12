@@ -157,9 +157,9 @@ unverified.
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | Pass |
-| `npm run test:all` | 43 tests pass (36 core + 7 web) |
+| `npm run test:all` | 57 tests pass (50 core + 7 web) |
 | `npm run lint` | Pass |
-| `npm run build` | Pass, Next.js 16.5.1, 33 routes |
+| `npm run build` | Pass, Next.js 16.5.1, 18 API routes |
 | `npm run cf:build --workspace @rivicq/web` | Pass, OpenNext 1.20.20 |
 | `kubectl kustomize` production/staging | Pass |
 | Header smoke test | CSP, HSTS, COOP/CORP and frame denial present |

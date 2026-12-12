@@ -22,7 +22,7 @@ Requirements:
 - A modern browser with WebCrypto.
 - No accounts, keys or cloud services.
 
-All private material stays in your browser tab. The API verifying your artifacts runs locally in the same Next.js process.
+All private material stays in your browser tab for proof and credential flows. The API verifying your artifacts runs locally in the same Next.js process. Arcium Lab sends only a witness encrypted inside a sealed envelope to the local enclave simulation.
 
 ## 2. What to look for
 
@@ -30,8 +30,8 @@ Every artefact is labelled **implemented**, **experimental**, **planned** or **l
 
 1. Real curves, fields and hashes are used.
 2. Tampering is rejected.
-3. Witness does not leave the client.
-4. Demo credentials are clearly not identity.
+3. Witness does not leave the client, except as an encrypted sealed envelope in the research confidential-compute flow.
+4. Demo credentials and demo passports are clearly not identity.
 
 If any screen claims an external audit, Groth16, post-quantum security or regulatory certification, treat it as a defect.
 
@@ -129,7 +129,33 @@ Warnings shown:
 - The vault is returned once and must stay client-side.
 - Verification with a different nonce fails.
 
-## 8. API Playground (`/playground`)
+## 8. Privacy Passport Workbench (`/passport`)
+
+Three steps:
+
+1. **Issue** a level 0–3 passport with public demo issuers. L2/L3 require predicate attributes.
+2. **Present** selected attributes and, for L2/L3, threshold predicates bound to a fresh nonce.
+3. **Verify** locally or via `POST /api/v1/passport/verify`.
+
+Warnings shown:
+
+- Demo passports use public deterministic issuer keys; they confer no identity assurance.
+- The vault contains attribute openings and predicate blindings and must stay client-side.
+- Level 3 requires two issuer attestations, two predicate proofs over distinct claims and a sealed-claims reference.
+- Tampering with a disclosure, predicate threshold, attestation signature or nonce must fail.
+- Verification checks the sealed-claims reference; it does not decrypt it.
+
+## 9. Arcium Lab (`/confidential`)
+
+Three panels:
+
+1. **Sealed predicate** — seal a value/threshold/operator to the enclave public key, then evaluate confidentially.
+2. **Threshold share lab** — split a random scalar 3-of-5 with Feldman VSS; three shares reconstruct it, two do not.
+3. **Receipts** — inspect the returned execution receipt and verify it locally and via `POST /api/v1/confidential/receipt/verify`.
+
+Try: replay the same envelope (409 on the same instance), tamper the ciphertext (rejected), and compare demo versus configured enclave mode. This is a local research simulation, not the Arcium network, an MPC cluster or a hardware enclave.
+
+## 10. API Playground (`/playground`)
 
 - Choose endpoint, load a sample body, edit JSON, send.
 - Shows status, duration, JSON and a generated curl command.
@@ -146,25 +172,26 @@ Suggested experiments:
 | Rapid-fire more than 60 requests | 429 with `retry-after` |
 | Call `/credentials/issue-demo` | Credential + vault + demo warning |
 
-## 9. Architecture explorer (`/architecture`)
+## 11. Architecture explorer (`/architecture`)
 
 Interactive system views: protocol layers, generation, verification, primitives, Merkle, identity, privacy, integration and deployment. Pan, zoom, select nodes, inspect edges, export SVG. Status colours distinguish implemented, experimental, planned and legacy.
 
-## 10. Account centre (`/account`)
+## 12. Account centre (`/account`)
 
 Browser-only inventory of created items and aggregate session activity. Nothing is uploaded. Clearing storage resets it.
 
-## 11. What the demo deliberately does not do
+## 13. What the demo deliberately does not do
 
 - It does not prove a real-world fact (age, income, accreditation).
-- It does not verify identity.
+- It does not verify identity or issue real passports.
 - It does not persist credentials or proofs.
 - It does not demonstrate Groth16, post-quantum crypto, on-chain verification or eIDAS.
 - It does not call any external compliance or sanctions system.
-- It does not exercise production issuer key management.
+- It does not exercise production issuer or enclave key management.
+- It does not run the Arcium network, an MPC cluster, a hardware enclave or third-party attestation.
 - It does not claim third-party audit.
 
-## 12. Running the API checks from the terminal
+## 14. Running the API checks from the terminal
 
 ```bash
 curl -s http://localhost:3000/api/v1/health | jq
@@ -173,7 +200,7 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 
 Generate a body from the Playground or Verification Explorer to avoid hand-writing proof JSON.
 
-## 13. Demo failure matrix
+## 15. Demo failure matrix
 
 | Action | Expected result |
 | --- | --- |
@@ -185,6 +212,13 @@ Generate a body from the Playground or Verification Explorer to avoid hand-writi
 | Change Merkle index/pathIndices | Structural failure |
 | Change disclosed value | `valid: false` |
 | Verify with different nonce | `valid: false`, nonce-binding reason |
+| Change passport disclosed value | `valid: false` |
+| Change passport predicate threshold | `valid: false` |
+| Change passport attestation signature | `valid: false` |
+| Present passport with wrong nonce | `valid: false` |
+| Replay a single-use sealed envelope on one instance | HTTP 409 `REPLAY_DETECTED` |
+| Tamper sealed envelope ciphertext | Rejected before receipt |
+| Verify a tampered execution receipt | `valid: false` |
 | Wrong ECIES key | Decryption error |
 | Tampered ECIES ciphertext/AAD | Decryption error |
 | Malformed point/scalar | HTTP 400 |
@@ -192,14 +226,16 @@ Generate a body from the Playground or Verification Explorer to avoid hand-writi
 | Wrong method | HTTP 405 |
 | Request flood | HTTP 429 |
 
-## 14. Reporting issues
+## 16. Reporting issues
 
 If any demo produces a valid verdict for a crystal-clear forgery (for example, arbitrary random hex accepted as a proof), that is a critical defect. Report it to `security@rivicq.com` with the request, response and `requestId`. Do not include real secrets.
 
-## 15. Related documents
+## 17. Related documents
 
 - `PRODUCT_OVERVIEW.md`
 - `API_REFERENCE.md`
 - `SDK_GUIDE.md`
 - `PROOF_LIFECYCLE.md`
+- `PRIVACY_PASSPORT.md`
+- `ARCIUM_CONFIDENTIAL_COMPUTE.md`
 - `KNOWN_LIMITATIONS.md`

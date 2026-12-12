@@ -18,7 +18,7 @@
 - Manual code review of every module in `packages/core`.
 - Manual review of all `/api/v1` route handlers, shared wrapper, logger, rate limiter and issuer configuration.
 - Review of client components that handle witnesses.
-- Automated positive and negative tests via Vitest (43 tests after standards and hardening additions).
+- Automated positive and negative tests via Vitest (57 tests after standards, hardening, passport and confidential-compute additions).
 - TypeScript strict-mode type checking across the web app and core.
 - Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.
 - Build verification of the Next.js application.
@@ -140,13 +140,16 @@ Core test files:
 
 - `packages/core/src/primitives.test.ts` — field canonicalisation, Poseidon/MiMC sanity, commitment openings, Merkle construction/inclusion/tamper.
 - `packages/core/src/protocol.test.ts` — knowledge proofs (valid, wrong message/key/response/challenge), range proofs (valid, tampered branch, wrong context), ECIES (round trip, wrong key, AAD tamper), credentials (issuance, selective disclosure, wrong holder, tampered value, nonce binding, issuer allowlist).
+- `packages/core/src/arcium.test.ts` — sealed envelope round trip, tamper, expiry, context, execution receipts, share validation and reconstruction.
+- `packages/core/src/passport.test.ts` — levels 0–3, policy enforcement, selective disclosure, predicate tamper, nonce, issuer trust, expiry and sealed-claims reference.
+- `packages/core/src/standards.test.ts` — DID, BSI policy and TON address cases.
 
 Web test files:
 
 - `apps/web/src/lib/server/auth.test.ts` — public/required auth modes, fail-closed configuration, API-key headers and bearer tokens, invalid credentials.
 - `apps/web/src/lib/server/rate-limit.test.ts` — burst/per-client buckets in the in-memory fallback.
 
-Result: **43 tests passing** (36 core + 7 web) after standards and hardening additions (26 at original review time). The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.
+Result: **57 tests passing** (50 core + 7 web) after standards, hardening, passport and confidential-compute additions (26 at original review time). The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.
 
 ## 6. Manual tamper evidence
 
@@ -203,9 +206,9 @@ Additional adjustments:
 Verification after remediation:
 
 - `npm run typecheck` — passes across all workspaces.
-- `npm run test:all` — 43 tests passing (36 core + 7 web).
+- `npm run test:all` — 57 tests passing (50 core + 7 web).
 - `npm run lint` — passes.
-- `npm run build` — passes (Next.js 16.5.1, 33 routes); OpenNext Cloudflare build passes.
+- `npm run build` — passes (Next.js 16.5.1, 18 API routes); OpenNext Cloudflare build passes.
 - `npm audit --omit=dev --audit-level=high` — 0 vulnerabilities.
 - Runtime smoke: health, docs and studio routes return 200; malformed proof returns `valid: false`.
 - Container build and scan: **not verified** (Docker daemon unavailable in the release environment).
@@ -229,16 +232,32 @@ The following surfaces were added after the original review:
 Verification after these additions:
 
 - `npm run typecheck` — passes.
-- `npm run test:all` — 43 tests passing (36 core + 7 web).
+- `npm run test:all` — 57 tests passing (50 core + 7 web).
 - `npm run lint` — passes.
-- `npm run build` — 33 routes.
+- `npm run build` — 18 API routes.
 - `npm run cf:build --workspace @rivicq/web` — OpenNext build completes.
 - `GET /api/v1/standards` — 200 with unconfigured eIDAS and Notcoin.
 - `POST /api/v1/standards/bsi/check` — returns findings and disclaimer.
 - `POST /api/v1/standards/eidas/validate` — 503 `EIDAS_NOT_CONFIGURED`.
 - `GET /api/v1/web3/ton/account` — live public TON observation returns `ownershipProven: false`.
 
-## 12. Related documents
+## 12. Post-review passport and confidential-compute additions
+
+The following experimental surfaces were added after the original review:
+
+- **Privacy Passport.** Level 0–3 issuance, issuer attestations over a Merkleized claims root, nonce-bound selective disclosure, issuer-bound Pedersen range predicates, level policy enforcement and L3 multi-issuer quorum. Tests cover level policy, tampered disclosures, tampered predicates, untrusted issuers, wrong nonce, expiry and bound-blinding relations. Residual risk: public demo issuers, no revocation/status checks, no issuer lifecycle, and L3 sealed-claims references are checked for structure but not decrypted during passport verification.
+- **Arcium-style confidential compute.** ECIES sealed envelopes with AAD/digest policy binding, in-process predicate evaluation, signed execution receipts, Feldman VSS threshold shares and per-instance single-use replay tracking. Tests cover seal/open, ciphertext tamper, expiry/context, receipt tamper, share validation and insufficient-share rejection. Residual risk: demo enclave keys are public; the server process must decrypt; there is no hardware enclave, MPC cluster, third-party attestation or shared replay store; receipts attest signer authorship only.
+- **Bound range proofs.** `RangeProofInput.blinding` allows proofs over a pre-created Pedersen commitment; predicate verification checks the commitment relation for both `gte` and `lte`. Residual risk: verifier trust still depends on the issuer attestation over the commitment.
+
+Verification after these additions:
+
+- `npm run typecheck` — passes across all workspaces.
+- `npm run test:all` — 57 tests passing (50 core + 7 web).
+- `npm run lint` — passes.
+- `npm run build` — passes (Next.js 16.5.1, 18 API routes).
+- UI routes `/passport` and `/confidential` render and exercise the API endpoints.
+
+## 13. Related documents
 
 - `SECURITY_MODEL.md`
 - `THREAT_MODEL.md`
@@ -246,3 +265,5 @@ Verification after these additions:
 - `PROTOCOL_AUDIT.md`
 - `GO_LIVE_CHECKLIST.md`
 - `STANDARDS_INTEGRATION.md`
+- `PRIVACY_PASSPORT.md`
+- `ARCIUM_CONFIDENTIAL_COMPUTE.md`

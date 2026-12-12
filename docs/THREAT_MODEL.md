@@ -40,11 +40,16 @@ Out of scope: legacy `crosschain-hub`, Solana/EVM programs, Helm/Terraform, host
 | `POST /api/v1/merkle/*` | Public | Field-element leaves / proofs |
 | `POST /api/v1/credentials/issue-demo` | Public | Issues demo credentials with a public key; returns vault |
 | `POST /api/v1/credentials/verify` | Public | Presentation + nonce |
+| `POST /api/v1/passport/issue-demo` | Public | Issues demo passports with public keys; returns vault; L3 seals a reference |
+| `POST /api/v1/passport/verify` | Public | Presentation + nonce + optional required level |
+| `GET /api/v1/confidential/key` | Public | Envelope public key and receipt signer |
+| `POST /api/v1/confidential/verify` | Public | Encrypted witness envelope; decrypted in the enclave boundary |
+| `POST /api/v1/confidential/receipt/verify` | Public | Signed execution receipt |
 | `GET /api/v1/standards` | Public | Configuration state only; no secrets |
 | `POST /api/v1/standards/bsi/check` | Public | Algorithm names and optional key sizes |
 | `POST /api/v1/standards/eidas/validate` | Config-gated | Forwards documents to a configured QTSP; optional API-key/OIDC gate |
 | `GET /api/v1/web3/ton/account` | Config-gated | Address lookup; outbound TON API fetch; optional API-key/OIDC gate |
-| Web UI forms | Public | Witness processed locally |
+| Web UI forms | Public | Proof/credential witness processed locally; Arcium Lab sends an encrypted envelope |
 | Browser `localStorage` | Same-origin | Aggregate activity only |
 | Build/deploy pipeline | Maintainer-only | Supply-chain surface |
 
@@ -57,7 +62,7 @@ Only eIDAS and TON can require authentication in v0.1.0; the core demo endpoints
 | Threat | Likelihood | Impact | Mitigation | Residual |
 | --- | --- | --- | --- | --- |
 | Impersonate a verifier to collect artifacts | Medium | Low/Medium | Artifacts are public; no witness sent | Disclosed attributes in a presentation are visible to whoever receives it |
-| Impersonate an issuer | High for demo | High for real identity | Issuer allowlist; demo key explicitly untrusted | Anyone can mint demo credentials; no issuer authentication |
+| Impersonate an issuer | High for demo | High for real identity | Issuer allowlist; demo keys explicitly untrusted | Anyone can mint demo credentials and passports; no issuer authentication |
 | Spoof API via DNS/HTTP | Low with TLS | High | TLS assumed; HSTS not configured by the app | Operator must configure HSTS |
 | Forge a Schnorr proof | Very low under assumptions | Critical | Strict verification | Depends on curve/hash assumptions |
 | Substitute a holder DID | Medium | High | DID is derived from holder key, signed by issuer and re-checked | Requires issuer key compromise to forge |
@@ -71,6 +76,11 @@ Only eIDAS and TON can require authentication in v0.1.0; the core demo endpoints
 | Modify embedded challenge | Rejected against recomputation | None identified |
 | Modify Merkle path/index | Structural checks + root recomputation | None identified |
 | Modify disclosed credential value | Leaf/path mismatch | None identified |
+| Modify passport disclosure or level | Merkle/policy/signature checks fail | None identified |
+| Swap passport predicate commitment or threshold | Proof context and commitment relation fail | None identified |
+| Replay a sealed envelope on one instance | Single-use session cache returns 409 | Not shared across replicas or restarts |
+| Modify sealed envelope policy/digest | AAD/digest recomputation fails | None identified |
+| Modify execution receipt | secp256k1 signature verification fails | None identified |
 | Modify credential metadata/signature | ECDSA verification fails | None identified |
 | Modify holderDid | Issuer signature and DID/key binding fail | None identified |
 | Poison TON upstream response | Untrusted display data only; no value action | Integrator must not treat it as ownership proof |
@@ -90,10 +100,11 @@ Only eIDAS and TON can require authentication in v0.1.0; the core demo endpoints
 
 | Threat | Mitigation | Residual |
 | --- | --- | --- |
-| Witness sent to API | No witness endpoints; UI separates inputs | A malicious client can send anything it wants, but that is its own data |
-| Witness in logs | Bodies not logged; redaction | Host access logs may include URLs; avoid witness in URLs |
+| Witness sent to API | Proof endpoints accept public artifacts only; confidential envelopes are encrypted to the enclave key | A malicious client can send anything it wants, but that is its own data; the enclave decrypts confidential payloads |
+| Witness in logs | Bodies not logged; redaction; confidential witness not echoed | Host access logs may include URLs; avoid witness in URLs |
 | Witness in local storage | Only aggregate activity stored | XSS could read activity (low sensitivity) |
-| Credential vault returned by demo issuance | Explicit warning; demo only | Vault traverses network; TLS required; browsers may retain in memory |
+| Vault returned by demo issuance | Explicit warning; demo only | Credential/passport vaults traverse network; TLS required; browsers may retain in memory |
+| Demo enclave key is public | Mode and warnings surfaced everywhere | Demo confidential envelopes are not confidential by design |
 | Verbose error leaks data | Bounded reasons; no body echo | Reason strings may reveal which check failed (acceptable) |
 | Timing side channels | Not assessed | Potential key/value leakage in hostile co-located settings |
 | Browser extensions | None | Full witness access possible |

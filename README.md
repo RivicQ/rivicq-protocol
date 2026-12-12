@@ -34,6 +34,8 @@ It is not a blockchain, a token, a compliance certification, an identity provide
 | Merkle inclusion | Poseidon BN254, up to 4096 leaves in core | **Implemented** |
 | Envelope encryption | ECIES P-256 + HKDF-SHA-256 + AES-256-GCM | **Implemented** |
 | Selective disclosure | Merkleized attributes, ECDSA issuer, Schnorr holder proof | **Experimental** |
+| Privacy passport | Levels 0–3, issuer attestations, issuer-bound range predicates, quorum | **Experimental** |
+| Confidential compute (research) | Arcium-style sealed envelopes, predicate evaluation, execution receipts | **Experimental** |
 | DID identity binding | did:key secp256k1, DID documents, holder DID in signed credential | **Implemented** |
 | eIDAS connector | Configurable external QTSP validation proxy | **Experimental** |
 | BSI TR-02102 mapping | Algorithm policy checker, not certification | **Experimental** |
@@ -42,7 +44,7 @@ It is not a blockchain, a token, a compliance certification, an identity provide
 | Groth16 / zk-SNARK circuits | — | **Planned** |
 | On-chain verification | — | **Legacy prototype only, unsupported** |
 
-Witness (private keys, values, blindings, credential vaults) never goes to the verification API. Generation is client-side. See [Proof Lifecycle](docs/PROOF_LIFECYCLE.md).
+Witness (private keys, values, blindings, credential vaults) never goes to the proof-verification API. Generation is client-side. For the experimental confidential-compute path, the witness is encrypted to the enclave key; the simulation decrypts inside the server enclave boundary. See [Proof Lifecycle](docs/PROOF_LIFECYCLE.md).
 
 ## Quick start
 
@@ -81,10 +83,12 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 - `/explorer` — raw API envelopes and verdicts
 - `/merkle` — build trees and inclusion proofs
 - `/identity` — demo credential issue/present/verify
+- `/passport` — leveled privacy passport issue/present/verify
+- `/confidential` — Arcium Lab: sealed predicates, receipts, threshold shares
 - `/standards` — DID, eIDAS, BSI, TON/Notcoin interop
 - `/demo` — four guided workflows
 - `/playground` — live API console with samples
-- `/docs` — 18 documents, rendered from this repository
+- `/docs` — 20 documents, rendered from this repository
 - `/security` — model, threats, limitations, disclosure
 - `/account` — local-only inventory and activity
 - `/api` — endpoint reference
@@ -102,6 +106,11 @@ POST /api/v1/merkle/build
 POST /api/v1/merkle/verify
 POST /api/v1/credentials/issue-demo
 POST /api/v1/credentials/verify
+POST /api/v1/passport/issue-demo
+POST /api/v1/passport/verify
+GET  /api/v1/confidential/key
+POST /api/v1/confidential/verify
+POST /api/v1/confidential/receipt/verify
 GET  /api/v1/standards
 POST /api/v1/standards/bsi/check
 POST /api/v1/standards/eidas/validate
@@ -146,6 +155,8 @@ Do not deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterprise`,
 | [Architecture](docs/PROTOCOL_ARCHITECTURE.md) | Layers, trust boundaries, failure modes |
 | [Proof lifecycle](docs/PROOF_LIFECYCLE.md) | Witness handling and tamper behaviour |
 | [Feature matrix](docs/FEATURE_IMPLEMENTATION_MATRIX.md) | Every capability and its status |
+| [Privacy passport](docs/PRIVACY_PASSPORT.md) | Levels, predicates, quorum, verification |
+| [Confidential compute](docs/ARCIUM_CONFIDENTIAL_COMPUTE.md) | Sealed envelopes, receipts, limits |
 | [API reference](docs/API_REFERENCE.md) | Request/response schemas |
 | [SDK guide](docs/SDK_GUIDE.md) | TypeScript integration |
 | [Demo guide](docs/DEMO_GUIDE.md) | What each demo proves |

@@ -17,11 +17,13 @@ This release introduces RivicQ Protocol as a standalone, inspectable product. It
 - Real Pedersen commitments and CDS94 OR range proofs (1–16 bits).
 - Real Poseidon Merkle trees and inclusion proofs over BN254.
 - Real selective-disclosure credentials with Merkleized attributes, ECDSA issuer signatures and Schnorr holder proofs.
+- Experimental leveled Privacy Passport (L0–L3) with issuer attestations, issuer-bound range predicates, multi-issuer quorum and sealed-claims references.
+- Experimental Arcium-style confidential compute: ECIES sealed envelopes, in-process predicate evaluation, signed execution receipts and Feldman VSS threshold shares.
 - Real ECIES (P-256 ECDH + HKDF-SHA-256 + AES-256-GCM).
 - Stateless `/api/v1` verification API with strict parsing, body caps and rate limiting.
-- Full product surface: architecture explorer, Proof Studio, verification explorer, Merkle workbench, identity workbench, guided demo, playground, docs, security, account centre and legal pages.
+- Full product surface: architecture explorer, Proof Studio, verification explorer, Merkle workbench, identity workbench, passport workbench, Arcium Lab, guided demo, playground, docs, security, account centre and legal pages.
 - Internal audit of the legacy prototype with file/line evidence.
-- 43 automated tests (36 core + 7 web) focused on valid, tampered, auth and rate-limit paths, including DID, BSI policy and TON address cases.
+- 57 automated tests (50 core + 7 web) focused on valid, tampered, auth and rate-limit paths, including DID, BSI policy, TON address, passport-level and sealed-envelope cases.
 - `did:key` support over secp256k1 with DID documents and holder DID binding in credentials.
 - Configurable external eIDAS/QTSP validation connector (503 until configured).
 - BSI TR-02102-1 algorithm policy mapping; explicitly not a certification.
@@ -56,6 +58,11 @@ Endpoints:
 - `POST /api/v1/merkle/verify`
 - `POST /api/v1/credentials/issue-demo`
 - `POST /api/v1/credentials/verify`
+- `POST /api/v1/passport/issue-demo`
+- `POST /api/v1/passport/verify`
+- `GET /api/v1/confidential/key`
+- `POST /api/v1/confidential/verify`
+- `POST /api/v1/confidential/receipt/verify`
 - `GET /api/v1/standards`
 - `POST /api/v1/standards/bsi/check`
 - `POST /api/v1/standards/eidas/validate`
@@ -98,7 +105,7 @@ Docs are rendered in-app at `/docs`; Markdown files are the source of truth.
 
 ## 7. Security posture
 
-- Witness stays client-side; verification endpoints accept public artifacts only.
+- Witness stays client-side for proof and credential flows; verification endpoints accept public artifacts only. The research confidential-compute route accepts a witness only inside an encrypted envelope.
 - Demo issuance is the one endpoint that returns private vault material; it is clearly labelled and uses a public deterministic key.
 - Credential verification enforces an issuer allowlist and nonce binding.
 - External-service routes have an optional API-key/OIDC gate; core demo endpoints remain public. No persistence, revocation, RBAC or external audit.

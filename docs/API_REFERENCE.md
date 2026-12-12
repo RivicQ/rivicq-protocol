@@ -66,8 +66,9 @@ Proof-verifying endpoints return:
 | HTTP | Code | Meaning |
 | --- | --- | --- |
 | 400 | `INVALID_JSON` | Missing or malformed JSON |
-| 400 | `INVALID_INPUT`, `INVALID_HEX`, `INVALID_SCALAR`, `INVALID_POINT`, `INVALID_FIELD_ELEMENT`, `INVALID_KEY`, `INVALID_PROOF`, `INVALID_RANGE`, `CREDENTIAL_INVALID`, `ENCODING_ERROR` | Protocol-level input rejection |
+| 400 | `INVALID_INPUT`, `INVALID_HEX`, `INVALID_SCALAR`, `INVALID_POINT`, `INVALID_FIELD_ELEMENT`, `INVALID_KEY`, `INVALID_PROOF`, `INVALID_RANGE`, `CREDENTIAL_INVALID`, `ENCODING_ERROR`, `ECIES_DECRYPT_FAILED` | Protocol-level input rejection |
 | 405 | `METHOD_NOT_ALLOWED` | Wrong method |
+| 409 | `REPLAY_DETECTED` | Single-use sealed envelope session already consumed on this instance |
 | 413 | `BODY_TOO_LARGE` | Over 96 KiB |
 | 422 | `VALIDATION_ERROR` | Schema failure; `details` may be present |
 | 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS` | External route requires or rejected a credential |
@@ -339,7 +340,58 @@ Forwards the artifacts to the QTSP service configured by `RIVICQ_EIDAS_VALIDATIO
 
 Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns the normalised address, observed status, nanoTON balance, Notcoin status and `ownershipProven: false`. Read-only: no signing, payment, custody or ownership proof.
 
-## 15. Examples
+## 15. Privacy passport issuance (demo)
+
+### `POST /api/v1/passport/issue-demo`
+
+**DEMO ONLY.** Issues a leveled privacy passport signed by public, deterministic demo issuer keys. No identity assurance. Level 3 uses a second demo issuer and embeds a sealed-claims reference.
+
+**Body**
+
+| Field | Type | Required | Bounds |
+| --- | --- | --- | --- |
+| `level` | integer | Yes | 0–3 |
+| `holderPublicKey` | string | Yes | compressed secp256k1 point |
+| `holderDid` | string | No | must equal the did:key derived from `holderPublicKey` |
+| `attributes` | array | Yes | 1–32 unique `{ name, value }` |
+| `predicateAttributes` | array | L2/L3 | ≤ 8 `{ name, bits }`; attribute must be a non-negative integer; bits 1–16 |
+| `purpose` | string | No | ≤ 128 chars |
+| `expiresInDays` | integer | No | 1–365; defaults to policy maximum |
+| `schema` | string | No | ≤ 80 chars |
+
+Response: `passport`, `vault`, `levelPolicy`, `warning`, `requestId`, `engine`. Level 2/3 require predicate commitments; Level 3 requires two issuer attestations and a sealed-claims reference. The response sets `x-rivicq-demo: true` and includes private witness material in `vault`.
+
+## 16. Privacy passport verification
+
+### `POST /api/v1/passport/verify`
+
+| Field | Type | Required | Bounds |
+| --- | --- | --- | --- |
+| `presentation` | object | Yes | from `presentPrivacyPassport` |
+| `nonce` | string | Yes | 8–128 chars; must equal `presentation.nonce` |
+| `requiredLevel` | integer | No | 0–3 |
+
+Checks: passport type/version, level policy and validity window, holder DID binding, every issuer ECDSA attestation against the trusted set, disclosed Merkle openings, issuer-bound range proofs over distinct claims, nonce binding and the holder Schnorr proof. Level 3 requires ≥ 2 distinct predicate claims and a structurally valid sealed-claims reference.
+
+Response: verification envelope plus `level`, `levelName`, `holderDid`, `disclosed`, `predicates`, `issuers` and `confidential`. Trusted issuers default to both public demo keys; configure `RIVICQ_TRUSTED_ISSUER_KEYS`. No revocation or issuer status checks.
+
+## 17. Confidential compute (research)
+
+> Local research simulation of an Arcium-style threat model. Not the Arcium network, no MPC cluster, hardware enclave or third-party attestation. See `ARCIUM_CONFIDENTIAL_COMPUTE.md`.
+
+### `GET /api/v1/confidential/key`
+
+Returns `enclave { id, mode, publicKeyJwk, signingPublicKey, policyVersion, acceptedContext, maxPlaintextBytes, maxTtlSeconds }`, `capabilities`, `warnings`, `requestId` and `engine`. No private key material. Without `RIVICQ_ENCLAVE_PRIVATE_JWK` and `RIVICQ_ENCLAVE_SIGNING_KEY` the public deterministic demo enclave is reported as `mode: "demo"`.
+
+### `POST /api/v1/confidential/verify`
+
+Body: `{ "sealed": { … } }`. Opens a single-use sealed envelope, evaluates a 64-bit JSON predicate (`gte`/`lte`) in memory and returns `valid`, `verdict`, `result`, a signed `receipt`, `receiptValid`, `confidential`, `warnings`, `requestId`, `verificationMs` and `engine`. The witness is never returned or logged. Optional `commitment`/`blinding` fields bind the verdict to a Pedersen commitment. Reusing a session returns `409 REPLAY_DETECTED`; tracking is per instance, not shared across replicas or restarts.
+
+### `POST /api/v1/confidential/receipt/verify`
+
+Body: `{ "receipt": { … } }`. Recomputes the canonical receipt body, verifies the secp256k1 signature against the deployment enclave signer and returns `valid`, plus `receiptId`, `sessionId`, `verdict` and `enclaveId` on success. A valid receipt proves signer authorship only, not execution correctness or code identity.
+
+## 18. Examples
 
 ### curl
 
@@ -363,7 +415,7 @@ const result = await client.verifyKnowledge(publicKey, message, proof);
 
 See `SDK_GUIDE.md`.
 
-## 16. Versioning and compatibility
+## 19. Versioning and compatibility
 
 - API version is in the path (`/api/v1`).
 - Fields may be added to responses within v1; clients must ignore unknown fields.
@@ -371,7 +423,7 @@ See `SDK_GUIDE.md`.
 - Algorithm and artifact `version` fields are independent of the platform version.
 - No deprecation policy has been exercised yet; assume evaluation-grade stability.
 
-## 17. What this API is not
+## 20. What this API is not
 
 - Not an identity provider.
 - Not a certificate authority.
@@ -381,3 +433,5 @@ See `SDK_GUIDE.md`.
 - Not an on-chain gateway.
 - Not an eIDAS certification or trust-list validator.
 - Not a TON ownership proof or payment service.
+- Not the Arcium network, an MPC service, a hardware enclave or a confidential-compute attestation service.
+- Not an identity authority; demo passport issuers are public and deterministic.

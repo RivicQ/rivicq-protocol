@@ -15,6 +15,17 @@
 | Demo credential issuance | Yes | `/credentials/issue-demo` | Identity Workbench | `issueDemoCredential` | Positive | Experimental | Public deterministic issuer |
 | Selective disclosure presentation | Yes | — (local) | Identity Workbench | — | Positive | Experimental | Constructed in the holder client |
 | Credential presentation verification | Yes | `/credentials/verify` | Identity Workbench | `verifyCredential` | Positive + tamper | Experimental | Issuer allowlist + nonce binding |
+| Privacy passport issuance (L0–L3) | Yes | `/passport/issue-demo` | Passport Workbench | `issueDemoPassport` | Level + policy tests | Experimental | Public demo issuers; L3 adds quorum + sealed reference |
+| Passport presentation construction | Yes | — (local) | Passport Workbench | — | Positive | Experimental | Constructed in the holder client |
+| Passport presentation verification | Yes | `/passport/verify` | Passport Workbench | `verifyPassport` | Positive + tamper | Experimental | Issuer allowlist, level policy, nonce binding |
+| Issuer-bound range predicates | Yes | `/passport/verify` | Passport Workbench | — | Positive + tamper | Experimental | Pedersen commitment relation + nonce-bound CDS94 proof |
+| Multi-issuer quorum (L3) | Yes | `/passport/issue-demo` | Passport Workbench | `issueDemoPassport` | Positive | Experimental | Two distinct issuer keys, two predicate claims |
+| Sealed-claims reference (L3) | Yes | `/passport/issue-demo` | Passport Workbench | `issueDemoPassport` | Positive | Experimental | Reference checked; envelope not decrypted at passport verification |
+| Sealed confidential envelope | Yes | `/confidential/verify` | Arcium Lab | `verifyConfidentialEnvelope` | Round trip + tamper | Experimental | ECIES P-256; 64 KiB; 5–3,600 s TTL |
+| Enclave predicate evaluation | Yes | `/confidential/verify` | Arcium Lab | `verifyConfidentialEnvelope` | Positive + replay | Experimental | In-process simulation; witness not returned |
+| Execution receipts | Yes | `/confidential/receipt/verify` | Arcium Lab | `verifyConfidentialReceipt` | Positive + tamper | Experimental | secp256k1 signer; proves authorship only |
+| Threshold secret sharing | Yes | — (local) | Arcium Lab | — | Positive + negative | Experimental | Feldman VSS over secp256k1; research only |
+| Envelope replay cache | No | `/confidential/verify` | Arcium Lab | n/a | Replay test | Experimental | Per-instance memory; not shared across replicas |
 | ECIES envelope encryption | Yes | — (local) | Guided Demo | — | Round trip + tamper | Implemented | P-256/HKDF/AES-256-GCM; 64 KiB |
 | Poseidon commitment | Yes | — | — | — | Positive | Implemented | Available in core |
 | MiMC permutation | Yes | — | — | — | Sanity only | Experimental | Not used in proofs; not circomlib-compatible |
@@ -47,6 +58,8 @@
 | `/explorer` | Inspect raw API envelopes and verdicts | Verify endpoints | None | Implemented |
 | `/merkle` | Build trees, select leaves, verify inclusion, tamper | Merkle endpoints | None | Implemented |
 | `/identity` | Issue demo credential, present, verify, tamper | Credential endpoints | None | Implemented |
+| `/passport` | Issue leveled passport, disclose minimally, prove predicates, verify, tamper | Passport endpoints | None | Experimental |
+| `/confidential` | Seal predicate input, confidential evaluation, receipts, threshold shares | Confidential endpoints | None | Experimental |
 | `/demo` | Four guided workflows with timelines | Verify/Merkle/Credential | Local aggregate | Implemented |
 | `/playground` | Live API console with samples and curl | All POST endpoints | None | Implemented |
 | `/developers` | Integration paths and quick start | Links | None | Implemented |
@@ -71,6 +84,11 @@
 | `/api/v1/merkle/verify` | POST | None | Yes | 96 KiB | Implemented |
 | `/api/v1/credentials/issue-demo` | POST | None | Yes | 96 KiB | Experimental (demo) |
 | `/api/v1/credentials/verify` | POST | None | Yes | 96 KiB | Experimental |
+| `/api/v1/passport/issue-demo` | POST | None | Yes | 96 KiB | Experimental (demo) |
+| `/api/v1/passport/verify` | POST | None | Yes | 96 KiB | Experimental |
+| `/api/v1/confidential/key` | GET | None | Yes | n/a | Experimental (research) |
+| `/api/v1/confidential/verify` | POST | None | Yes | 96 KiB | Experimental (research) |
+| `/api/v1/confidential/receipt/verify` | POST | None | Yes | 96 KiB | Experimental (research) |
 | `/api/v1/standards` | GET | None | Yes | n/a | Implemented |
 | `/api/v1/standards/bsi/check` | POST | None | Yes | 96 KiB | Implemented |
 | `/api/v1/standards/eidas/validate` | POST | Optional API key/OIDC | Yes | 96 KiB | Experimental (config-gated) |
@@ -91,6 +109,11 @@ External-service routes support API-key/OIDC auth; core demo endpoints remain pu
 | `verifyMerkleProof(proof)` | `POST /merkle/verify` | Yes |
 | `issueDemoCredential(input)` | `POST /credentials/issue-demo` | Yes |
 | `verifyCredential(presentation, nonce)` | `POST /credentials/verify` | Yes |
+| `issueDemoPassport(input)` | `POST /passport/issue-demo` | Yes |
+| `verifyPassport(presentation, nonce, requiredLevel?)` | `POST /passport/verify` | Yes |
+| `getConfidentialKey()` | `GET /confidential/key` | Yes |
+| `verifyConfidentialEnvelope(sealed)` | `POST /confidential/verify` | Yes |
+| `verifyConfidentialReceipt(receipt)` | `POST /confidential/receipt/verify` | Yes |
 | `getStandards()` | `GET /standards` | Yes |
 | `checkBsi(algorithms)` | `POST /standards/bsi/check` | Yes |
 | `validateEidas(input)` | `POST /standards/eidas/validate` | Yes |
@@ -104,12 +127,12 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 | Area | State |
 | --- | --- |
 | TypeScript strict mode | Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1) |
-| Core unit tests | 36 passing (positive and negative) |
+| Core unit tests | 50 passing (positive and negative) |
 | Web security tests | 7 passing (auth modes, API keys, rate-limit fallback) |
 | Web end-to-end tests | None |
 | Property-based/fuzz tests | None |
 | Lint | Passing (ESLint 10, flat config) |
-| Production build | Passing (Next.js 16.5.1, 33 routes) |
+| Production build | Passing (Next.js 16.5.1, 18 API routes) |
 | Cloudflare Workers build | Passing via OpenNext 1.20.20; deploy not executed (no credentials) |
 | Container image | New Dockerfile provided; not built (Docker unavailable in release environment) |
 | CI | Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch |

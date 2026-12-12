@@ -15,7 +15,7 @@
 - **No post-quantum security.** secp256k1 ECDLP and P-256 ECDH are quantum-vulnerable. No ML-KEM/ML-DSA or comparable construction is implemented.
 - **No Groth16 or general zk-SNARK.** No circuits, no trusted setup, no universal setup. “Groth16” appears only as a planned roadmap item and as an unsubstantiated claim in the legacy prototype.
 - **Range proofs are 1–16 bits only.** Proving a value in a wider interval requires multiple proofs or a different construction.
-- **Credential attributes are Merkleized, not general predicates.** You can disclose an attribute or hide it; you cannot prove compound statements such as “income > 2 × rent” without application-level composition.
+- **Credential attributes are Merkleized; predicates are bounded.** Passports add issuer-bound range predicates for non-negative integer claims (1–16 bits), but there are no general circuits or compound statements such as “income > 2 × rent” without application-level composition.
 - **MiMC is experimental.** It is not circomlib-compatible and is not used in any proof. It exists for research comparison only.
 - **JavaScript is not constant-time.** Curve and bigint operations may leak timing information in adversarial co-location. No side-channel evaluation has been done.
 - **No secure memory.** Private keys, values and blindings exist in JavaScript memory and cannot be reliably zeroized. Browser GC and extensions may observe memory.
@@ -23,9 +23,9 @@
 
 ## 3. Trust and identity
 
-- **The demo issuer is public.** Its private key is deterministically derived from a public string. Anybody can issue “valid” demo credentials. They confer zero identity assurance.
+- **The demo issuer is public.** Its private key is deterministically derived from a public string. Anybody can issue “valid” demo credentials and demo passports (two demo passport issuers). They confer zero identity assurance.
 - **No production issuer lifecycle.** No HSM/KMS, key rotation, issuer onboarding, schema registry, revocation or status list.
-- **No revocation or expiry enforcement.** A stolen or outdated credential remains verifiable.
+- **No revocation or expiry enforcement.** A stolen or outdated credential or passport remains verifiable; passport expiry is enforced but there is no status revocation.
 - **No holder authentication.** A credential is bound to a holder public key, but nothing proves the presenter is a real person or the intended subject.
 - **Authentication is partial.** eIDAS and TON routes can require API keys or OIDC bearer tokens, but the core demo/verification API remains public and there is no RBAC, tenant isolation or per-key quota.
 - **Issuer allowlist is deployment configuration.** A misconfigured deployment can trust the wrong issuers. There is no transparency log.
@@ -37,11 +37,12 @@
 ## 4. Protocol and data handling
 
 - **No persistence.** The API stores no verification records, artifacts or witnesses. Independent audit trails require integrator-side logging outside this product.
-- **No replay cache.** Nonce binding prevents naive presentation replay only when the verifier issues fresh nonces and checks them; the API checks equality but does not track used nonces.
+- **No presentation replay cache.** Nonce binding prevents naive presentation replay only when the verifier issues fresh nonces and checks them; the API checks equality but does not track used presentation nonces. Sealed confidential envelopes have a per-instance single-use cache, not a shared one.
 - **No accounts or tenants.** `/account` is a local, browser-only inventory. There are no user accounts, organisations or isolation boundaries.
 - **Commitment-opening endpoint reveals the value.** `/api/v1/commitments/verify` accepts an opening by design. It is not a zero-knowledge proof. Do not send sensitive values if the verifier should not learn them.
 - **Merkle proofs do not establish completeness or freshness.** They prove inclusion against a root. The root publisher is trusted for the dataset’s meaning.
-- **Demo issuance sends a vault over the network.** The response contains attribute values, salts and paths. TLS is essential; the vault must stay client-side.
+- **Demo issuance sends a vault over the network.** The response contains attribute values, salts, paths and predicate blindings. TLS is essential; the vault must stay client-side.
+- **Confidential compute is a simulation.** The process must decrypt sealed envelopes to evaluate them. Demo enclave keys are public; there is no hardware enclave, MPC cluster, attestation, key rotation or shared replay store. Receipts prove signer authorship, not execution correctness.
 - **No witness-in-URL policy enforcement beyond our own UI.** Integrators can misuse the API; the protocol cannot prevent client-side mishandling.
 
 ## 5. Limits and quotas
@@ -61,6 +62,12 @@
 | Merkle field element strings | 3–80 characters |
 | Credential attributes (core) | 1–32 |
 | Credential attributes (demo API) | 1–16 |
+| Passport attributes | 1–32 |
+| Passport predicate attributes | ≤ 8; non-negative integers; 1–16 bits |
+| Passport level | 0–3; validity ≤ 365 days |
+| Sealed envelope plaintext | 1 byte … 64 KiB |
+| Sealed envelope TTL | 5–3,600 seconds |
+| Threshold shares | 2–16 shares; threshold 2–16 |
 | Attribute name | `^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$`, unique |
 | Attribute value | String ≤200 chars, finite number, or boolean |
 | Credential schema label | ≤80 chars |
@@ -73,6 +80,8 @@
 ## 6. Deployment and operations
 
 - **Shared rate limiting is opt-in.** A Redis/Valkey backend is implemented, but without `RIVICQ_REDIS_URL` limits are per instance. No session store or queue is included.
+- **Envelope replay protection is per instance.** The in-memory session cache is bounded and resets on restart; a shared store is required for multi-replica consistency.
+- **Confidential enclave keys default to public demo values.** Set `RIVICQ_ENCLAVE_PRIVATE_JWK` and `RIVICQ_ENCLAVE_SIGNING_KEY` and custody them outside the process; key rotation is not implemented.
 - **CSP/HSTS are implemented at the application layer with a residual gap.** The CSP allows inline scripts because nonce CSP blocked prerendered Next.js pages; no WAF or DDoS protection is applied by the repository.
 - **Cloud/OpenShift bundle is unapplied.** UBI/OpenShift/Kustomize, Keycloak, Vault/ESO, OSSM, Kyverno and Cloudflare artifacts are manifest/dry-run verified but not live-tested.
 - **No SLA, monitoring stack, alerting or on-call runbook** in this repository; optional ServiceMonitor and cloud checklists are provided.

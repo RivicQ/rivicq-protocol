@@ -8,12 +8,12 @@
 | Item | Status | Evidence required |
 | --- | --- | --- |
 | Core cryptography implemented (no mocks) | ✅ Done | `packages/core/src/*`, `SECURITY_REVIEW.md` |
-| Negative/tamper tests | ✅ Done | 43 Vitest tests (36 core + 7 web) |
+| Negative/tamper tests | ✅ Done | 57 Vitest tests (50 core + 7 web) |
 | Web typecheck | ✅ Done | `npx tsc -p apps/web --noEmit` |
 | Full workspace typecheck | ✅ Done | `npm run typecheck` passes |
-| Full test run | ✅ Done | `npm run test:all`, 43 passing |
+| Full test run | ✅ Done | `npm run test:all`, 57 passing |
 | ESLint | ✅ Done | `npm run lint` passes (ESLint 10 flat config) |
-| Production build | ✅ Done | Next.js 16.5.1, 33 routes |
+| Production build | ✅ Done | Next.js 16.5.1, 18 API routes |
 | Container build | ⏳ Pending | Docker daemon unavailable; UBI Dockerfile and manifests unbuilt |
 | Cloudflare Workers build | ✅ Done | `npm run cf:build --workspace @rivicq/web`, OpenNext 1.20.20 |
 | Cloudflare deployment | ⏳ Pending | Credentials not supplied in this session; build verified |
@@ -22,7 +22,7 @@
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
-| Docs completeness | ✅ Done | 18 docs synced into `public/docs` during build |
+| Docs completeness | ✅ Done | 20 docs synced into `public/docs` during build |
 | README and licensing | ✅ Done | Files present; legacy split documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |
@@ -46,7 +46,7 @@
 ## 3. Security gate (release candidate)
 
 - [x] Strict parsing and canonical checks for points, scalars and field elements.
-- [x] Witness boundary: no witness-accepting verification endpoint.
+- [x] Witness boundary: proof verification accepts public artifacts only; confidential envelopes carry an encrypted witness decrypted inside the enclave boundary.
 - [x] Body cap and schema bounds.
 - [x] Rate limiter with bounded memory; optional Redis/Valkey shared limiter verified against local Redis 8.12.2.
 - [x] Structured logs without bodies.
@@ -54,7 +54,10 @@
 - [x] API-key/OIDC gate for external-service routes; fail-closed when required and unconfigured.
 - [x] Auth and rate-limit tests added (7 web tests).
 - [x] Issuer allowlist with demo default.
-- [x] Nonce binding for credential presentations.
+- [x] Nonce binding for credential and passport presentations.
+- [x] Passport levels enforce issuer quorum, predicate-commitment binding and distinct claims.
+- [x] Sealed envelopes bound to policy, context and digest; single-use enforced per instance.
+- [x] Demo enclave and demo passport issuers clearly labelled in UI, docs and API.
 - [x] No secrets committed.
 - [x] `npm audit --omit=dev --audit-level=high` reports 0 vulnerabilities.
 - [x] Dependency lockfile committed (`package-lock.json`).
@@ -84,6 +87,10 @@ Do not describe the product as production-ready until all items are complete:
 - [ ] Staging deployment and rollback rehearsal.
 - [ ] Demo issuance disabled in production.
 - [ ] `RIVICQ_TRUSTED_ISSUER_KEYS` set to production issuers only.
+- [ ] Demo passport issuance disabled; production passport issuers onboarded, allowed and rotated.
+- [ ] Privacy passport revocation/status policy defined and implemented.
+- [ ] `RIVICQ_ENCLAVE_PRIVATE_JWK` and `RIVICQ_ENCLAVE_SIGNING_KEY` set to operator-custodied keys, or the confidential routes disabled.
+- [ ] Shared replay store for sealed envelope sessions deployed (current cache is per instance).
 - [ ] eIDAS QTSP contract, trust anchors, credentials and legal interpretation in place before enabling the connector.
 - [ ] TON ownership-proof flow added and reviewed before any value-bearing action; read-only observation alone is insufficient.
 - [ ] Cloudflare edge rate limiting/WAF configured if deployed on Workers; Redis is not used on Workers.
@@ -141,8 +148,10 @@ Inspect every hit. Negations are fine; unsupported positive claims are not.
 | --- | --- | --- |
 | No third-party audit | Cannot claim audited or production trust | Security |
 | No RBAC/tenant isolation | External routes can be gated; core demo API is public | Platform |
-| No revocation | Stale credentials remain valid | Protocol |
-| No persistence | No audit trail or replay cache | Platform |
+| No revocation | Stale credentials and passports remain valid | Protocol |
+| No persistence | No audit trail or shared replay store | Platform |
+| Per-instance envelope replay cache | Replay protection not consistent across replicas | Platform |
+| Confidential compute is a local simulation | No hardware enclave, MPC cluster or attestation | Protocol |
 | GitHub account email unverified (SSH key rejected on push) | Release not yet published | Account owner |
 | No staging/prod credentials supplied in this session | Deployment not executed | Operations |
 | No production issuer | Only demo credentials exist | Identity |

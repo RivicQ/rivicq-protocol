@@ -27,11 +27,13 @@ The repository ships:
 - **Pedersen commitments** over secp256k1 with an independently derived H generator, plus Poseidon commitments over BN254.
 - **Poseidon Merkle trees** over BN254 with inclusion proofs, tree visualisation, and tamper rejection.
 - **Selective-disclosure credentials** with demo issuance, Merkleized attributes, ECDSA issuer signatures, a nonce-bound Schnorr holder proof and did:key holder binding.
+- **Experimental Privacy Passport** with levels 0–3, issuer attestations over a Merkleized claims root, issuer-bound range predicates, multi-issuer quorum and sealed-claims references.
+- **Experimental Arcium-style confidential compute**: ECIES sealed envelopes, in-process predicate evaluation, signed execution receipts and Feldman VSS threshold shares. Local research simulation only.
 - **ECIES envelope encryption** using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.
 - **Versioned verification API** with schema validation, body limits, configurable shared or per-instance rate limiting, request IDs and witness-safe logging.
 - **Deployment hardening**: CSP/HSTS, optional API-key/OIDC gate, Redis/Valkey shared limits, UBI/OpenShift manifests, Vault/ESO, OSSM mTLS, cosign/SBOM/provenance and Cloudflare edge controls.
 - **A standards and Web3 interop surface**: did:key and DID documents, a configurable external eIDAS/QTSP connector, BSI TR-02102 algorithm mapping, and read-only TON/Notcoin observation.
-- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity workbench, standards page, guided playground, developer portal, API playground, security centre, documentation and licensing.
+- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity and passport workbenches, Arcium Lab, standards page, guided playground, developer portal, API playground, security centre, documentation and licensing.
 
 Everything marked implemented above executes real algorithms, not placeholders. Negative paths are covered by tests and by tamper controls in the UI.
 
@@ -40,7 +42,8 @@ Everything marked implemented above executes real algorithms, not placeholders. 
 - **Not audited.** No independent third-party security audit has been completed. Internal review and automated tests are not a substitute.
 - **Not post-quantum.** secp256k1 and P-256 are classical elliptic curves. The “quantum era” framing in RivicQ communications is a roadmap position, not a property of this release.
 - **Not Groth16.** There is no zk-SNARK circuit proving, no trusted setup and no on-chain verifier in this release.
-- **Not an identity authority.** The credential demo uses a public deterministic issuer key. Anyone can mint demo credentials. It demonstrates selective disclosure, not KYC or eIDAS compliance. DID binding identifies a key, not a legal person.
+- **Not an identity authority.** Credential and passport demos use public deterministic issuer keys. Anyone can mint demo artifacts. They demonstrate selective disclosure and leveled predicates, not KYC or eIDAS compliance. DID binding identifies a key, not a legal person.
+- **Not the Arcium network.** The confidential-compute module is a local simulation with no MPC cluster, hardware enclave or third-party attestation; demo enclave keys are public.
 - **Not an eIDAS certification, TON custodian or payment processor.** eIDAS results come only from a configured QTSP; TON is read-only observation.
 - **Not a production key-management system.** No HSM, revocation, issuer registry, RBAC or tenant isolation exists; external-service routes can require API-key/OIDC auth, but the core demo API is public.
 - **Not the legacy prototype.** `crosschain-hub/` contains simulated proofs and placeholder verification. It is retained for historical reference only.
@@ -59,13 +62,15 @@ Typical evaluation questions this product supports:
 | What does the system actually implement? | `/architecture`, `/security`, `FEATURE_IMPLEMENTATION_MATRIX.md` |
 | Can I see a real proof and verify it myself? | `/studio`, `/explorer` |
 | How are credentials selectively disclosed? | `/identity` |
+| How do leveled passports and bound predicates work? | `/passport`, `PRIVACY_PASSPORT.md` |
+| What does the confidential-compute simulation do? | `/confidential`, `ARCIUM_CONFIDENTIAL_COMPUTE.md` |
 | How does a Merkle inclusion proof behave under tampering? | `/merkle` |
 | Can I call the API without reading the SDK? | `/playground` |
 | What is missing before production? | `GO_LIVE_CHECKLIST.md`, `KNOWN_LIMITATIONS.md` |
 
 ## Core design principles
 
-1. **Witness locality.** Private keys, values, blindings and credential vaults are created and used in the browser. The API has no witness endpoint. The server verifies public artifacts only.
+1. **Witness locality.** Private keys, values, blindings and credential vaults are created and used in the browser. The proof-verification API accepts only public artifacts. The experimental confidential-compute route accepts a witness only inside an encrypted envelope addressed to the enclave key; the decrypted witness is not returned or logged.
 2. **Independent verification.** The verifier does not trust a frontend-generated “valid” flag. It re-parses encodings, recomputes challenges and checks the algebraic equations.
 3. **Explicit status.** Every capability is labelled implemented, experimental, planned or legacy. Status is defensible against the code.
 4. **No fabricated metrics.** The product does not publish invented usage, latency, certification or customer numbers. Runtime values shown in the UI are measured per request.
@@ -85,6 +90,8 @@ Holder browser                          Independent verifier
 └──────────────────────────┘            └──────────────────────────┘
         witness never sent                    verdict + requestId
 ```
+
+For the research confidential-compute flow, the witness is encrypted to the enclave key before transmission and decrypted only inside the enclave boundary.
 
 ## Repository layout
 
@@ -109,7 +116,7 @@ npm run typecheck  # all workspaces
 npm run build      # production build (syncs docs first)
 ```
 
-The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential issuer public keys (comma-separated); otherwise the public demo issuer is the only trusted key. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`. Optional hardening variables: `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL`, `RIVICQ_API_KEYS`, `RIVICQ_OIDC_*`, `RIVICQ_REDIS_URL`, `RIVICQ_RATE_LIMIT_PER_MINUTE`.
+The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential and passport issuer public keys (comma-separated); otherwise the public demo issuer is trusted for credentials and both public demo issuers for passports. Optional confidential-compute variables: `RIVICQ_ENCLAVE_PRIVATE_JWK`, `RIVICQ_ENCLAVE_SIGNING_KEY`. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`. Optional hardening variables: `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL`, `RIVICQ_API_KEYS`, `RIVICQ_OIDC_*`, `RIVICQ_REDIS_URL`, `RIVICQ_RATE_LIMIT_PER_MINUTE`.
 
 ## Release posture
 

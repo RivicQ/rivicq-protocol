@@ -158,7 +158,65 @@ const result = await client.verifyCredential(presentation, nonce);
 
 The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification. Credentials issued by this release include a signed `holderDid`, and verification rejects a DID that does not resolve to `holderPublicKey`.
 
-### 5.7 Standards and Web3 observation
+### 5.7 Privacy passports
+
+```ts
+import { generateKeyPair, presentPrivacyPassport } from '@rivicq/protocol-core';
+
+const holder = generateKeyPair();
+const issued = await client.issueDemoPassport({
+  level: 2,
+  holderPublicKey: holder.publicKey,
+  attributes: [
+    { name: 'country', value: 'DE' },
+    { name: 'age', value: '36' },
+    { name: 'incomeK', value: '72' },
+  ],
+  predicateAttributes: [
+    { name: 'age', bits: 8 },
+    { name: 'incomeK', bits: 8 },
+  ],
+});
+// issued.vault is private — keep it client-side.
+
+const presentation = presentPrivacyPassport({
+  passport: issued.passport,
+  vault: issued.vault,
+  holderPrivateKey: holder.privateKey,
+  disclose: ['country'],
+  predicates: [{ claim: 'age', operator: 'gte', threshold: 18 }],
+  nonce,
+});
+
+const result = await client.verifyPassport(presentation, nonce, 2);
+// { valid, level?, levelName?, holderDid?, disclosed?, predicates?, issuers?, reason?, … }
+```
+
+Levels 2 and 3 require predicate attributes. Level 3 additionally requires two issuer attestations and a sealed-claims reference, which `issueDemoPassport` supplies using the public demo issuers. The API verifies; construction and vault custody stay client-side via core.
+
+### 5.8 Confidential compute (research)
+
+```ts
+import { sealConfidentialPayload } from '@rivicq/protocol-core';
+
+const key = await client.getConfidentialKey();
+const sealed = await sealConfidentialPayload({
+  payload: { operation: 'predicate', claim: 'age', value: '36', threshold: '18', operator: 'gte' },
+  recipientPublicKeyJwk: key.enclave.publicKeyJwk,
+  context: key.enclave.acceptedContext,
+  purpose: 'sdk-demo',
+  ttlSeconds: 300,
+});
+
+const evaluation = await client.verifyConfidentialEnvelope(sealed);
+// { valid, verdict, result, receipt, receiptValid, confidential, … }
+
+const receiptCheck = await client.verifyConfidentialReceipt(evaluation.receipt);
+```
+
+This is a local simulation of an Arcium-style threat model, not the Arcium network. Demo deployments use public deterministic enclave keys. Envelope sessions are single-use per instance.
+
+### 5.9 Standards and Web3 observation
 
 ```ts
 const standards = await client.getStandards();
