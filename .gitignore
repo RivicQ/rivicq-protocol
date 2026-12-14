@@ -34,3 +34,6 @@ kubeconfig
 *.kubeconfig
 rivicq-protocol.spdx.json
 results.sarif
+
+# GitHub Pages build output
+_site/
