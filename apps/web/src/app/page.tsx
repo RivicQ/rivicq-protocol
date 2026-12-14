@@ -75,6 +75,9 @@ export default function HomePage() {
               <Link href="/security" className="ml-1 text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
                 Read the trust model
               </Link>
+              <Link href="/docs/ZKP_CORE_IDEA" className="text-xs font-medium text-primary-strong underline-offset-4 hover:underline">
+                Zero-knowledge in one minute →
+              </Link>
             </div>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label="Proof systems" value="2" hint="Shipped + independently verifiable" tone="success" />

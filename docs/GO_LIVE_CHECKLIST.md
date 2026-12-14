@@ -22,7 +22,7 @@
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
-| Docs completeness | ✅ Done | 20 docs synced into `public/docs` during build |
+| Docs completeness | ✅ Done | 21 docs synced into `public/docs` during build |
 | README and licensing | ✅ Done | Files present; legacy split documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'RivicQ Protocol documentation: product overview, architecture, proof lifecycle, security model, audit, API, SDK, deployment and roadmap.',
 };
 
-const startHere = ['PRODUCT_OVERVIEW', 'PROTOCOL_ARCHITECTURE', 'SECURITY_MODEL', 'API_REFERENCE'];
+const startHere = ['ZKP_CORE_IDEA', 'PRODUCT_OVERVIEW', 'PROTOCOL_ARCHITECTURE', 'SECURITY_MODEL', 'API_REFERENCE'];
 
 export default function DocsIndexPage() {
   return (
@@ -28,7 +28,7 @@ export default function DocsIndexPage() {
       />
 
       <div className="mt-6 space-y-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {startHere.map((slug, index) => {
             const doc = docs.find((entry) => entry.slug === slug)!;
             return (

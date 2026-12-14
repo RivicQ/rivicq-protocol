@@ -85,7 +85,7 @@
 - **CSP/HSTS are implemented at the application layer with a residual gap.** The CSP allows inline scripts because nonce CSP blocked prerendered Next.js pages; no WAF or DDoS protection is applied by the repository.
 - **Cloud/OpenShift bundle is unapplied.** UBI/OpenShift/Kustomize, Keycloak, Vault/ESO, OSSM, Kyverno and Cloudflare artifacts are manifest/dry-run verified but not live-tested.
 - **No SLA, monitoring stack, alerting or on-call runbook** in this repository; optional ServiceMonitor and cloud checklists are provided.
-- **Staging and production are not provisioned.** Deployment has never been executed from this release.
+- **Operator-account staging and production are not provisioned.** A release has run only on a temporary Cloudflare preview account (see the Workers entry below).
 - **Container signing/scanning is automated but not executed.** Trivy, SBOM, cosign and provenance are wired into release; no release tag has been pushed.
 - **TON support is read-only.** Account and jetton balances come from a public TON API. There is no TON Connect signature verification, transaction signing, payment, custody or cryptographic ownership proof.
 - **Notcoin requires explicit configuration.** Without `RIVICQ_NOTCOIN_JETTON_MASTER`, Notcoin checks are unconfigured. Public TON endpoints are rate-limited and outside any SLA.

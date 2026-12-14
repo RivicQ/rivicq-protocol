@@ -15,6 +15,12 @@ export const docs: DocMeta[] = [
     category: 'Overview',
   },
   {
+    slug: 'ZKP_CORE_IDEA',
+    title: 'Zero-knowledge, explained simply',
+    description: 'The commit–challenge–respond idea in plain language, with the real Schnorr, range, Merkle and passport mappings.',
+    category: 'Overview',
+  },
+  {
     slug: 'PROTOCOL_ARCHITECTURE',
     title: 'Protocol architecture',
     description: 'System layers, witness boundary, generation and verification paths, deployment topology.',

@@ -24,6 +24,8 @@ RivicQ Protocol is a standalone privacy verification product. Holders generate p
 
 It is not a blockchain, a token, a compliance certification, an identity provider or a fork of the previous prototype. It is deliberately separate from RivicQ CSPM and EaaS.
 
+New to the cryptography? Start with [Zero-knowledge, explained simply](docs/ZKP_CORE_IDEA.md), then follow the proof through [Proof lifecycle](docs/PROOF_LIFECYCLE.md).
+
 ## What works today
 
 | Capability | Algorithm | Status |
@@ -88,7 +90,7 @@ curl -s http://localhost:3000/api/v1/protocol | jq '.algorithms[] | {id, status}
 - `/standards` — DID, eIDAS, BSI, TON/Notcoin interop
 - `/demo` — four guided workflows
 - `/playground` — live API console with samples
-- `/docs` — 20 documents, rendered from this repository
+- `/docs` — 21 documents, rendered from this repository
 - `/security` — model, threats, limitations, disclosure
 - `/account` — local-only inventory and activity
 - `/api` — endpoint reference
@@ -152,6 +154,7 @@ Do not deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterprise`,
 | Start here | Details |
 | --- | --- |
 | [Product overview](docs/PRODUCT_OVERVIEW.md) | Scope, personas, non-goals |
+| [Zero-knowledge core idea](docs/ZKP_CORE_IDEA.md) | Commit–challenge–respond, range proofs, Merkle disclosure |
 | [Architecture](docs/PROTOCOL_ARCHITECTURE.md) | Layers, trust boundaries, failure modes |
 | [Proof lifecycle](docs/PROOF_LIFECYCLE.md) | Witness handling and tamper behaviour |
 | [Feature matrix](docs/FEATURE_IMPLEMENTATION_MATRIX.md) | Every capability and its status |
