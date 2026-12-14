@@ -21,6 +21,9 @@ trivy-results.sarif
 .wrangler/
 .dev.vars
 
+# Generated diagram artifacts
+.archify/
+
 # Hardening artifacts
 .terraform/
 *.tfstate
