@@ -9,7 +9,7 @@ import {
   sha256DigestOf,
   verifyExecutionReceipt,
 } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, measure, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, measure, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { getEnclaveRuntime } from '@/lib/server/enclave';
 import { claimEnvelopeSession } from '@/lib/server/replay';
 
@@ -135,3 +135,11 @@ export async function POST(request: Request) {
     );
   });
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');

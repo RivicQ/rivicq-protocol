@@ -53,6 +53,19 @@ export function withApi<T>(
   return run(request, options, handler);
 }
 
+/**
+ * Explicit handler for methods a route does not support. Next.js answers
+ * unsupported methods with its own 405 before the route handler runs, which
+ * drops the `allow` header; exporting this for the other verbs keeps the
+ * standardized 405 response.
+ */
+export function methodNotAllowedFor(method: 'GET' | 'POST') {
+  return (request: Request): Promise<NextResponse> =>
+    run(request, { method }, async () => {
+      throw new Error('Unreachable: method mismatch is rejected before the handler runs.');
+    });
+}
+
 async function run<T>(
   request: Request,
   options: ApiOptions,

@@ -4,7 +4,7 @@ import {
   verifyPrivacyPassportPresentation,
   type PassportLevel,
 } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, measure, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, measure, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { trustedPassportIssuerKeys } from '@/lib/server/config';
 
 export const runtime = 'nodejs';
@@ -48,3 +48,11 @@ export async function POST(request: Request) {
     );
   });
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ARCIUM_RECEIPT_ALGORITHM, verifyExecutionReceipt } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { getEnclaveRuntime } from '@/lib/server/enclave';
 
 export const runtime = 'nodejs';
@@ -34,3 +34,11 @@ export async function POST(request: Request) {
     );
   });
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');

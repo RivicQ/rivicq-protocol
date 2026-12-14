@@ -4,7 +4,7 @@ import {
   DID_KEY_METHOD,
   PRESENTATION_ALGORITHM,
 } from '@rivicq/protocol-core';
-import { jsonResponse, withApi } from '@/lib/server/http';
+import { jsonResponse, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { authStatus } from '@/lib/server/auth';
 import { rateLimitConfig } from '@/lib/server/rate-limit';
 import { eidasConfig, tonConfig } from '@/lib/server/standards';
@@ -108,3 +108,11 @@ export async function GET(request: Request) {
     );
   });
 }
+
+export const POST = methodNotAllowedFor('GET');
+
+export const PUT = methodNotAllowedFor('GET');
+
+export const PATCH = methodNotAllowedFor('GET');
+
+export const DELETE = methodNotAllowedFor('GET');

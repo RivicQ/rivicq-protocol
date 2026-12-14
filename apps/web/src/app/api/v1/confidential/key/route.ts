@@ -8,7 +8,7 @@ import {
   MAX_SEAL_TTL_SECONDS,
   MAX_SEALED_PLAINTEXT_BYTES,
 } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { getEnclaveRuntime } from '@/lib/server/enclave';
 
 export const runtime = 'nodejs';
@@ -44,3 +44,11 @@ export async function GET(request: Request) {
     );
   });
 }
+
+export const POST = methodNotAllowedFor('GET');
+
+export const PUT = methodNotAllowedFor('GET');
+
+export const PATCH = methodNotAllowedFor('GET');
+
+export const DELETE = methodNotAllowedFor('GET');

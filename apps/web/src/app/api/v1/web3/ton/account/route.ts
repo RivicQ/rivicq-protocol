@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { parseTonAddress } from '@rivicq/protocol-core';
-import { jsonResponse, withApi } from '@/lib/server/http';
+import { jsonResponse, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { observeTonAccount, observeTonJetton, tonConfig } from '@/lib/server/standards';
 
 export const runtime = 'nodejs';
@@ -60,3 +60,11 @@ export async function GET(request: Request) {
     }
   });
 }
+
+export const POST = methodNotAllowedFor('GET');
+
+export const PUT = methodNotAllowedFor('GET');
+
+export const PATCH = methodNotAllowedFor('GET');
+
+export const DELETE = methodNotAllowedFor('GET');

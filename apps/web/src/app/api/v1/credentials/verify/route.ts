@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { verifyCredentialPresentation, PRESENTATION_ALGORITHM } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, measure, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, measure, withApi, methodNotAllowedFor } from '@/lib/server/http';
 import { trustedIssuerKeys } from '@/lib/server/config';
 
 export const runtime = 'nodejs';
@@ -41,3 +41,11 @@ export async function POST(request: Request) {
 function verifyVerifierNonce(presentation: Record<string, unknown>, nonce: string): boolean {
   return typeof presentation.nonce === 'string' && presentation.nonce === nonce;
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');

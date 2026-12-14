@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { verifyMerkleProof, POSEIDON_COMMITMENT_ALGORITHM } from '@rivicq/protocol-core';
-import { engineMeta, jsonResponse, measure, withApi } from '@/lib/server/http';
+import { engineMeta, jsonResponse, measure, withApi, methodNotAllowedFor } from '@/lib/server/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,3 +32,11 @@ export async function POST(request: Request) {
     );
   });
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');

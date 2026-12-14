@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { issueCredential, DEMO_ISSUER } from '@rivicq/protocol-core';
-import { jsonResponse, withApi } from '@/lib/server/http';
+import { jsonResponse, withApi, methodNotAllowedFor } from '@/lib/server/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -57,3 +57,11 @@ export async function POST(request: Request) {
     );
   });
 }
+
+export const GET = methodNotAllowedFor('POST');
+
+export const PUT = methodNotAllowedFor('POST');
+
+export const PATCH = methodNotAllowedFor('POST');
+
+export const DELETE = methodNotAllowedFor('POST');
