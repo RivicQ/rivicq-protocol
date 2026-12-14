@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only placeholder API keys in the auth unit test"
+paths = ['''apps/web/src/lib/server/auth\.test\.ts''']
