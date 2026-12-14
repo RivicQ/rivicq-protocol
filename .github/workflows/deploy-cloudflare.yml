@@ -6,7 +6,7 @@ on:
       environment:
         description: Deployment environment
         type: choice
-        options: [production, staging]
+        options: [production, staging, development]
         default: production
   push:
     tags: ['v*']

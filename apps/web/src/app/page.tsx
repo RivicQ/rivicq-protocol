@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { algorithms, integrationStatus, notices, primitives, releaseNotes, workflows } from '@/content/protocol';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Callout } from '@/components/ui/Callout';
 import { Section, Stat } from '@/components/ui/PageHeader';
@@ -42,7 +42,7 @@ const explore = [
   { href: '/playground', label: 'API Playground', icon: Braces, detail: 'Live versioned endpoints' },
   { href: '/docs', label: 'Documentation', icon: BookOpen, detail: 'Protocol, security, deployment' },
   { href: '/security', label: 'Security & Trust', icon: ShieldCheck, detail: 'Assumptions and limitations' },
-  { href: '/demo', label: 'Playground', icon: Boxes, detail: 'Guided, no registration' },
+  { href: '/demo', label: 'Guided Demo', icon: Boxes, detail: 'Guided, no registration' },
 ];
 
 export default function HomePage() {
@@ -66,16 +66,12 @@ export default function HomePage() {
               versioned verification API — built to show precisely what is proven, what is assumed, and what is not.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <Link href="/studio">
-                <Button variant="primary" size="lg" trailing={<ArrowRight />}>
-                  Open Proof Studio
-                </Button>
-              </Link>
-              <Link href="/demo">
-                <Button variant="secondary" size="lg" trailing={<ArrowUpRight />}>
-                  Try the Playground
-                </Button>
-              </Link>
+              <ButtonLink href="/studio" variant="primary" size="lg" trailing={<ArrowRight />}>
+                Open Proof Studio
+              </ButtonLink>
+              <ButtonLink href="/demo" variant="secondary" size="lg" trailing={<ArrowUpRight />}>
+                Try the Playground
+              </ButtonLink>
               <Link href="/security" className="ml-1 text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
                 Read the trust model
               </Link>

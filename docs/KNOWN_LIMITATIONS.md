@@ -89,7 +89,7 @@
 - **Container signing/scanning is automated but not executed.** Trivy, SBOM, cosign and provenance are wired into release; no release tag has been pushed.
 - **TON support is read-only.** Account and jetton balances come from a public TON API. There is no TON Connect signature verification, transaction signing, payment, custody or cryptographic ownership proof.
 - **Notcoin requires explicit configuration.** Without `RIVICQ_NOTCOIN_JETTON_MASTER`, Notcoin checks are unconfigured. Public TON endpoints are rate-limited and outside any SLA.
-- **Cloudflare Workers is build-verified, deploy-unverified.** The OpenNext build passes locally, but no Worker has been deployed. The in-memory rate limiter is per isolate and weaker than on a Node server; use Cloudflare rate limiting or a shared store before production.
+- **Cloudflare Workers is preview-deploy verified, not operator-provisioned.** Development, staging and production Workers were deployed and smoke-tested on a temporary Cloudflare preview account; temporary previews expire unless claimed. No Worker runs on the operator account yet. The in-memory rate limiter is per isolate and weaker than on a Node server; use Cloudflare rate limiting or a shared store before production.
 - **No backup/restore policy.** There is no server-side data store, but platform logs and configuration still need an operator-owned policy.
 
 ## 7. Product surface

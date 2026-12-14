@@ -12,13 +12,15 @@ const columns = [
       { href: '/passport', label: 'Privacy Passport' },
       { href: '/confidential', label: 'Arcium Lab (Research)' },
       { href: '/standards', label: 'Standards & Web3' },
-      { href: '/demo', label: 'Playground' },
+      { href: '/demo', label: 'Guided Demo' },
+      { href: '/architecture', label: 'Architecture Explorer' },
     ],
   },
   {
     title: 'Developers',
     links: [
       { href: '/developers', label: 'Developer Portal' },
+      { href: '/api', label: 'API Reference' },
       { href: '/playground', label: 'API Playground' },
       { href: '/docs/API_REFERENCE', label: 'API Reference' },
       { href: '/docs/STANDARDS_INTEGRATION', label: 'Standards Integration' },

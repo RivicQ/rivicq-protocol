@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import Link from 'next/link';
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
@@ -21,6 +22,23 @@ const sizes: Record<Size, string> = {
   lg: 'h-11 px-5 text-sm rounded-xl gap-2',
 };
 
+const base =
+  'inline-flex select-none items-center justify-center font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45';
+
+export function buttonStyles(variant: Variant = 'secondary', size: Size = 'md', className?: string) {
+  return cn(base, variants[variant], sizes[size], className);
+}
+
+function ButtonContent({ icon, trailing, children }: { icon?: ReactNode; trailing?: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      {icon ? <span className="shrink-0 [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
+      {children}
+      {trailing ? <span className="shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{trailing}</span> : null}
+    </>
+  );
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
@@ -30,18 +48,28 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({ variant = 'secondary', size = 'md', icon, trailing, className, children, ...props }: ButtonProps) {
   return (
-    <button
-      className={cn(
-        'inline-flex select-none items-center justify-center font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45',
-        variants[variant],
-        sizes[size],
-        className,
-      )}
-      {...props}
-    >
-      {icon ? <span className="shrink-0 [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
-      {children}
-      {trailing ? <span className="shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{trailing}</span> : null}
+    <button className={buttonStyles(variant, size, className)} {...props}>
+      <ButtonContent icon={icon} trailing={trailing}>
+        {children}
+      </ButtonContent>
     </button>
+  );
+}
+
+export interface ButtonLinkProps extends Omit<ComponentProps<typeof Link>, 'className'> {
+  variant?: Variant;
+  size?: Size;
+  icon?: ReactNode;
+  trailing?: ReactNode;
+  className?: string;
+}
+
+export function ButtonLink({ variant = 'secondary', size = 'md', icon, trailing, className, children, ...props }: ButtonLinkProps) {
+  return (
+    <Link className={buttonStyles(variant, size, className)} {...props}>
+      <ButtonContent icon={icon} trailing={trailing}>
+        {children}
+      </ButtonContent>
+    </Link>
   );
 }

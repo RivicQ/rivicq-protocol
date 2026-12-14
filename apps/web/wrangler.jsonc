@@ -17,9 +17,21 @@
   "observability": {
     "enabled": true
   },
+  "workers_dev": true,
   "env": {
+    "development": {
+      "name": "rivicq-protocol-development",
+      "workers_dev": true,
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "rivicq-protocol-development"
+        }
+      ]
+    },
     "staging": {
       "name": "rivicq-protocol-staging",
+      "workers_dev": true,
       "services": [
         {
           "binding": "WORKER_SELF_REFERENCE",
@@ -29,6 +41,7 @@
     },
     "production": {
       "name": "rivicq-protocol-production",
+      "workers_dev": true,
       "services": [
         {
           "binding": "WORKER_SELF_REFERENCE",

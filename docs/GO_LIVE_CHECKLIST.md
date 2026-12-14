@@ -16,7 +16,7 @@
 | Production build | ✅ Done | Next.js 16.5.1, 18 API routes |
 | Container build | ⏳ Pending | Docker daemon unavailable; UBI Dockerfile and manifests unbuilt |
 | Cloudflare Workers build | ✅ Done | `npm run cf:build --workspace @rivicq/web`, OpenNext 1.20.20 |
-| Cloudflare deployment | ⏳ Pending | Credentials not supplied in this session; build verified |
+| Cloudflare deployment | ⚠️ Preview | Development, staging and production Workers deployed to a temporary preview account and smoke-verified 24/24 each; operator account still needs credentials |
 | DID and holder binding tests | ✅ Done | did:key positive/tamper and credential binding tests |
 | eIDAS unconfigured behaviour | ✅ Done | API returns 503 `EIDAS_NOT_CONFIGURED` |
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
@@ -29,7 +29,7 @@
 | Container signing/SBOM/provenance | ⚠️ Wired | Release workflow updated; not executed because no tag can be pushed |
 | OpenShift manifests | ✅ Verified | `kubectl kustomize` succeeds for production and staging overlays; not applied |
 | Cloudflare edge hardening | ⚠️ Dry-run | Script prints plan; zone settings/WAF not applied |
-| Commit and push | ⚠️ Blocked | Local commits created; GitHub rejected push: account email unverified |
+| Commit and push | ⚠️ Blocked | Local commits pending push; SSH key belongs to an account with unverified email and supplied PAT lacks Contents write permission |
 
 ## 2. Honesty and content review
 
@@ -121,6 +121,8 @@ Do not describe the product as production-ready until all items are complete:
 - [ ] TLS chain valid; CSP/HSTS headers present.
 - [ ] Shared limiter returns 429 after the configured burst.
 - [ ] Rollback to previous image succeeds.
+
+Smoke evidence (2026-12-14): 24/24 checks passed against the local production server and against the deployed development, staging and production Workers on the temporary Cloudflare preview account. Covered: health, protocol, standards, eIDAS 503, malformed JSON, 413, 422 details, 405 with `allow`, tampered presentation `valid: false`, demo issuance warning header, CSP/HSTS/nosniff/frame headers, docs rendering and TON bad-address rejection. The 429 with `retry-after` path was verified on the local server with `RIVICQ_RATE_LIMIT_PER_MINUTE=10`. External-route 401 enforcement, live TON observation, shared Redis limiter, TLS/custom domain and rollback were not re-run in this pass.
 
 ## 6. Commands to run
 

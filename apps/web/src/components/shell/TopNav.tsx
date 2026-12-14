@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Code2, Menu, UserRound, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 
 const navItems = [
   { href: '/', label: 'Overview' },
@@ -31,6 +31,19 @@ function isActive(pathname: string, href: string): boolean {
 export function TopNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-xl">
@@ -68,16 +81,15 @@ export function TopNav() {
           >
             <UserRound className="h-4 w-4" />
           </Link>
-          <Link href="/demo">
-            <Button variant="primary" size="sm" trailing={<ArrowUpRight />}>
-              Open demo
-            </Button>
-          </Link>
+          <ButtonLink href="/demo" variant="primary" size="sm" trailing={<ArrowUpRight />}>
+            Open demo
+          </ButtonLink>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-white/[0.04] hover:text-ink lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-white/[0.04] hover:text-ink xl:hidden"
             aria-expanded={open}
+            aria-controls="mobile-navigation"
             aria-label="Toggle navigation"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -85,7 +97,7 @@ export function TopNav() {
         </div>
       </div>
 
-      <div className="hidden border-t border-line/60 lg:block">
+      <div className="hidden border-t border-line/60 xl:block">
         <nav className="mx-auto flex max-w-[1280px] items-center gap-0.5 overflow-x-auto px-4" aria-label="Main navigation">
           {navItems.map((item) => {
             const active = isActive(pathname, item.href);
@@ -108,28 +120,48 @@ export function TopNav() {
       </div>
 
       {open ? (
-        <div className="border-t border-line bg-bg/98 px-5 pb-5 pt-3 lg:hidden">
+        <div id="mobile-navigation" className="border-t border-line bg-bg/98 px-5 pb-5 pt-3 xl:hidden">
           <nav className="grid grid-cols-2 gap-1" aria-label="Mobile navigation">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  'rounded-lg px-3 py-2.5 text-sm',
-                  isActive(pathname, item.href) ? 'bg-primary/12 text-primary-strong' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'rounded-lg px-3 py-2.5 text-sm',
+                    active ? 'bg-primary/12 text-primary-strong' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href="/account"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-white/[0.04] hover:text-ink"
+              aria-current={pathname.startsWith('/account') ? 'page' : undefined}
+              className={cn(
+                'rounded-lg px-3 py-2.5 text-sm',
+                pathname.startsWith('/account')
+                  ? 'bg-primary/12 text-primary-strong'
+                  : 'text-muted hover:bg-white/[0.04] hover:text-ink',
+              )}
             >
               Account centre
             </Link>
+            <a
+              href="https://github.com/RivicQ/rivicq-protocol"
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+              className="col-span-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-white/[0.04] hover:text-ink"
+            >
+              <Code2 className="h-4 w-4" /> GitHub repository
+              <ArrowUpRight className="ml-auto h-3.5 w-3.5" />
+            </a>
           </nav>
         </div>
       ) : null}

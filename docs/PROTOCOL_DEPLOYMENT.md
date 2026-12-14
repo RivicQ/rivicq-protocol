@@ -1,7 +1,7 @@
 # Protocol Deployment
 
 **Applies to:** v0.1.0-rc.1
-**Status:** Deployment procedure documented; staging and production have not yet been provisioned from this release.
+**Status:** Deployment procedure documented; development, staging and production Workers were deployed and smoke-tested on a temporary Cloudflare preview account. Operator-account staging and production have not yet been provisioned from this release.
 
 ## 1. Deployment model
 
@@ -233,18 +233,20 @@ The web application can be adapted for Cloudflare Workers with `@opennextjs/clou
 ```bash
 npm run cf:build --workspace @rivicq/web
 npm run cf:preview --workspace @rivicq/web
+npm run cf:deploy:development --workspace @rivicq/web
 npm run cf:deploy:staging --workspace @rivicq/web
 npm run cf:deploy:production --workspace @rivicq/web
 ```
 
-Staging and production deploy to separate Workers so a staging promotion never overwrites production:
+Development, staging and production deploy to separate Workers so a promotion never overwrites another environment:
 
 | Environment | Worker name | Deploy |
 | --- | --- | --- |
+| Development | `rivicq-protocol-development` | `opennextjs-cloudflare deploy --env development` |
 | Staging | `rivicq-protocol-staging` | `opennextjs-cloudflare deploy --env staging` |
 | Production | `rivicq-protocol-production` | `opennextjs-cloudflare deploy --env production` |
 
-The `deploy-cloudflare.yml` workflow selects the environment from its dispatch input and deploys with the matching `--env` flag; tag pushes deploy production. Use GitHub environments `staging` and `production` for separate secrets and approval rules. Attach the production custom domain only to `rivicq-protocol-production`.
+Each environment sets `workers_dev: true` explicitly so Workers build and staging environments get their own `*.workers.dev` hostname. The `deploy-cloudflare.yml` workflow selects the environment from its dispatch input and deploys with the matching `--env` flag; tag pushes deploy production. Use GitHub environments `development`, `staging` and `production` for separate secrets and approval rules. Attach the production custom domain only to `rivicq-protocol-production`.
 
 **Requirements**
 
@@ -257,7 +259,7 @@ The `deploy-cloudflare.yml` workflow selects the environment from its dispatch i
 
 - The in-memory rate limiter is per isolate. Use Cloudflare rate limiting or a shared store for production.
 - eIDAS and TON routes require outbound fetch and provider allowlisting.
-- The OpenNext build has been verified locally; no Worker has been deployed from this environment.
+- The OpenNext build has been verified locally and deployed to a temporary Cloudflare preview account for development, staging and production, with 24/24 smoke checks passing on each Worker. Temporary preview deployments expire unless claimed; operator-account provisioning still requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Review `STANDARDS_INTEGRATION.md` before enabling eIDAS or Notcoin paths.
 
 
