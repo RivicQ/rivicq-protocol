@@ -151,6 +151,8 @@ Do not deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterprise`,
 
 ## Documentation
 
+Browse the full documentation with interactive architecture diagrams at **<https://rivicq.github.io/rivicq-protocol/>**.
+
 | Start here | Details |
 | --- | --- |
 | [Product overview](docs/PRODUCT_OVERVIEW.md) | Scope, personas, non-goals |
