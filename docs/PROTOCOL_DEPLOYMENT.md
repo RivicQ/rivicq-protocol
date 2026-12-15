@@ -192,7 +192,7 @@ There is no built-in metrics endpoint, tracing or alerting. Add platform-level m
 
 The following existing files are for the legacy prototype and must not be used:
 
-- `Dockerfile` (previously Rust; replaced by the web image in this release)
+- `Dockerfile.legacy` (preserved legacy Rust image; the new platform uses the root `Dockerfile`)
 - `Dockerfile.enterprise`
 - `docker-compose.yml` (legacy compose)
 - `helm/`

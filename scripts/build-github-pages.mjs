@@ -79,6 +79,30 @@ function renderMarkdown(markdown, options) {
   return externalize(rewriteLinks(html, options));
 }
 
+function footerNav(prefix) {
+  const links = [
+    [`${prefix}docs/index.html`, `All ${docs.length} documents`],
+    [`${prefix}docs/ZKP_CORE_IDEA.html`, 'Zero-knowledge core idea'],
+    [`${prefix}docs/PRIVACY_PASSPORT.html`, 'Privacy Passport'],
+    [`${prefix}docs/API_REFERENCE.html`, 'API reference'],
+    [`${prefix}docs/KNOWN_LIMITATIONS.html`, 'Known limitations'],
+    [`${prefix}architecture/privacy-passport.html`, 'Privacy Passport diagram'],
+    [`${prefix}architecture/zkp-core-idea.html`, 'ZKP diagram'],
+    [repoUrl, 'GitHub source'],
+    ['https://rivicq.com', 'RivicQ'],
+  ];
+  const external = new Set([repoUrl, 'https://rivicq.com']);
+  return `<nav class="footer-nav" aria-label="Documentation and project links">
+    ${links
+      .map(([href, label]) =>
+        external.has(href)
+          ? `<a href="${href}" target="_blank" rel="noreferrer">${label}</a>`
+          : `<a href="${href}">${label}</a>`,
+      )
+      .join('\n    ')}
+  </nav>`;
+}
+
 function shell({ title, description, prefix = '', active = '', content }) {
   const navLink = (key, href, label) =>
     `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -108,6 +132,7 @@ function shell({ title, description, prefix = '', active = '', content }) {
   </header>
   ${content}
   <footer class="site-footer">
+    ${footerNav(prefix)}
     <p>RivicQ Protocol v0.1.0-rc.1 · MIT · <a href="${repoUrl}">GitHub repository</a> · <a href="${siteUrl}">GitHub Pages</a></p>
     <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
   </footer>
@@ -169,14 +194,37 @@ await copyFile(
   path.join(root, 'apps/web/public/brand/rivicq-logo.svg'),
   path.join(outDir, 'assets', 'rivicq-logo.svg'),
 );
-await copyFile(
-  path.join(siteSource, 'archify/privacy-passport.html'),
-  path.join(outDir, 'architecture', 'privacy-passport.html'),
-);
-await copyFile(
-  path.join(siteSource, 'archify/zkp-core-idea.html'),
-  path.join(outDir, 'architecture', 'zkp-core-idea.html'),
-);
+const diagramStyle = `<style id="rivicq-pages-site-links">
+  .archify-site-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.85rem; margin-top: 0.55rem; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem; letter-spacing: 0.01em; }
+  .archify-site-links a { color: var(--text-muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text-muted) 45%, transparent); text-underline-offset: 3px; }
+  .archify-site-links a:hover { color: var(--text); }
+  html[data-present="true"] .archify-site-links, html[data-embed="true"] .archify-site-links { display: none; }
+  @media print { .archify-site-links { display: none !important; } }
+</style>`;
+
+async function writeDiagramPage(sourceName, targetName, { siblingHref, siblingLabel }) {
+  let html = await readFile(path.join(siteSource, 'archify', sourceName), 'utf8');
+  if (!html.includes('rivicq-pages-site-links')) {
+    html = html.replace('</head>', `  ${diagramStyle}\n</head>`);
+    const links = `<nav class="archify-site-links" aria-label="RivicQ Protocol site links">
+        <a href="../index.html">RivicQ Protocol home</a>
+        <a href="../docs/index.html">All documentation</a>
+        <a href="${siblingHref}">${siblingLabel}</a>
+        <a href="${repoUrl}" target="_blank" rel="noreferrer">GitHub source</a>
+      </nav>`;
+    html = html.replace(/(<p class="subtitle">[\s\S]*?<\/p>)/, `$1\n      ${links}`);
+  }
+  await writeFile(path.join(outDir, 'architecture', targetName), html);
+}
+
+await writeDiagramPage('privacy-passport.html', 'privacy-passport.html', {
+  siblingHref: 'zkp-core-idea.html',
+  siblingLabel: 'Open ZKP core idea diagram',
+});
+await writeDiagramPage('zkp-core-idea.html', 'zkp-core-idea.html', {
+  siblingHref: 'privacy-passport.html',
+  siblingLabel: 'Open Privacy Passport diagram',
+});
 await writeFile(path.join(outDir, '.nojekyll'), '');
 
 const startHere = ['ZKP_CORE_IDEA', 'PRODUCT_OVERVIEW', 'PRIVACY_PASSPORT', 'API_REFERENCE']

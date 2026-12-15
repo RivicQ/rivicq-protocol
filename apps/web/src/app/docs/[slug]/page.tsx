@@ -6,6 +6,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from 'lucide-react';
 import { docs, docNeighbours, findDoc } from '@/content/docs';
+import { rewriteDocLinks } from '@/lib/docs-links';
 import { Badge } from '@/components/ui/Badge';
 
 interface PageProps {
@@ -41,7 +42,7 @@ export default async function DocPage({ params }: PageProps) {
   const doc = findDoc(slug);
   if (!doc) notFound();
   const markdown = await loadMarkdown(doc.slug);
-  const html = markdown ? (marked.parse(markdown, { async: false }) as string) : null;
+  const html = markdown ? rewriteDocLinks(marked.parse(markdown, { async: false }) as string) : null;
   const { previous, next } = docNeighbours(doc.slug);
 
   return (
