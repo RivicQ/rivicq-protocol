@@ -1,5 +1,5 @@
-export const PLATFORM_VERSION = '0.1.0';
-export const RELEASE_STAGE = 'Release Candidate';
+export const PLATFORM_VERSION = '0.2.0-pilot.1';
+export const RELEASE_STAGE = 'Controlled Pilot';
 
 export interface ProtocolAlgorithm {
   id: string;
@@ -83,6 +83,20 @@ export const primitives = [
 
 export const releaseNotes = [
   {
+    version: '0.2.0-pilot.1',
+    date: '2026-12-15',
+    title: 'Controlled pilot — guided verification workspace',
+    points: [
+      'Redesigned application shell with 15-item core navigation, mobile drawer, light/dark/system themes and reduced-motion preference.',
+      'Guided Privacy Passport workbench with eight explicit steps, four scenarios, structural preflight checks and a separate authoritative verifier verdict.',
+      'Credential Manager, Selective Disclosure workspace and in-memory session wallet. Session keys and vaults never touch browser storage.',
+      'New committed core microbenchmark runner, real-browser benchmark harness and /benchmarks evidence page with methodology and limits.',
+      'Single-use server verification challenges: POST /api/v1/challenges issues a nonce consumed on the first credential or passport verification attempt.',
+      'New /use-cases, /settings, /credentials, /disclosure and /benchmarks routes; homepage rewritten around controlled-pilot scope.',
+      'Honest status remains a controlled pilot: no third-party audit, no production issuer lifecycle, public demo issuers and local confidential-compute simulation.',
+    ],
+  },
+  {
     version: '0.1.0-rc.1',
     date: '2026-12-08',
     title: 'Protocol platform release candidate',
@@ -110,7 +124,7 @@ export const notices = [
   {
     tone: 'warning' as const,
     title: 'No independent security audit yet',
-    detail: 'The v0.1.0 verification surface has completed internal review and automated testing only. Do not treat it as audited production cryptography.',
+    detail: 'The v0.2.0-pilot.1 verification surface has completed internal review and automated testing only. Do not treat it as audited production cryptography.',
     href: '/security',
   },
   {
@@ -128,7 +142,8 @@ export const notices = [
 ];
 
 export const integrationStatus = [
-  { label: 'Verification API v1', status: 'Available', tone: 'implemented' as const, detail: 'Live on this deployment at /api/v1 with independent verification.' },
+  { label: 'Verification API v1', status: 'Available', tone: 'implemented' as const, detail: 'Live on this deployment at /api/v1 with independent verification and optional single-use challenge binding.' },
+  { label: 'Benchmark evidence', status: 'Available', tone: 'implemented' as const, detail: 'Core Node microbenchmark report plus real-browser harness on /benchmarks; local runtime evidence, not a capacity guarantee.' },
   { label: 'TypeScript SDK', status: 'Source available', tone: 'experimental' as const, detail: 'Typed client in packages/sdk. npm publication pending release approval.' },
   { label: 'Client-side generation', status: 'Available', tone: 'implemented' as const, detail: 'Proofs are generated in the browser; private witnesses never leave the client.' },
   { label: 'did:key identity binding', status: 'Available', tone: 'implemented' as const, detail: 'Holder DIDs are derived from secp256k1 keys and bound into signed credentials.' },
@@ -138,6 +153,7 @@ export const integrationStatus = [
   { label: 'BSI TR-02102 mapping', status: 'Policy only', tone: 'experimental' as const, detail: 'Algorithm guidance checker with explicit warnings. Not BSI certification.' },
   { label: 'TON / Notcoin observation', status: 'Read-only', tone: 'experimental' as const, detail: 'Public ledger observation only; no ownership proof, payments or custody.' },
   { label: 'Cloudflare Workers', status: 'Build-verified', tone: 'experimental' as const, detail: 'OpenNext build passes; edge WAF/rate-limit settings and deployment await account credentials.' },
+  { label: 'Single-use verify challenges', status: 'Available', tone: 'implemented' as const, detail: 'Server-issued nonces for credential/passport verification; per-instance memory store, not shared across replicas.' },
   { label: 'External-route auth', status: 'Configurable', tone: 'experimental' as const, detail: 'API-key/OIDC gate on eIDAS and TON routes; core demo API remains public.' },
   { label: 'Shared rate limiting', status: 'Available', tone: 'implemented' as const, detail: 'Redis/Valkey Lua token bucket with hashed keys and in-memory fallback.' },
   { label: 'OpenShift / Red Hat bundle', status: 'Manifests ready', tone: 'experimental' as const, detail: 'UBI image, Kustomize overlays, NetworkPolicy, Vault/ESO, Keycloak, OSSM and Kyverno examples; not applied to a live cluster.' },
@@ -191,6 +207,7 @@ export const errorCodes = [
   { code: 'VALIDATION_ERROR', status: 422, meaning: 'Schema validation failed; details list paths and messages.' },
   { code: 'BODY_TOO_LARGE', status: 413, meaning: 'Body exceeded the 96 KiB API limit.' },
   { code: 'REPLAY_DETECTED', status: 409, meaning: 'Sealed envelope session was already used on this instance.' },
+  { code: 'CHALLENGE_INVALID', status: 409, meaning: 'Verification challenge is unknown, expired, scoped to another flow, already used, or bound to a different nonce.' },
   { code: 'RATE_LIMITED', status: 429, meaning: 'Token bucket exhausted; retry after the Retry-After header.' },
   { code: 'METHOD_NOT_ALLOWED', status: 405, meaning: 'Wrong HTTP method for the endpoint.' },
   { code: 'INVALID_POINT', status: 400, meaning: 'A compressed secp256k1 point was malformed or off-curve.' },

@@ -1,12 +1,19 @@
 # Security Hardening and Cloud Deployment Analysis
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Date:** 2026-12-10
 **Status:** Code and manifests implemented and verified locally. No live OpenShift
 or Cloudflare deployment has been performed from this repository.
 **Scope:** OpenShift/Red Hat stack, Keycloak OIDC, Valkey/Redis rate limiting,
 Vault/External Secrets, service-mesh mTLS, supply-chain signing, Cloudflare
 edge controls, and the application security headers/auth gates.
+
+> **Controlled-pilot note (v0.2.0-pilot.1):** The deployment and edge-control
+> evidence below was gathered during the v0.1.0-rc.1 platform review and remains
+> workflow/manifest verification only. The v0.2 controlled pilot does not deploy
+> that infrastructure. New application-level evidence for this release is the
+> 71-test suite (50 core, 21 web), 19 versioned API routes, local challenge
+> issue/consume/replay HTTP smoke, and local core/browser benchmark harness runs.
 
 ## 1. Executive summary
 
@@ -157,9 +164,9 @@ unverified.
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | Pass |
-| `npm run test:all` | 57 tests pass (50 core + 7 web) |
+| `npm run test:all` | 71 tests pass (50 core + 21 web) |
 | `npm run lint` | Pass |
-| `npm run build` | Pass, Next.js 16.5.1, 18 API routes |
+| `npm run build` | Pass, Next.js 16.5.1, 19 API routes |
 | `npm run cf:build --workspace @rivicq/web` | Pass, OpenNext 1.20.20 |
 | `kubectl kustomize` production/staging | Pass |
 | Header smoke test | CSP, HSTS, COOP/CORP and frame denial present |

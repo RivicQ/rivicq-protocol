@@ -11,10 +11,10 @@ deployed, certified or FIPS-validated.
 ## 1. Build and sign the image
 
 ```bash
-podman build -f Dockerfile.ubi -t quay.io/rivicq/rivicq-protocol:0.1.0 .
-podman push quay.io/rivicq/rivicq-protocol:0.1.0
+podman build -f Dockerfile.ubi -t quay.io/rivicq/rivicq-protocol:0.2.0-pilot.1 .
+podman push quay.io/rivicq/rivicq-protocol:0.2.0-pilot.1
 cosign sign --yes quay.io/rivicq/rivicq-protocol@sha256:<digest>
-syft quay.io/rivicq/rivicq-protocol:0.1.0 -o spdx-json > rivicq-protocol.spdx.json
+syft quay.io/rivicq/rivicq-protocol:0.2.0-pilot.1 -o spdx-json > rivicq-protocol.spdx.json
 ```
 
 Pin the digest in the production overlay after signing:

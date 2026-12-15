@@ -1,4 +1,6 @@
-# Internal Security Review — v0.1.0-rc.1
+# Internal Security Review — v0.2.0-pilot.1
+
+> Historical sections below retain v0.1.0-rc.1 evidence and test counts. The v0.2 controlled pilot adds challenge lifecycle tests, guided-workflow preflight tests and benchmark harnesses; see the addendum at the end.
 
 **Date:** 2026-12-10
 **Reviewers:** RivicQ internal engineering
@@ -18,7 +20,7 @@
 - Manual code review of every module in `packages/core`.
 - Manual review of all `/api/v1` route handlers, shared wrapper, logger, rate limiter and issuer configuration.
 - Review of client components that handle witnesses.
-- Automated positive and negative tests via Vitest (57 tests after standards, hardening, passport and confidential-compute additions).
+- Automated positive and negative tests via Vitest (71 tests in v0.2.0-pilot.1; the historical 57-test count is preserved in later sections).
 - TypeScript strict-mode type checking across the web app and core.
 - Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.
 - Build verification of the Next.js application.
@@ -183,7 +185,7 @@ The following were exercised manually through the UI and API:
 
 ## 8. Review conclusion
 
-The v0.1.0 release candidate implements real cryptography for its scoped statements and enforces a witness boundary in the API. It is suitable for evaluation, demos and controlled integration pilots. It is **not** suitable for production trust decisions until the open items above — above all, an independent audit — are closed.
+The v0.2.0-pilot.1 controlled pilot implements real cryptography for its scoped statements and enforces a witness boundary in the API. It is suitable for evaluation, demos and controlled integration pilots. It is **not** suitable for production trust decisions until the open items above — above all, an independent audit — are closed.
 
 ## 10. Post-review dependency remediation (release verification)
 
@@ -267,3 +269,14 @@ Verification after these additions:
 - `STANDARDS_INTEGRATION.md`
 - `PRIVACY_PASSPORT.md`
 - `ARCIUM_CONFIDENTIAL_COMPUTE.md`
+
+
+## 12. v0.2.0-pilot.1 addendum
+
+- Added optional single-use server verification challenges (`POST /api/v1/challenges`) with five-minute TTL, endpoint-purpose scoping, timing-safe nonce comparison and consumption on first attempt.
+- Challenge storage is per-process memory; the review does not treat it as a shared replay service or multi-replica control.
+- Added an in-memory session wallet for the guided credential/passport UI. It is never persisted to localStorage, cookies, IndexedDB or the server, but it is not secure memory and cannot be zeroized reliably.
+- Added structural passport preflight checks in the UI. These are explicitly not the authoritative verdict; cryptographic verification remains in protocol core and the API.
+- Added core and browser benchmark harnesses. Benchmark success is not a correctness or security test, and timings are not an SLA.
+- Current local verification: 71 tests pass (50 core + 21 web), typecheck passes, lint passes, production build passes, and benchmark reports are generated with documented limitations.
+- Remaining critical gaps are unchanged: independent audit, shared challenge/replay store, production issuer lifecycle/revocation, RBAC/tenant isolation, CSP nonce hardening and live deployment validation.

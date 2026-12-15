@@ -1,6 +1,6 @@
 # Product Roadmap
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Status:** Directional. No dates are commitments. Items may change after audit findings.
 
 ## Guiding principles
@@ -11,21 +11,22 @@
 4. Honest status labels and limitations.
 5. No mixing with CSPM/EaaS or legacy on-chain prototypes.
 
-## Now — v0.1.0 Release Candidate
+## Now — v0.2.0-pilot.1 Controlled Pilot
 
-**Goal:** a credible, inspectable evaluation release.
+**Goal:** a credible, inspectable guided evaluation release with reproducible evidence.
 
 - [x] Real Schnorr, Pedersen range, Poseidon Merkle, ECIES and selective-disclosure primitives.
-- [x] Stateless v1 verification API.
-- [x] Interactive product surfaces and docs.
-- [x] Internal security review and 26 negative-path tests.
-- [x] Legacy prototype internally reviewed and quarantined.
-- [ ] Full typecheck/test/lint/build verification and release publication.
-- [ ] CI, container image and repository push.
+- [x] Stateless v1 verification API with optional single-use challenges.
+- [x] Redesigned shell, themes, guided credential/disclosure/passport workflows and use cases.
+- [x] In-memory session wallet and local settings.
+- [x] Core and browser benchmark reports with methodology and limits.
+- [x] Internal security review, automated tests and honest limitations.
+- [ ] Independent third-party audit.
+- [ ] Shared challenge/replay store and trusted-proxy/edge rate limits.
 
-## Next — v0.2 Hardening
+## Next — v0.3 Hardening
 
-**Goal:** safe for controlled pilots with real integrators.
+**Goal:** safe for broader pilots with real integrators.
 
 - Independent third-party audit of `packages/core` and API; publish findings.
 - External-route API-key/OIDC auth is implemented; per-client quotas, RBAC and tenant isolation remain.
@@ -37,7 +38,7 @@
 - Operator runbook: deployment, rollback, key compromise, incident response.
 - Demo issuance disabled or gated outside demo deployments.
 
-## Later — v0.3 Identity and Issuers
+## Later — v0.4 Identity and Issuers
 
 **Goal:** production credential trust.
 
@@ -45,11 +46,11 @@
 - KMS/HSM-backed issuer keys, rotation and separation of duties.
 - Credential revocation and status lists.
 - Expiry and policy enforcement.
-- Verifier nonce issuance as a stateful, replay-resistant service.
+- Shared, multi-replica verification challenge and replay service (the v0.2 challenge store is per-instance).
 - Predicate credentials (for example “over 18” or “income above threshold”) using audited circuits or composition patterns.
 - Optional issuer transparency log.
 
-## Later — v0.4 Operations and Scale
+## Later — v0.5 Operations and Scale
 
 **Goal:** multi-tenant operational maturity.
 
@@ -92,7 +93,7 @@
 
 ## Success measures
 
-For the Release Candidate:
+For the Controlled Pilot:
 
 - Every shipped algorithm verifies correctly and rejects tampering.
 - No unsupported security claims anywhere in the repository.

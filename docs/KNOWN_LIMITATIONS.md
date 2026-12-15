@@ -1,6 +1,6 @@
 # Known Limitations
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Principle:** Every limitation below is intentional, disclosed and tracked. None of them are silently “solved” by marketing language.
 
 ## 1. Assurance
@@ -36,8 +36,8 @@
 
 ## 4. Protocol and data handling
 
-- **No persistence.** The API stores no verification records, artifacts or witnesses. Independent audit trails require integrator-side logging outside this product.
-- **No presentation replay cache.** Nonce binding prevents naive presentation replay only when the verifier issues fresh nonces and checks them; the API checks equality but does not track used presentation nonces. Sealed confidential envelopes have a per-instance single-use cache, not a shared one.
+- **No persistence.** The API stores no verification records, artifacts or witnesses. Single-use verification challenges and confidential-envelope replay records are transient in-memory state. Independent audit trails require integrator-side logging outside this product.
+- **Challenge replay protection is per instance and opt-in.** `POST /api/v1/challenges` issues a five-minute single-use nonce and credential/passport verification consumes it when `challengeId` is supplied. The store is in-process memory, resets on restart and is not shared across replicas. Callers that omit `challengeId` retain the older equality-only nonce check. Sealed confidential envelopes also use a per-instance cache, not a shared one.
 - **No accounts or tenants.** `/account` is a local, browser-only inventory. There are no user accounts, organisations or isolation boundaries.
 - **Commitment-opening endpoint reveals the value.** `/api/v1/commitments/verify` accepts an opening by design. It is not a zero-knowledge proof. Do not send sensitive values if the verifier should not learn them.
 - **Merkle proofs do not establish completeness or freshness.** They prove inclusion against a root. The root publisher is trusted for the dataset’s meaning.
@@ -94,13 +94,15 @@
 
 ## 7. Product surface
 
-- **Session activity is local and aggregate.** It is not an audit log; clearing browser storage erases it.
+- **Session activity is local and aggregate.** It is not an audit log; clearing browser storage erases it. The session wallet is memory-only and is lost on refresh; it is not secure hardware storage and JavaScript cannot guarantee zeroization.
 - **No real user management.** No sign-up, login, billing, invitations or roles.
 - **Docs are synced from this repository at build time.** A build without the root `docs/` directory renders missing-document fallbacks.
 - **The legacy prototype is still present** under `crosschain-hub/` for provenance. It is not supported, not wired into the product and unsafe to deploy.
 - **Legacy infrastructure files remain** (`helm/`, `terraform/`, `Dockerfile.enterprise`, `build.sh`, `INFRASTRUCTURE_README.md`). They describe the old system and must not be applied to this product.
 - **No mobile app, browser extension or native SDK.**
-- **Accessibility and localisation are not certified.** UI aims for keyboard support and readable contrast but has no formal WCAG audit.
+- **Accessibility and localisation are not certified.** UI aims for keyboard support, readable contrast, theme contrast and reduced-motion support, but there is no formal WCAG audit.
+- **Benchmarks are not capacity or security evidence.** Core and browser reports are single-machine microbenchmarks with synthetic inputs and small sample counts. Browser timings vary with device, power state and background load; no confidence interval, SLA or fleet capacity is asserted.
+- **The guided UI is not a production verifier.** Preflight checks are structural aids; only the cryptographic verifier verdict is authoritative. Demo flows use fictional data.
 
 ## 8. Legal and licensing
 

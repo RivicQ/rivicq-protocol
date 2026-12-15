@@ -1,6 +1,6 @@
 # Threat Model
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Method:** Asset/entry-point analysis with STRIDE-style prompts. This is a design-time threat model, not a penetration test.
 
 ## 1. System boundary
@@ -53,7 +53,7 @@ Out of scope: legacy `crosschain-hub`, Solana/EVM programs, Helm/Terraform, host
 | Browser `localStorage` | Same-origin | Aggregate activity only |
 | Build/deploy pipeline | Maintainer-only | Supply-chain surface |
 
-Only eIDAS and TON can require authentication in v0.1.0; the core demo endpoints remain public.
+Only eIDAS and TON can require authentication in v0.2.0-pilot.1; the core demo endpoints remain public.
 
 ## 4. Threat analysis
 
@@ -171,12 +171,12 @@ If an XSS vulnerability existed, it could read witness currently in memory and l
 - **Mitigation:** None in this release; roadmap research only.
 - **Residual:** Accepted and disclosed. Do not describe this release as quantum-safe.
 
-## 6. Accepted risks (v0.1.0)
+## 6. Accepted risks (v0.2.0-pilot.1)
 
 1. No external audit.
 2. Public demo issuer and demo issuance endpoint.
 3. External-route auth is optional; core demo API remains public; no RBAC/tenant isolation.
-4. No persistence, replay cache or revocation.
+4. No persistence or revocation; verification challenges and envelope replay records are per-instance memory only.
 5. In-memory per-instance rate limiting unless Redis/Valkey is configured; Workers remain per isolate.
 6. JavaScript timing/side-channel exposure.
 7. CSP allows inline scripts; WAF/DDoS rules are deployment controls, not shipped.

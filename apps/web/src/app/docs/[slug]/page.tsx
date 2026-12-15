@@ -78,7 +78,7 @@ export default async function DocPage({ params }: PageProps) {
               </nav>
             </div>
             <div className="rounded-lg border border-line bg-surface/60 p-3 text-2xs leading-relaxed text-faint">
-              Applies to <span className="text-muted">v0.1.0-rc.1</span>. Documents describe this repository, not aspirational
+              Applies to <span className="text-muted">v0.2.0-pilot.1</span>. Documents describe this repository, not aspirational
               capabilities.
             </div>
           </div>

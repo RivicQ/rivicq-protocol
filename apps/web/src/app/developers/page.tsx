@@ -87,7 +87,7 @@ export default function DevelopersPage() {
 
       <div className="mt-6 space-y-8">
         <Callout variant="warning" title="Know what you are integrating">
-          v0.1.0 is a release candidate without an independent security audit. There is no API-key authentication and no tenant
+          v0.2.0-pilot.1 is a controlled pilot without an independent security audit. There is no API-key authentication and no tenant
           isolation. Do not expose these endpoints as an authorisation boundary, and do not use demo credential issuance for
           real identity decisions. Read the{' '}
           <Link href="/docs/KNOWN_LIMITATIONS" className="text-primary-strong underline underline-offset-2">

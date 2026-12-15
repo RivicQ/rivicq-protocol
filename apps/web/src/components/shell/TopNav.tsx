@@ -56,7 +56,7 @@ export function TopNav() {
             <span className="hidden text-[11px] font-medium uppercase tracking-[0.16em] text-muted sm:inline">Protocol</span>
           </span>
           <span className="hidden rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary-strong md:inline">
-            v0.1.0 RC
+            v0.2.0 pilot
           </span>
         </Link>
 

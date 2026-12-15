@@ -8,11 +8,15 @@ const columns = [
       { href: '/studio', label: 'Proof Studio' },
       { href: '/explorer', label: 'Verification Explorer' },
       { href: '/merkle', label: 'Commitments & Merkle' },
-      { href: '/identity', label: 'Identity & Credentials' },
+      { href: '/credentials', label: 'Credential Manager' },
+      { href: '/disclosure', label: 'Selective Disclosure' },
+      { href: '/identity', label: 'Identity Workbench' },
       { href: '/passport', label: 'Privacy Passport' },
       { href: '/confidential', label: 'Arcium Lab (Research)' },
       { href: '/standards', label: 'Standards & Web3' },
       { href: '/demo', label: 'Guided Demo' },
+      { href: '/benchmarks', label: 'Benchmarks' },
+      { href: '/settings', label: 'Settings' },
       { href: '/architecture', label: 'Architecture Explorer' },
     ],
   },
@@ -70,7 +74,7 @@ export function Footer() {
               transparently documented, and honest about its limits.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-2xs text-faint">
-              <span className="rounded-full border border-line px-2 py-0.5">v0.1.0 · Release Candidate</span>
+              <span className="rounded-full border border-line px-2 py-0.5">v0.2.0-pilot.1 · Controlled Pilot</span>
               <span className="rounded-full border border-line px-2 py-0.5">No external audit yet</span>
             </div>
           </div>

@@ -1,6 +1,6 @@
 # Feature Implementation Matrix
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Legend:** Implemented = real, exercised code; Experimental = implemented but not recommended for production reliance; Planned = not built; Legacy = old prototype, unsupported.
 
 ## 1. Protocol capabilities
@@ -35,7 +35,11 @@
 | Revocation / status list | No | No | No | No | No | Planned | Critical production gap |
 | Key management (HSM/KMS) | No | No | No | No | No | Planned | No production issuer lifecycle |
 | Authentication / RBAC | Partial | External routes | No | No | API-key tests | Experimental | API-key/OIDC gate for eIDAS/TON; no RBAC or tenant isolation |
-| Persistence / audit trail | No | No | No | No | No | Planned | Stateless by design in v0.1.0 |
+| Single-use verification challenges | Yes | `/challenges`, optional `challengeId` | Identity/Passport | `createChallenge` | Lifecycle tests | Implemented | Per-instance memory; 5-minute TTL; consumed on first attempt |
+| In-memory session wallet | n/a | No | Credential/Passport/Identity | n/a | Manual UI flow | Implemented | Keys/vaults never persisted; lost on refresh |
+| Core microbenchmarks | Yes | No | `/benchmarks` report | n/a | Reproducible runner | Implemented | Single-machine synthetic evidence |
+| Browser benchmarks | Yes | No | `/benchmarks` harness | n/a | Headless Chrome runner | Implemented | Interactive/headless local timings; not capacity |
+| Persistence / audit trail | No | No | No | No | No | Planned | Stateless artifacts; transient in-memory challenge/replay state only |
 | Shared rate limiting | No | Yes | No | No | Redis live test | Implemented | Redis/Valkey Lua bucket; in-memory fallback |
 | CSP/HSTS headers | No | Yes | Yes | n/a | Header smoke | Implemented | CSP allows inline scripts; WAF not included |
 | OpenShift/UBI deployment | n/a | n/a | n/a | n/a | Kustomize render | Experimental | Not applied to a live cluster |
@@ -57,8 +61,13 @@
 | `/studio` | Generate and verify knowledge/range/commitment artifacts | Verify endpoints | None | Implemented |
 | `/explorer` | Inspect raw API envelopes and verdicts | Verify endpoints | None | Implemented |
 | `/merkle` | Build trees, select leaves, verify inclusion, tamper | Merkle endpoints | None | Implemented |
-| `/identity` | Issue demo credential, present, verify, tamper | Credential endpoints | None | Implemented |
-| `/passport` | Issue leveled passport, disclose minimally, prove predicates, verify, tamper | Passport endpoints | None | Experimental |
+| `/credentials` | Five templates, editable attributes, session wallet, public download | Issue endpoint | In-memory session | Implemented |
+| `/disclosure` | Explicit disclosed/hidden preview and presentation flow | Credential endpoints | In-memory session | Implemented |
+| `/identity` | Issue demo credential, present, verify, tamper, server challenge | Credential endpoints | In-memory session | Implemented |
+| `/passport` | Eight-step guided passport workflow, predicates, preflight, verify, tamper, challenge | Passport endpoints | In-memory session | Experimental |
+| `/use-cases` | Seven evidence-labelled workflows | No | None | Implemented |
+| `/benchmarks` | Core/browser reports, methodology, live harness | Benchmark runner | None | Implemented |
+| `/settings` | Theme, reduced motion, storage and wallet controls | No | Local preferences | Implemented |
 | `/confidential` | Seal predicate input, confidential evaluation, receipts, threshold shares | Confidential endpoints | None | Experimental |
 | `/demo` | Four guided workflows with timelines | Verify/Merkle/Credential | Local aggregate | Implemented |
 | `/playground` | Live API console with samples and curl | All POST endpoints | None | Implemented |
@@ -77,6 +86,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `/api/v1/health` | GET | None | Yes | n/a | Implemented |
 | `/api/v1/protocol` | GET | None | Yes | n/a | Implemented |
+| `/api/v1/challenges` | POST | None | Yes | n/a | Implemented |
 | `/api/v1/verify/knowledge` | POST | None | Yes | 96 KiB | Implemented |
 | `/api/v1/verify/range` | POST | None | Yes | 96 KiB | Implemented |
 | `/api/v1/commitments/verify` | POST | None | Yes | 96 KiB | Implemented |
@@ -128,11 +138,11 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 | --- | --- |
 | TypeScript strict mode | Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1) |
 | Core unit tests | 50 passing (positive and negative) |
-| Web security tests | 7 passing (auth modes, API keys, rate-limit fallback) |
-| Web end-to-end tests | None |
+| Web tests | 21 passing (auth modes, API keys, rate-limit fallback, challenge lifecycle, passport preflight, docs links) |
+| Browser end-to-end tests | None in CI; benchmark harness drives headless Chrome locally |
 | Property-based/fuzz tests | None |
 | Lint | Passing (ESLint 10, flat config) |
-| Production build | Passing (Next.js 16.5.1, 18 API routes) |
+| Production build | Passing (Next.js 16.5.1, 19 API routes) |
 | Cloudflare Workers build | Passing via OpenNext 1.20.20; deploy not executed (no credentials) |
 | Container image | New Dockerfile provided; not built (Docker unavailable in release environment) |
 | CI | Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch |
@@ -158,7 +168,7 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 
 ## 7. Release gate summary
 
-For a Release Candidate, the following must be true:
+For a Controlled Pilot, the following must be true:
 
 - [x] Real cryptographic primitives with tests.
 - [x] Strict verification and witness boundary.

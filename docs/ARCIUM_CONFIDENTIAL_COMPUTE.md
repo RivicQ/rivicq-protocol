@@ -1,6 +1,6 @@
 # Arcium-Style Confidential Compute (Research)
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Status:** Experimental research simulation — **not the Arcium network**
 **Route:** `/confidential` (Arcium Lab)
 **Core:** `packages/core/src/arcium.ts`
@@ -139,7 +139,7 @@ Body: `{ "sealed": { … } }`. Opens the envelope, enforces single-use, evaluate
   "warnings": ["…"],
   "requestId": "…",
   "verificationMs": 1.42,
-  "engine": { "name": "rivicq-protocol-core", "version": "0.1.0", "algorithm": "rivicq-arcium-sealed-envelope-v1" }
+  "engine": { "name": "rivicq-protocol-core", "version": "0.2.0-pilot.1", "algorithm": "rivicq-arcium-sealed-envelope-v1" }
 }
 ```
 

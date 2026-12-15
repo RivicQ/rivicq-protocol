@@ -2,26 +2,31 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   BookOpen,
   Boxes,
-  Braces,
+  Code2,
+  Eye,
+  FileCode2,
   Fingerprint,
+  Gauge,
   GitBranch,
   KeyRound,
   Layers,
   LockKeyhole,
   Network,
-  ScanSearch,
   ShieldCheck,
   Terminal,
   Workflow,
 } from 'lucide-react';
-import { algorithms, integrationStatus, notices, primitives, releaseNotes, workflows } from '@/content/protocol';
+import { algorithms, integrationStatus } from '@/content/protocol';
+import { useCases } from '@/content/use-cases';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Callout } from '@/components/ui/Callout';
-import { Section, Stat } from '@/components/ui/PageHeader';
+import { CodeBlock } from '@/components/ui/CodeBlock';
+import { Section } from '@/components/ui/PageHeader';
 import { HealthCheck } from '@/components/dashboard/HealthCheck';
 import { SessionActivity } from '@/components/dashboard/SessionActivity';
 
@@ -31,192 +36,326 @@ const statusVariant = {
   planned: 'planned',
 } as const;
 
-const explore = [
-  { href: '/architecture', label: 'Architecture', icon: Layers, detail: '10 interactive lifecycle and trust views' },
-  { href: '/studio', label: 'Proof Studio', icon: Workflow, detail: 'Generate and verify real artifacts' },
-  { href: '/explorer', label: 'Verification', icon: ScanSearch, detail: 'Independent artifact verification' },
-  { href: '/merkle', label: 'Merkle & Commitments', icon: GitBranch, detail: 'Inclusion, roots, tamper tests' },
-  { href: '/identity', label: 'Identity', icon: Fingerprint, detail: 'Selective disclosure with caveats' },
-  { href: '/standards', label: 'Standards & Web3', icon: Network, detail: 'DID, eIDAS, BSI, TON observations' },
-  { href: '/developers', label: 'Developers', icon: Terminal, detail: 'SDK, errors, integration' },
-  { href: '/playground', label: 'API Playground', icon: Braces, detail: 'Live versioned endpoints' },
-  { href: '/docs', label: 'Documentation', icon: BookOpen, detail: 'Protocol, security, deployment' },
-  { href: '/security', label: 'Security & Trust', icon: ShieldCheck, detail: 'Assumptions and limitations' },
-  { href: '/demo', label: 'Guided Demo', icon: Boxes, detail: 'Guided, no registration' },
+const capabilities = [
+  {
+    href: '/passport',
+    title: 'Privacy Passport',
+    icon: BadgeCheck,
+    status: 'PASS',
+    statusNote: 'Demo issuers · L0–L3',
+    detail: 'Leveled credentials with holder binding, selective disclosure, range predicates, multi-issuer quorum and sealed claims.',
+  },
+  {
+    href: '/credentials',
+    title: 'Verifiable Credentials',
+    icon: KeyRound,
+    status: 'PARTIAL',
+    statusNote: 'Demo issuer · no revocation',
+    detail: 'Issue session-wallet credentials from realistic templates and inspect the signed public document.',
+  },
+  {
+    href: '/disclosure',
+    title: 'Selective Disclosure',
+    icon: Eye,
+    status: 'PASS',
+    statusNote: 'Demo issuer',
+    detail: 'Preview what the verifier learns, disclose only chosen claims and reject tampering via nonce-bound proofs.',
+  },
+  {
+    href: '/studio',
+    title: 'Zero-Knowledge Proofs',
+    icon: Workflow,
+    status: 'PASS',
+    statusNote: 'Schnorr · CDS94 range · Merkle',
+    detail: 'Generate real artifacts in the browser, verify locally and independently through the versioned API.',
+  },
+  {
+    href: '/confidential',
+    title: 'Confidential Computing',
+    icon: LockKeyhole,
+    status: 'PARTIAL',
+    statusNote: 'Research simulation only',
+    detail: 'Local sealed-envelope and execution-receipt simulation. This is not Arcium network execution or HSM-backed isolation.',
+  },
+  {
+    href: '/standards',
+    title: 'Standards & Web3',
+    icon: Network,
+    status: 'PARTIAL',
+    statusNote: 'Research helpers',
+    detail: 'DID binding, BSI/eIDAS-shaped validation helpers and read-only TON lookup with documented conformance gaps.',
+  },
+] as const;
+
+const passportSteps = [
+  'Choose scenario',
+  'Configure claims',
+  'Review disclosure',
+  'Issue demo passport',
+  'Select predicates',
+  'Create presentation',
+  'Verify with checks',
+  'Inspect artifacts',
 ];
+
+const capabilityBadge = {
+  PASS: 'implemented',
+  PARTIAL: 'warning',
+  PLANNED: 'planned',
+} as const;
+
+const developerCode = `import { RivicQClient } from '@rivicq/protocol-sdk';
+
+const client = new RivicQClient({
+  baseUrl: 'https://protocol.rivicq.com',
+  timeoutMs: 10_000,
+});
+
+const result = await client.verifyKnowledge(
+  publicKey,
+  'order-4821/approved',
+  proof,
+);
+
+if (!result.valid) {
+  throw new Error(\`Rejected: \${result.reason ?? 'unknown'}\`);
+}
+console.log(result.requestId, result.verificationMs);`;
+
+const trustBoundaries = [
+  { title: 'No independent audit', detail: 'Automated tests and internal review only. Not production cryptography.', href: '/docs/PROTOCOL_AUDIT', status: 'NOT TESTED' },
+  { title: 'Public demo issuer keys', detail: 'Anyone can mint demo credentials. Real issuer onboarding is planned.', href: '/docs/KNOWN_LIMITATIONS', status: 'PARTIAL' },
+  { title: 'Session-only witnesses', detail: 'Holder keys, vaults and API keys are never persisted or logged by the app.', href: '/docs/SECURITY_MODEL', status: 'PASS' },
+  { title: 'No post-quantum claim', detail: 'Classical elliptic-curve primitives today. PQ migration is a separate workstream.', href: '/docs/THREAT_MODEL', status: 'PARTIAL' },
+] as const;
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-[1280px] px-5 pb-4 pt-10">
-      <section className="grid items-start gap-8 lg:grid-cols-[1.55fr_1fr]">
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface/60 p-7 sm:p-9">
-          <div className="pointer-events-none absolute inset-0 grid-overlay opacity-40" aria-hidden="true" />
-          <div className="relative">
+    <div className="pb-4">
+      <section className="relative overflow-hidden border-b border-line">
+        <div className="pointer-events-none absolute inset-0 grid-overlay opacity-50" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-[1280px] items-start gap-8 px-5 pb-12 pt-10 lg:grid-cols-[1.35fr_1fr] lg:pt-14">
+          <div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="brand" dot>RivicQ Protocol</Badge>
-              <Badge variant="neutral">v0.1.0 · Release Candidate</Badge>
-              <Badge variant="warning">No external audit yet</Badge>
+              <Badge variant="neutral">v0.2.0-pilot.1 · Controlled Pilot</Badge>
+              <Badge variant="warning">No independent audit yet</Badge>
             </div>
-            <h1 className="mt-5 max-w-2xl text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[44px]">
-              Verify without <span className="text-primary-strong">over-disclosing.</span>
+            <h1 className="mt-5 max-w-3xl text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink sm:text-[50px]">
+              Privacy infrastructure for the age of <span className="text-primary-strong">verification.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-              RivicQ Protocol is privacy-preserving verification infrastructure: real zero-knowledge proof
-              workflows, cryptographic commitments, Poseidon Merkle proofs, selective-disclosure credentials, and a
-              versioned verification API — built to show precisely what is proven, what is assumed, and what is not.
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted">
+              RivicQ Protocol delivers privacy-preserving verification, selective disclosure and confidential-computing workflows for the quantum era. Prove what matters, reveal only what is necessary, and inspect every assumption in the open.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <ButtonLink href="/studio" variant="primary" size="lg" trailing={<ArrowRight />}>
-                Open Proof Studio
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <ButtonLink href="/passport" variant="primary" size="lg" trailing={<ArrowRight />}>
+                Explore Privacy Passport
               </ButtonLink>
-              <ButtonLink href="/demo" variant="secondary" size="lg" trailing={<ArrowUpRight />}>
-                Try the Playground
+              <ButtonLink href="/developers" variant="secondary" size="lg" trailing={<ArrowUpRight />}>
+                Explore Developer API
               </ButtonLink>
               <Link href="/security" className="ml-1 text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-                Read the trust model
-              </Link>
-              <Link href="/docs/ZKP_CORE_IDEA" className="text-xs font-medium text-primary-strong underline-offset-4 hover:underline">
-                Zero-knowledge in one minute →
+                Read the trust boundaries
               </Link>
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="Proof systems" value="2" hint="Shipped + independently verifiable" tone="success" />
-              <Stat label="Targeted audits" value="0" hint="External review not complete" tone="warning" />
-              <Stat label="API" value="v1" hint="Versioned verification surface" tone="brand" />
-              <Stat label="Witness custody" value="None" hint="Generated in your browser" />
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-2xs text-muted">
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-success" /> Real cryptographic artifacts</span>
+              <span className="inline-flex items-center gap-1.5"><Eye className="h-3.5 w-3.5 text-primary-strong" /> Explicit verifier checks</span>
+              <span className="inline-flex items-center gap-1.5"><LockKeyhole className="h-3.5 w-3.5 text-primary-strong" /> Witnesses stay in the browser</span>
+              <span className="inline-flex items-center gap-1.5"><Gauge className="h-3.5 w-3.5 text-primary-strong" /> Reproducible benchmarks</span>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-3">
-          <HealthCheck />
-          <Card>
-            <CardHeader
-              title="This deployment"
-              description="Live status and scope, generated from real process checks."
-            />
-            <CardBody className="space-y-3 text-xs">
-              <Row label="Proof generation" value="Client-side" />
-              <Row label="Verification" value="API + in-browser engine" />
-              <Row label="Credential issuer" value="Demo key (public)" tone="warning" />
-              <Row label="Chain access" value="Read-only TON observation" />
-              <Row label="Holder identity" value="did:key binding" />
-              <Row label="Data persistence" value="None" />
-              <div className="pt-1">
-                <Callout variant="neutral">
-                  There is no production usage, customer adoption, or performance benchmark data on this page. Session
-                  counters below are local to your browser and clearly labelled.
-                </Callout>
-              </div>
-            </CardBody>
-          </Card>
+          <div className="space-y-3">
+            <Card className="overflow-hidden">
+              <CardHeader
+                title="How verification flows"
+                description="One holder device, one minimal presentation, one independent verifier."
+                action={<Badge variant="demo">Interactive workbench</Badge>}
+              />
+              <CardBody>
+                <div className="space-y-2" role="img" aria-label="Verification flow: holder device generates a selective presentation, verifier checks issuer, proofs, nonce and policy, and receives only minimal disclosed claims.">
+                  <div className="rounded-lg border border-primary/30 bg-primary/[0.07] p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-2xs font-semibold uppercase tracking-[0.1em] text-primary-strong">1 · Holder device</span>
+                      <Fingerprint className="h-4 w-4 text-primary-strong" />
+                    </div>
+                    <p className="mt-1 text-xs text-ink">Private vault, attribute values and range witnesses remain local.</p>
+                  </div>
+                  <div className="flex justify-center text-faint" aria-hidden="true">↓</div>
+                  <div className="rounded-lg border border-line-strong bg-black/20 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-2xs font-semibold uppercase tracking-[0.1em] text-muted">2 · Selective presentation</span>
+                      <LockKeyhole className="h-4 w-4 text-muted" />
+                    </div>
+                    <p className="mt-1 text-xs text-ink">Selected claims, Merkle openings, range proofs, holder proof and verifier nonce.</p>
+                  </div>
+                  <div className="flex justify-center text-faint" aria-hidden="true">↓</div>
+                  <div className="rounded-lg border border-success/30 bg-success/[0.06] p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-2xs font-semibold uppercase tracking-[0.1em] text-success">3 · Independent verifier</span>
+                      <ShieldCheck className="h-4 w-4 text-success" />
+                    </div>
+                    <p className="mt-1 text-xs text-ink">Checks signatures, issuer allowlist, proof binding, level policy and nonce before accepting.</p>
+                  </div>
+                </div>
+                <ButtonLink href="/architecture" variant="outline" size="sm" className="mt-3 w-full" trailing={<ArrowRight />}>
+                  Inspect the architecture
+                </ButtonLink>
+              </CardBody>
+            </Card>
+            <HealthCheck />
+          </div>
         </div>
       </section>
 
-      <div className="mt-12 space-y-12">
+      <div className="mx-auto max-w-[1280px] space-y-12 px-5 pt-10">
         <Section
-          title="Available proof systems"
-          description="Only implemented capabilities are presented as usable. Planned cryptography is labelled and cannot be selected."
-          action={<Link href="/architecture" className="text-xs font-medium text-primary-strong hover:underline">View architecture →</Link>}
+          title="Six capability surfaces"
+          description="Every card links to a working prototype surface. Status labels describe this repository, not a certification."
+          action={<Link href="/use-cases" className="text-xs font-medium text-primary-strong hover:underline">See seven use cases →</Link>}
         >
-          <div className="grid gap-3 md:grid-cols-3">
-            {algorithms.filter((algorithm) => algorithm.id !== 'groth16').map((algorithm) => (
-              <Card key={algorithm.id} className="transition-colors hover:border-line-strong">
-                <CardBody>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {capabilities.map((capability) => {
+              const Icon = capability.icon;
+              return (
+                <Link key={capability.href} href={capability.href} className="group rounded-xl border border-line bg-surface/70 p-4 transition-colors hover:border-primary/40 hover:bg-surface">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08]">
-                      {algorithm.id === 'merkle' ? <GitBranch className="h-4 w-4 text-primary-strong" /> : algorithm.id === 'range' ? <Boxes className="h-4 w-4 text-primary-strong" /> : <KeyRound className="h-4 w-4 text-primary-strong" />}
-                    </div>
-                    <Badge variant={statusVariant[algorithm.status]}>{algorithm.status}</Badge>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08]">
+                      <Icon className="h-4 w-4 text-primary-strong" />
+                    </span>
+                    <Badge variant={capabilityBadge[capability.status]} dot>{capability.status}</Badge>
                   </div>
-                  <h3 className="mt-3 text-sm font-semibold text-ink">{algorithm.name}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted">{algorithm.detail}</p>
-                  <div className="mt-3 border-t border-line pt-3 text-2xs leading-relaxed text-faint">
-                    <span className="font-semibold uppercase tracking-[0.08em] text-faint">Assumption</span>
-                    <p className="mt-1">{algorithm.assumption}</p>
+                  <h3 className="mt-3 text-sm font-semibold text-ink">{capability.title}</h3>
+                  <div className="mt-0.5 text-2xs text-faint">{capability.statusNote}</div>
+                  <p className="mt-2 text-xs leading-relaxed text-muted">{capability.detail}</p>
+                  <div className="mt-3 inline-flex items-center gap-1 text-2xs font-medium text-primary-strong">
+                    Open workflow <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </div>
-                </CardBody>
-              </Card>
-            ))}
-            <Card className="border-dashed opacity-80">
-              <CardBody>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white/[0.02]">
-                    <LockKeyhole className="h-4 w-4 text-faint" />
-                  </div>
-                  <Badge variant="planned">planned</Badge>
-                </div>
-                <h3 className="mt-3 text-sm font-semibold text-muted">Groth16 zk-SNARK</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-faint">
-                  Not implemented. Requires audited circuits, a trusted-setup ceremony, and verifier key governance.
-                  The repository does not ship circuits or proving keys.
-                </p>
-                <div className="mt-3 border-t border-line pt-3 text-2xs text-faint">
-                  <Link href="/docs/PRODUCT_ROADMAP" className="text-primary-strong hover:underline">See roadmap →</Link>
-                </div>
-              </CardBody>
-            </Card>
+                </Link>
+              );
+            })}
           </div>
         </Section>
 
-        <Section
-          title="Primitive matrix"
-          description="Status reflects this repository, not a marketing tier. Experimental primitives are excluded from the proof surface."
-        >
-          <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-line bg-white/[0.02] text-2xs uppercase tracking-[0.08em] text-faint">
-                    <th className="px-5 py-3 font-medium">Primitive</th>
-                    <th className="px-5 py-3 font-medium">Target</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
-                    <th className="px-5 py-3 font-medium">Used for</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {primitives.map((primitive) => (
-                    <tr key={primitive.name} className="border-b border-line/60 last:border-0">
-                      <td className="px-5 py-3 font-medium text-ink">{primitive.name}</td>
-                      <td className="px-5 py-3 mono text-2xs text-muted">{primitive.target}</td>
-                      <td className="px-5 py-3">
-                        <Badge variant={primitive.status === 'implemented' ? 'implemented' : primitive.status === 'experimental' ? 'experimental' : 'planned'}>
-                          {primitive.status}
-                        </Badge>
-                      </td>
-                      <td className="px-5 py-3 text-muted">{primitive.use}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <section className="grid gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-surface/70 p-5 sm:p-7 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <Badge variant="brand" dot>Flagship workflow</Badge>
+            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-ink">Privacy Passport</h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
+              A guided eight-step path from synthetic claims to an independently verified presentation. Every step tells you
+              what the verifier learns, what stays hidden and which checks are authoritative.
+            </p>
+            <div className="mt-4 rounded-lg border border-warning/25 bg-warning/[0.04] px-3 py-2 text-2xs leading-relaxed text-muted">
+              <span className="font-semibold text-warning">Pilot boundary:</span> demo issuer keys are public; the L3 sealed-claims
+              reference uses a local simulation. No KYC, government identity, revocation, eIDAS or Arcium network assertion.
             </div>
-          </Card>
-        </Section>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <ButtonLink href="/passport" variant="primary" size="md" trailing={<ArrowRight />}>Open Privacy Passport</ButtonLink>
+              <ButtonLink href="/docs/PRIVACY_PASSPORT" variant="secondary" size="md">Read specification</ButtonLink>
+            </div>
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {passportSteps.map((step, index) => (
+              <li key={step} className="flex items-center gap-2.5 rounded-lg border border-line bg-black/20 px-3 py-2.5 text-xs text-muted">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-[10px] font-semibold text-primary-strong">{index + 1}</span>
+                <span className="font-medium text-ink">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <Section title="Example workflows" description="Each flow uses the real engine and synthetic inputs.">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {workflows.map((workflow) => (
-              <Link
-                key={workflow.title + workflow.href}
-                href={workflow.href}
-                className="group rounded-xl border border-line bg-surface/70 p-4 transition-colors hover:border-primary/40 hover:bg-surface"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant="demo">{workflow.tag}</Badge>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-faint transition-colors group-hover:text-primary-strong" />
+        <Section
+          title="Built for real verification moments"
+          description="Each workflow names the audience, the verifier, the disclosed minimum and the honest implementation status."
+          action={<Link href="/use-cases" className="text-xs font-medium text-primary-strong hover:underline">Open all use cases →</Link>}
+        >
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {useCases.slice(0, 6).map((useCase) => (
+              <Link key={useCase.id} href={useCase.href} className="group flex flex-col rounded-xl border border-line bg-surface/70 p-4 transition-colors hover:border-primary/40">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-2xs font-semibold uppercase tracking-[0.1em] text-primary-strong">{useCase.audience}</div>
+                    <h3 className="mt-1 text-sm font-semibold text-ink">{useCase.title}</h3>
+                  </div>
+                  <Badge variant={capabilityBadge[useCase.status]}>{useCase.status}</Badge>
                 </div>
-                <h3 className="mt-3 text-sm font-semibold text-ink">{workflow.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">{workflow.description}</p>
+                <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">{useCase.problem}</p>
+                <div className="mt-3 border-t border-line pt-2.5 text-2xs text-faint">
+                  Reveals: <span className="text-muted">{useCase.revealed}</span>
+                </div>
+                <div className="mt-2 inline-flex items-center gap-1 text-2xs font-medium text-primary-strong">
+                  {useCase.cta} <ArrowRight className="h-3 w-3" />
+                </div>
               </Link>
             ))}
           </div>
         </Section>
 
-        <section className="grid gap-3 lg:grid-cols-[1.1fr_1fr]">
+        <section className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
+          <Card>
+            <CardHeader title="Developer ecosystem" description="Versioned API, typed SDK, guided demo and documentation that matches the code." action={<Badge variant="warning">Pre-1.0 API</Badge>} />
+            <CardBody className="space-y-4">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[
+                  { href: '/playground', label: 'Proof Playground', detail: 'Generate and verify live API samples', icon: Code2 },
+                  { href: '/api', label: 'API Reference', detail: '19 versioned v1 endpoints', icon: BookOpen },
+                  { href: '/developers', label: 'Developer Portal', detail: 'SDK, errors, integration guide', icon: Terminal },
+                  { href: '/docs', label: 'Documentation', detail: '21 protocol, security and deployment docs', icon: FileCode2 },
+                  { href: '/benchmarks', label: 'Benchmarks', detail: 'Core and browser timings with method', icon: Gauge },
+                  { href: '/architecture', label: 'Architecture', detail: 'Interactive system and trust views', icon: Layers },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.href} href={item.href} className="flex items-start gap-2.5 rounded-lg border border-line bg-black/20 p-3 transition-colors hover:border-primary/35">
+                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" />
+                      <span>
+                        <span className="block text-xs font-medium text-ink">{item.label}</span>
+                        <span className="mt-0.5 block text-2xs leading-relaxed text-faint">{item.detail}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink href="/playground" size="sm" variant="primary" trailing={<ArrowUpRight />}>Try the API Playground</ButtonLink>
+                <ButtonLink href="/docs/SDK_GUIDE" size="sm" variant="secondary">SDK guide</ButtonLink>
+              </div>
+            </CardBody>
+          </Card>
+          <CodeBlock title="verify.ts — real SDK surface" code={developerCode} maxHeight={360} />
+        </section>
+
+        <Section
+          title="Trust is a boundary, not a badge"
+          description="Security controls, known gaps and evidence status are part of the product surface."
+          action={<Link href="/security" className="text-xs font-medium text-primary-strong hover:underline">Open Security & Trust →</Link>}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {trustBoundaries.map((boundary) => (
+              <Link key={boundary.title} href={boundary.href} className="rounded-xl border border-line bg-surface/70 p-4 transition-colors hover:border-primary/40">
+                <div className="flex items-center justify-between gap-2">
+                  <ShieldCheck className="h-4 w-4 text-primary-strong" />
+                  <Badge variant={boundary.status === 'PASS' ? 'implemented' : boundary.status === 'NOT TESTED' ? 'planned' : 'warning'}>{boundary.status}</Badge>
+                </div>
+                <h3 className="mt-3 text-sm font-semibold text-ink">{boundary.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">{boundary.detail}</p>
+              </Link>
+            ))}
+          </div>
+          <Callout variant="warning" title="Scope of claims" className="mt-4">
+            A zero-knowledge proof demonstrates a formally defined statement under specific assumptions. It does not establish
+            the truth of arbitrary real-world claims, the correctness of external data or the security of an entire application.
+            RivicQ v0.2.0-pilot.1 uses classical elliptic-curve cryptography and makes no post-quantum security claim. Demo
+            issuer keys are public. Nothing on this site is a compliance certification or production assurance statement.
+          </Callout>
+        </Section>
+
+        <section className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <Card>
             <CardHeader
-              title="Session activity"
-              description="Only aggregate events; no witness data, values, or artifacts are stored."
+              title="Live status & session activity"
+              description="Process health is read live. Session counters are browser-local aggregates with no witness data."
               action={<Link href="/account" className="text-2xs text-primary-strong hover:underline">Account centre →</Link>}
             />
             <CardBody>
@@ -224,10 +363,10 @@ export default function HomePage() {
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Integration status" description="What exists today versus what is planned." />
+            <CardHeader title="Integration status" description="What exists today versus what remains planned or blocked." />
             <CardBody className="space-y-2.5">
               {integrationStatus.map((item) => (
-                <div key={item.label} className="flex items-start justify-between gap-3 rounded-lg border border-line/70 bg-white/[0.012] px-3 py-2.5">
+                <div key={item.label} className="flex items-start justify-between gap-3 rounded-lg border border-line/70 bg-black/20 px-3 py-2.5">
                   <div>
                     <div className="text-xs font-medium text-ink">{item.label}</div>
                     <div className="mt-0.5 text-2xs leading-relaxed text-muted">{item.detail}</div>
@@ -239,87 +378,29 @@ export default function HomePage() {
           </Card>
         </section>
 
-        <section className="grid gap-3 lg:grid-cols-[1.1fr_1fr]">
-          <Card>
-            <CardHeader title="Latest releases" description="Versioned, with the legacy prototype separated." />
-            <CardBody className="space-y-4">
-              {releaseNotes.map((release) => (
-                <div key={release.version} className="relative border-l border-line pl-4">
-                  <span className="absolute -left-[3px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-ink">v{release.version}</span>
-                    <span className="text-2xs text-faint">{release.date}</span>
-                    {release.version.startsWith('0.1') ? <Badge variant="brand">current</Badge> : <Badge variant="legacy">legacy</Badge>}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-muted">{release.title}</div>
-                  <ul className="mt-2 space-y-1">
-                    {release.points.map((point) => (
-                      <li key={point} className="text-2xs leading-relaxed text-faint">— {point}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              <Link href="/docs/RELEASE_NOTES" className="inline-flex items-center gap-1 text-2xs font-medium text-primary-strong hover:underline">
-                Full release notes <ArrowRight className="h-3 w-3" />
-              </Link>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardHeader title="Notices" description="Security and scope notices that materially affect use." />
-            <CardBody className="space-y-2.5">
-              {notices.map((notice) => (
-                <Link key={notice.title} href={notice.href} className="block rounded-lg border border-line/70 bg-white/[0.012] px-3 py-2.5 transition-colors hover:border-line-strong">
-                  <div className="flex items-center gap-2">
-                    <span className={notice.tone === 'danger' ? 'h-1.5 w-1.5 rounded-full bg-danger' : notice.tone === 'warning' ? 'h-1.5 w-1.5 rounded-full bg-warning' : 'h-1.5 w-1.5 rounded-full bg-info'} />
-                    <div className="text-xs font-medium text-ink">{notice.title}</div>
-                  </div>
-                  <p className="mt-1 pl-3.5 text-2xs leading-relaxed text-muted">{notice.detail}</p>
-                </Link>
-              ))}
-            </CardBody>
-          </Card>
-        </section>
-
-        <section>
-          <Section title="Explore the platform" description="A unified application shell for every verification workflow.">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-              {explore.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group flex items-start gap-2.5 rounded-lg border border-line bg-surface/60 p-3 transition-colors hover:border-primary/35 hover:bg-surface"
-                  >
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" />
-                    <span>
-                      <span className="block text-xs font-medium text-ink">{item.label}</span>
-                      <span className="mt-0.5 block text-2xs leading-relaxed text-faint">{item.detail}</span>
+        <Section title="Implemented proof systems" description="Only implemented or explicitly experimental capabilities are selectable. Planned circuits are labelled as planned.">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {algorithms.map((algorithm) => (
+              <Card key={algorithm.id}>
+                <CardBody>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08]">
+                      {algorithm.id === 'merkle' ? <GitBranch className="h-4 w-4 text-primary-strong" /> : algorithm.id === 'range' ? <Boxes className="h-4 w-4 text-primary-strong" /> : algorithm.id === 'groth16' ? <LockKeyhole className="h-4 w-4 text-faint" /> : <KeyRound className="h-4 w-4 text-primary-strong" />}
                     </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </Section>
-        </section>
-
-        <Callout variant="warning" title="Scope of claims">
-          A zero-knowledge proof demonstrates a formally defined statement under specific assumptions. It does not
-          establish the truth of arbitrary real-world claims, the correctness of external data, or the security of an
-          entire application. RivicQ v0.1.0 uses classical elliptic-curve cryptography and makes no post-quantum
-          security claim. The demo issuer key is public. Nothing on this site constitutes a security certification or a
-          production assurance statement.
-        </Callout>
+                    <Badge variant={statusVariant[algorithm.status]}>{algorithm.status === 'planned' ? 'PLANNED' : algorithm.status === 'implemented' ? 'PASS' : 'PARTIAL'}</Badge>
+                  </div>
+                  <h3 className="mt-3 text-sm font-semibold text-ink">{algorithm.name}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">{algorithm.detail}</p>
+                  <div className="mt-3 border-t border-line pt-2.5 text-2xs leading-relaxed text-faint">
+                    <span className="font-semibold uppercase tracking-[0.08em]">Assumption</span>
+                    <p className="mt-1">{algorithm.assumption}</p>
+                  </div>
+                </CardBody>
+              </Card>
+            ))}
+          </div>
+        </Section>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, value, tone = 'default' }: { label: string; value: string; tone?: 'default' | 'warning' }) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-line/50 pb-2 last:border-0 last:pb-0">
-      <span className="text-faint">{label}</span>
-      <span className={tone === 'warning' ? 'font-medium text-warning' : 'font-medium text-ink'}>{value}</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: rivicq/rivicq-protocol:${VERSION:-0.1.0}
+    image: rivicq/rivicq-protocol:${VERSION:-0.2.0-pilot.1}
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -22,7 +22,7 @@ services:
       start_period: 20s
     labels:
       - "com.rivicq.product=protocol"
-      - "com.rivicq.version=${VERSION:-0.1.0}"
+      - "com.rivicq.version=${VERSION:-0.2.0-pilot.1}"
 
 # This compose file runs the new web platform only.
 # The legacy crosschain-hub stack (Solana validator, Rust builder, enterprise

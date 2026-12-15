@@ -9,7 +9,7 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-primary text-white border border-primary/60 hover:bg-primary-strong hover:border-primary-strong shadow-[0_6px_24px_-10px_rgba(130,81,243,0.72)]',
   secondary:
-    'bg-surface-2 text-ink border border-line-strong hover:border-faint hover:bg-[#191926]',
+    'bg-surface-2 text-ink border border-line-strong hover:border-faint hover:bg-surface-2',
   outline:
     'bg-transparent text-ink border border-line-strong hover:border-primary/60 hover:text-primary-strong',
   ghost: 'bg-transparent text-muted border border-transparent hover:text-ink hover:bg-white/[0.04]',

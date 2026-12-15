@@ -53,7 +53,7 @@ export const docs: DocMeta[] = [
   {
     slug: 'THREAT_MODEL',
     title: 'Threat model',
-    description: 'Adversaries, assets, attack surfaces, mitigations and accepted residual risks for v0.1.0.',
+    description: 'Adversaries, assets, attack surfaces, mitigations and accepted residual risks for v0.2.0-pilot.1.',
     category: 'Security',
   },
   {
@@ -131,7 +131,7 @@ export const docs: DocMeta[] = [
   {
     slug: 'RELEASE_NOTES',
     title: 'Release notes',
-    description: 'v0.1.0 release candidate contents, changes, known issues and legacy version history.',
+    description: 'v0.2.0-pilot.1 controlled pilot contents, changes, known issues and legacy version history.',
     category: 'Release',
   },
 ];

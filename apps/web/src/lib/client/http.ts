@@ -39,3 +39,23 @@ export function generateNonce(): string {
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+
+export interface VerificationChallenge {
+  challengeId: string;
+  nonce: string;
+  expiresAt: string;
+  expiresInSeconds: number;
+  purpose: string;
+  storage?: string;
+}
+
+export async function requestVerificationChallenge(): Promise<VerificationChallenge> {
+  const response = await fetchJson<VerificationChallenge & { error?: { message?: string } }>('/api/v1/challenges', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+  if (!response.ok || !response.body.challengeId || !response.body.nonce) {
+    throw new Error(response.body.error?.message ?? 'Could not obtain a verification challenge.');
+  }
+  return response.body;
+}

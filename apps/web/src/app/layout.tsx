@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Figtree, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-import { TopNav } from '@/components/shell/TopNav';
+import { AppShell } from '@/components/shell/AppShell';
 import { Footer } from '@/components/shell/Footer';
 
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -24,17 +24,18 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const themeBootstrap = `(function(){try{var s=localStorage.getItem('rivicq.theme');var t=s==='light'||s==='dark'?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var m=localStorage.getItem('rivicq.reduceMotion');var r=m==='1'||(m!=='0'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);document.documentElement.dataset.reduceMotion=r?'true':'false';}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body className={`${sans.variable} ${mono.variable} min-h-screen antialiased`}>
         <a href="#main" className="skip-link">Skip to content</a>
         <div className="page-glow" aria-hidden="true" />
-        <TopNav />
-        <main id="main" className="relative z-10">
-          {children}
-        </main>
-        <Footer />
+        <AppShell footer={<Footer />}>{children}</AppShell>
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-export const CORE_VERSION = '0.1.0';
+export const CORE_VERSION = '0.2.0-pilot.1';
 export const PROTOCOL_NAME = 'RivicQ Protocol';
 export const PROTOCOL_DOMAIN = 'rivicq-protocol';
 

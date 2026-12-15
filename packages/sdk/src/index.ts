@@ -255,6 +255,20 @@ export interface PassportVerifyResponse extends VerificationResponse {
   confidential?: { sessionId: string; digest: string; envelopeVerified: boolean };
 }
 
+export interface VerificationChallengeResponse {
+  challengeId: string;
+  nonce: string;
+  expiresAt: string;
+  expiresInSeconds: number;
+  purpose: 'credential' | 'passport' | 'any';
+  algorithm: 'rivicq-single-use-challenge-v1';
+  reuse: 'single-use';
+  ttlSeconds: number;
+  storage: string;
+  note: string;
+  requestId: string;
+}
+
 export class RivicQClient {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
@@ -315,6 +329,13 @@ export class RivicQClient {
     return this.request('/api/v1/protocol');
   }
 
+  createChallenge(): Promise<VerificationChallengeResponse> {
+    return this.request('/api/v1/challenges', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  }
+
   verifyKnowledge(publicKey: string, message: string, proof: KnowledgeProof): Promise<VerificationResponse> {
     return this.request('/api/v1/verify/knowledge', {
       method: 'POST',
@@ -353,10 +374,11 @@ export class RivicQClient {
   verifyCredential(
     presentation: CredentialPresentation,
     nonce: string,
+    challengeId?: string,
   ): Promise<VerificationResponse & { disclosed?: Record<string, string>; holderDid?: string }> {
     return this.request('/api/v1/credentials/verify', {
       method: 'POST',
-      body: JSON.stringify({ presentation, nonce }),
+      body: JSON.stringify({ presentation, nonce, ...(challengeId === undefined ? {} : { challengeId }) }),
     });
   }
 
@@ -428,6 +450,7 @@ export class RivicQClient {
     presentation: PrivacyPassportPresentation,
     nonce: string,
     requiredLevel?: PassportLevel,
+    challengeId?: string,
   ): Promise<PassportVerifyResponse> {
     return this.request('/api/v1/passport/verify', {
       method: 'POST',
@@ -435,6 +458,7 @@ export class RivicQClient {
         presentation,
         nonce,
         ...(requiredLevel === undefined ? {} : { requiredLevel }),
+        ...(challengeId === undefined ? {} : { challengeId }),
       }),
     });
   }

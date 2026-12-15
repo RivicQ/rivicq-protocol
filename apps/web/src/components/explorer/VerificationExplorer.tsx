@@ -54,7 +54,7 @@ const kinds: KindConfig[] = [
     description: 'Schnorr proof that the prover knows the private key behind the stated public key for the stated message.',
     sample: async () => {
       const pair = generateKeyPair();
-      const message = 'Verification Explorer sample — RivicQ Protocol v0.1.0';
+      const message = 'Verification Explorer sample — RivicQ Protocol v0.2.0-pilot.1';
       return { publicKey: pair.publicKey, message, proof: createKnowledgeProof(pair.privateKey, message) };
     },
   },

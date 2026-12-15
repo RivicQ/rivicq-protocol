@@ -1,6 +1,6 @@
 # Security Model
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Audit status:** No independent third-party audit. This document describes the model the implementation intends to satisfy, not a certified security proof.
 
 ## 1. Scope
@@ -33,6 +33,8 @@ Out of scope:
 | Verification verdicts | Low/medium | Transient response |
 | API availability | Medium | Deployment |
 | Aggregate activity | Low | Browser `localStorage` |
+| Session wallet keys/vaults | Critical/high | Browser memory only; lost on refresh |
+| Verification challenge records | Low/medium | Per-instance process memory, 5-minute TTL |
 | eIDAS API key | High | Deployment secret / Worker binding |
 | TON API key | Medium | Deployment secret / Worker binding |
 | QTSP validation responses | Medium | Transient; may contain certificate metadata |
@@ -80,6 +82,7 @@ Implications:
 - **TON/Notcoin observation.** Address parsing is local; account and jetton data are untrusted external input. No ownership proof exists, so the data must not authorise value transfers or entitlements.
 - **Cloudflare Workers.** Secrets are Worker bindings. The in-memory rate limiter is per isolate, so production requires platform rate limiting or a shared store. Outbound fetches must be allowlisted and monitored.
 - **Confidential compute.** Sealed envelopes are encrypted to a P-256 enclave key and bound to a policy via AAD and a SHA-256 digest. The process decrypts to evaluate, so confidentiality depends on process isolation and key custody. Demo enclave keys are public. There is no hardware attestation, MPC cluster or shared envelope replay store.
+- **Verification challenges.** `POST /api/v1/challenges` issues a random nonce and `challengeId`; credential and passport verification consume the record when `challengeId` is supplied. The store is process memory, bounded and five-minute TTL. It does not provide cross-replica replay protection and must not be represented as a shared nonce service. Omitting `challengeId` preserves equality-only nonce checking.
 
 ### 3.5 Cryptographic assumptions
 

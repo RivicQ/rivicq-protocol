@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from '@/lib/utils';
 
 const base =
-  'w-full rounded-lg border border-line-strong bg-[#09090f] px-3 py-2 text-[13px] text-ink placeholder:text-faint transition-colors focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-50';
+  'w-full rounded-lg border border-line-strong bg-elevated px-3 py-2 text-[13px] text-ink placeholder:text-faint transition-colors focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-50';
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(base, 'h-[38px]', className)} {...props} />;
@@ -14,7 +14,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(base, 'h-[38px] appearance-none bg-[#09090f] pr-8', className)} {...props}>
+    <select className={cn(base, 'h-[38px] appearance-none bg-elevated pr-8', className)} {...props}>
       {children}
     </select>
   );
@@ -49,7 +49,7 @@ export function Checkbox({ className, ...props }: InputHTMLAttributes<HTMLInputE
     <input
       type="checkbox"
       className={cn(
-        'h-4 w-4 rounded border-line-strong bg-[#09090f] accent-primary focus:ring-2 focus:ring-primary/30',
+        'h-4 w-4 rounded border-line-strong bg-elevated accent-primary focus:ring-2 focus:ring-primary/30',
         className,
       )}
       {...props}

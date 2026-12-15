@@ -1,8 +1,9 @@
 # Privacy Passport
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Status:** Experimental — local simulation with public demo issuers
 **Route:** `/passport`
+**Guided UI:** eight-step workbench with four scenarios, structural preflight checks and an optional single-use server challenge
 **Core:** `packages/core/src/passport.ts`
 **API:** `/api/v1/passport/*`
 
@@ -102,6 +103,12 @@ The vault contains every attribute value, Merkle salt/path and predicate blindin
 ```
 
 Undisclosed values, salts, blindings and predicate differences never leave the holder client.
+
+## 3.4 Guided presentation and challenge binding
+
+The workbench separates holder controls from verifier controls. Preflight checks cover structure, level, disclosure, predicate statements and nonce equality; they are not the authoritative verdict. The authoritative verdict comes from `verifyPrivacyPassportPresentation` locally or `/api/v1/passport/verify`.
+
+For a server-tracked verification, request `POST /api/v1/challenges`, create the presentation with the returned nonce, then send `challengeId` with the verification request. A challenge is consumed on the first attempt, including a failed attempt, and is scoped to one endpoint flow. Challenge records are per-instance memory and are not a shared replay service.
 
 ## 4. Predicate mechanism
 

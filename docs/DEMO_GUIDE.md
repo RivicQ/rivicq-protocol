@@ -1,6 +1,6 @@
 # Demo Guide
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Audience:** Evaluators, developers and reviewers who want to inspect real behaviour rather than marketing copy.
 
 ## 1. Before you start
@@ -22,7 +22,7 @@ Requirements:
 - A modern browser with WebCrypto.
 - No accounts, keys or cloud services.
 
-All private material stays in your browser tab for proof and credential flows. The API verifying your artifacts runs locally in the same Next.js process. Arcium Lab sends only a witness encrypted inside a sealed envelope to the local enclave simulation.
+All private material stays in your browser tab for proof and credential flows. Credential and passport session wallets are memory-only and disappear on refresh. The API verifying your artifacts runs locally in the same Next.js process. Arcium Lab sends only a witness encrypted inside a sealed envelope to the local enclave simulation.
 
 ## 2. What to look for
 
@@ -115,7 +115,13 @@ This is the endpoint “load a sample and send it” surface. It shows the full 
 
 Merkle proofs demonstrate inclusion against a root; they do not prove the dataset is complete or honest.
 
-## 7. Identity Workbench (`/identity`)
+## 7. Credential Manager, Selective Disclosure and Identity Workbench (`/credentials`, `/disclosure`, `/identity`)
+
+`/credentials` offers five templates, editable attributes, a session wallet and public JSON download. `/disclosure` previews exactly what is disclosed and what remains hidden. `/identity` provides the issue → present → verify/tamper workbench.
+
+To exercise the server challenge path, select **Server nonce** before creating a presentation. The API issues a five-minute single-use challenge; verification sends its `challengeId`. A second attempt with the same challenge returns `409 CHALLENGE_INVALID`. Challenge state is per-instance and disappears on restart.
+
+### 7.1 Identity Workbench (`/identity`)
 
 Three steps:
 
@@ -131,7 +137,11 @@ Warnings shown:
 
 ## 8. Privacy Passport Workbench (`/passport`)
 
-Three steps:
+The rewritten workflow has eight steps: scenario, configure, privacy preview, demo issue, minimal disclosure, nonce-bound presentation, verifier checks, and artifact inspection. Four scenarios cover age, membership, premium L3 and pseudonymous L0. **Server nonce** obtains a single-use challenge; preflight checks are structural and are not presented as the authoritative cryptographic verdict.
+
+### 8.1 Detailed passport flow
+
+Eight steps:
 
 1. **Issue** a level 0–3 passport with public demo issuers. L2/L3 require predicate attributes.
 2. **Present** selected attributes and, for L2/L3, threshold predicates bound to a fresh nonce.
@@ -176,7 +186,9 @@ Suggested experiments:
 
 Interactive system views: protocol layers, generation, verification, primitives, Merkle, identity, privacy, integration and deployment. Pan, zoom, select nodes, inspect edges, export SVG. Status colours distinguish implemented, experimental, planned and legacy.
 
-## 12. Account centre (`/account`)
+## 12. Settings and Account centre (`/settings`, `/account`)
+
+`/settings` controls theme (system/dark/light), reduced motion, aggregate activity clearing, session-wallet clearing and a local storage inventory. `/account` remains a browser-only inventory of created items and aggregate session activity. Neither is an audit log or identity system.
 
 Browser-only inventory of created items and aggregate session activity. Nothing is uploaded. Clearing storage resets it.
 
@@ -217,6 +229,8 @@ Generate a body from the Playground or Verification Explorer to avoid hand-writi
 | Change passport attestation signature | `valid: false` |
 | Present passport with wrong nonce | `valid: false` |
 | Replay a single-use sealed envelope on one instance | HTTP 409 `REPLAY_DETECTED` |
+| Reuse a server verification challenge | HTTP 409 `CHALLENGE_INVALID` |
+| Verify with a server challenge bound to a different nonce | HTTP 409 `CHALLENGE_INVALID` |
 | Tamper sealed envelope ciphertext | Rejected before receipt |
 | Verify a tampered execution receipt | `valid: false` |
 | Wrong ECIES key | Decryption error |
@@ -230,7 +244,11 @@ Generate a body from the Playground or Verification Explorer to avoid hand-writi
 
 If any demo produces a valid verdict for a crystal-clear forgery (for example, arbitrary random hex accepted as a proof), that is a critical defect. Report it to `security@rivicq.com` with the request, response and `requestId`. Do not include real secrets.
 
-## 17. Related documents
+## 17. Benchmarks (`/benchmarks`)
+
+Run the committed Node report with `npm run bench:core`. Run the real-browser harness with `npm run build && npm run bench:browser`, or click **Run browser benchmark** on the page. Browser timings are measured locally with `performance.now()` and are not uploaded. Read the methodology and limitations before citing a number.
+
+## 18. Related documents
 
 - `PRODUCT_OVERVIEW.md`
 - `API_REFERENCE.md`

@@ -197,7 +197,7 @@ export function MerkleWorkbench() {
                 <div className="text-sm font-semibold tabular text-ink">{snapshot.capacity}</div>
               </div>
             </div>
-            <div className="rounded-lg border border-line bg-[#08080d] p-2.5">
+            <div className="rounded-lg border border-line bg-elevated p-2.5">
               <div className="text-[9px] uppercase tracking-[0.08em] text-faint">Root</div>
               <div className="mono mt-1 break-all text-[10.5px] leading-relaxed text-ink">{snapshot.root}</div>
             </div>

@@ -133,7 +133,7 @@ function shell({ title, description, prefix = '', active = '', content }) {
   ${content}
   <footer class="site-footer">
     ${footerNav(prefix)}
-    <p>RivicQ Protocol v0.1.0-rc.1 · MIT · <a href="${repoUrl}">GitHub repository</a> · <a href="${siteUrl}">GitHub Pages</a></p>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="${repoUrl}">GitHub repository</a> · <a href="${siteUrl}">GitHub Pages</a></p>
     <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
   </footer>
 </body>
@@ -235,7 +235,7 @@ const landingContent = `<main>
   <section class="hero">
     <div class="hero-grid">
       <div>
-        <p class="eyebrow">v0.1.0 · Release Candidate</p>
+        <p class="eyebrow">v0.2.0-pilot.1 · Controlled Pilot</p>
         <h1>Verify without <span>over-disclosing.</span></h1>
         <p class="lede">RivicQ Protocol is privacy-preserving verification infrastructure with real zero-knowledge proof workflows, cryptographic commitments, Poseidon Merkle proofs, selective-disclosure credentials and a versioned verification API.</p>
         <div class="hero-actions">
@@ -246,7 +246,7 @@ const landingContent = `<main>
       </div>
       <div class="hero-note">
         <strong>Honest status</strong>
-        <p>Release candidate. No independent third-party audit. No post-quantum security. No Groth16. Demo credentials are not identity.</p>
+        <p>Controlled pilot. No independent third-party audit. No production issuer lifecycle. Public demo keys and local confidential-compute simulation only.</p>
         <a href="docs/KNOWN_LIMITATIONS.html">Read known limitations →</a>
       </div>
     </div>

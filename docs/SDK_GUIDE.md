@@ -1,7 +1,7 @@
 # SDK Guide
 
-**Package:** `@rivicq/protocol-sdk` v0.1.0
-**Status:** Source-only Release Candidate. Not published to npm.
+**Package:** `@rivicq/protocol-sdk` v0.2.0-pilot.1
+**Status:** Source-only Controlled Pilot. Not published to npm.
 **License:** MIT
 
 ## 1. What the SDK is
@@ -90,8 +90,8 @@ const info = await client.getProtocolInfo();
 ```ts
 import { createKnowledgeProof } from '@rivicq/protocol-core';
 
-const proof = createKnowledgeProof(privateKey, 'release candidate');
-const result = await client.verifyKnowledge(publicKey, 'release candidate', proof);
+const proof = createKnowledgeProof(privateKey, 'controlled pilot');
+const result = await client.verifyKnowledge(publicKey, 'controlled pilot', proof);
 // { valid, reason?, requestId, verificationMs, engine }
 ```
 
@@ -133,7 +133,20 @@ const ok = await client.verifyMerkleProof({
 
 Build locally with `PoseidonMerkleTree` for up to 4096 leaves; the API build endpoint is capped at 256.
 
-### 5.6 Demo credentials
+### 5.6 Verification challenges
+
+```ts
+const challenge = await client.createChallenge();
+// Build the credential/passport presentation with challenge.nonce.
+const verdict = await client.verifyCredential(presentation, challenge.nonce, challenge.challengeId);
+```
+
+- `createChallenge()` calls `POST /api/v1/challenges`.
+- `verifyCredential(presentation, nonce, challengeId?)` and `verifyPassport(presentation, nonce, requiredLevel?, challengeId?)` accept the optional challenge.
+- Challenges expire after five minutes and are consumed on the first attempt. The server store is per instance; use a shared platform service if you need cross-replica replay protection.
+- Omitting `challengeId` preserves the older equality-only nonce check for compatibility.
+
+### 5.7 Demo credentials
 
 ```ts
 import { generateKeyPair, keyPairToDidKey } from '@rivicq/protocol-core';
@@ -158,7 +171,7 @@ const result = await client.verifyCredential(presentation, nonce);
 
 The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification. Credentials issued by this release include a signed `holderDid`, and verification rejects a DID that does not resolve to `holderPublicKey`.
 
-### 5.7 Privacy passports
+### 5.8 Privacy passports
 
 ```ts
 import { generateKeyPair, presentPrivacyPassport } from '@rivicq/protocol-core';
@@ -194,7 +207,7 @@ const result = await client.verifyPassport(presentation, nonce, 2);
 
 Levels 2 and 3 require predicate attributes. Level 3 additionally requires two issuer attestations and a sealed-claims reference, which `issueDemoPassport` supplies using the public demo issuers. The API verifies; construction and vault custody stay client-side via core.
 
-### 5.8 Confidential compute (research)
+### 5.9 Confidential compute (research)
 
 ```ts
 import { sealConfidentialPayload } from '@rivicq/protocol-core';
@@ -216,7 +229,7 @@ const receiptCheck = await client.verifyConfidentialReceipt(evaluation.receipt);
 
 This is a local simulation of an Arcium-style threat model, not the Arcium network. Demo deployments use public deterministic enclave keys. Envelope sessions are single-use per instance.
 
-### 5.9 Standards and Web3 observation
+### 5.10 Standards and Web3 observation
 
 ```ts
 const standards = await client.getStandards();
@@ -315,7 +328,7 @@ The SDK does not currently accept an external `AbortSignal`.
 
 ## 11. Versioning
 
-- SDK version tracks the platform (`0.1.0`).
+- SDK version tracks the platform (`0.2.0-pilot.1`).
 - API path is `/api/v1`.
 - No compatibility guarantee is offered before 1.0.
 - Source-only distribution means consumers compile the SDK themselves.

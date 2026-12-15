@@ -1,6 +1,6 @@
 # Protocol Deployment
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Status:** Deployment procedure documented; development, staging and production Workers were deployed and smoke-tested on a temporary Cloudflare preview account. Operator-account staging and production have not yet been provisioned from this release.
 
 ## 1. Deployment model
@@ -73,7 +73,7 @@ A multi-stage `Dockerfile` is provided at the repository root and builds the web
 Build:
 
 ```bash
-docker build -t rivicq-protocol:0.1.0 .
+docker build -t rivicq-protocol:0.2.0-pilot.1 .
 ```
 
 Run:
@@ -82,7 +82,7 @@ Run:
 docker run --rm -p 3000:3000 \
   -e NODE_ENV=production \
   -e RIVICQ_TRUSTED_ISSUER_KEYS="0x02..." \
-  rivicq-protocol:0.1.0
+  rivicq-protocol:0.2.0-pilot.1
 ```
 
 Container guidance:

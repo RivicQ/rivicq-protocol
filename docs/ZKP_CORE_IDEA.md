@@ -1,6 +1,6 @@
 # Zero-Knowledge, Explained Simply
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Core idea:** prove that a statement is true without handing over the secret that makes it true.
 
 This page is the short, practical explanation of the cryptography used elsewhere in the repository. For exact byte-level flows, read [Proof lifecycle](PROOF_LIFECYCLE.md). For the product-level composition, read [Privacy passport](PRIVACY_PASSPORT.md).

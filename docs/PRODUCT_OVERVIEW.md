@@ -1,6 +1,6 @@
 # RivicQ Protocol — Product Overview
 
-**Version:** 0.1.0 (release candidate `v0.1.0-rc.1`)
+**Version:** 0.2.0-pilot.1 (controlled pilot)
 **Status:** Not independently audited. Evaluation and integration release.
 **Repository:** <https://github.com/RivicQ/rivicq-protocol>
 **Product URL:** this deployment.
@@ -18,6 +18,7 @@ The repository ships:
 | Verification API v1 | `apps/web/src/app/api/v1` | Implemented |
 | TypeScript SDK | `packages/sdk` (`@rivicq/protocol-sdk`) | Experimental, source-only |
 | Documentation | `docs/` and `/docs` | Implemented |
+| Benchmarks | `benchmarks/` and `/benchmarks` | Implemented, local evidence |
 | Legacy prototype | `crosschain-hub/` | Legacy, not verified, not deployed |
 
 ## What works today
@@ -30,10 +31,12 @@ The repository ships:
 - **Experimental Privacy Passport** with levels 0–3, issuer attestations over a Merkleized claims root, issuer-bound range predicates, multi-issuer quorum and sealed-claims references.
 - **Experimental Arcium-style confidential compute**: ECIES sealed envelopes, in-process predicate evaluation, signed execution receipts and Feldman VSS threshold shares. Local research simulation only.
 - **ECIES envelope encryption** using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.
-- **Versioned verification API** with schema validation, body limits, configurable shared or per-instance rate limiting, request IDs and witness-safe logging.
+- **Versioned verification API** with schema validation, body limits, configurable shared or per-instance rate limiting, request IDs, witness-safe logging and optional single-use verification challenges.
 - **Deployment hardening**: CSP/HSTS, optional API-key/OIDC gate, Redis/Valkey shared limits, UBI/OpenShift manifests, Vault/ESO, OSSM mTLS, cosign/SBOM/provenance and Cloudflare edge controls.
 - **A standards and Web3 interop surface**: did:key and DID documents, a configurable external eIDAS/QTSP connector, BSI TR-02102 algorithm mapping, and read-only TON/Notcoin observation.
-- **A complete web experience**: dashboard, interactive architecture explorer, Proof Studio, verification explorer, Merkle explorer, identity and passport workbenches, Arcium Lab, standards page, guided playground, developer portal, API playground, security centre, documentation and licensing.
+- **A guided controlled-pilot experience**: redesigned shell, light/dark/system themes, reduced motion, homepage, use-case catalogue, Credential Manager, Selective Disclosure workspace, eight-step Privacy Passport workflow, settings and benchmark evidence, alongside Proof Studio, verification explorer, Merkle explorer, Arcium Lab, standards, guided demo, developer portal, API playground, security centre, documentation and licensing.
+- **In-memory session wallet** for holder keys, credentials and vaults. It is intentionally ephemeral and never persisted to browser storage or the server.
+- **Reproducible benchmarks** for the Node core and a real browser harness, with committed reports, environment metadata and explicit interpretation limits.
 
 Everything marked implemented above executes real algorithms, not placeholders. Negative paths are covered by tests and by tamper controls in the UI.
 
@@ -61,8 +64,11 @@ Typical evaluation questions this product supports:
 | --- | --- |
 | What does the system actually implement? | `/architecture`, `/security`, `FEATURE_IMPLEMENTATION_MATRIX.md` |
 | Can I see a real proof and verify it myself? | `/studio`, `/explorer` |
-| How are credentials selectively disclosed? | `/identity` |
+| How are credentials selectively disclosed? | `/credentials`, `/disclosure`, `/identity` |
 | How do leveled passports and bound predicates work? | `/passport`, `PRIVACY_PASSPORT.md` |
+| How does verification bind a fresh server nonce? | `/identity`, `/passport`, `API_REFERENCE.md` |
+| What runtime evidence exists? | `/benchmarks`, `benchmarks/README.md` |
+| Which workflows are implemented, experimental or planned? | `/use-cases` |
 | What does the confidential-compute simulation do? | `/confidential`, `ARCIUM_CONFIDENTIAL_COMPUTE.md` |
 | How does a Merkle inclusion proof behave under tampering? | `/merkle` |
 | Can I call the API without reading the SDK? | `/playground` |
@@ -100,6 +106,7 @@ apps/web                 Next.js product, API routes, documentation UI
 packages/core            protocol engine and tests
 packages/sdk             typed API client (source-only)
 docs/                    audit, architecture, security, API, deployment
+benchmarks/              core and browser benchmark harnesses and reports
 crosschain-hub/          legacy prototype — do not deploy
 helm/, terraform/        legacy infrastructure — not part of this product
 ```
@@ -114,19 +121,23 @@ npm run dev        # web app at http://localhost:3000
 npm test           # protocol core test suite
 npm run typecheck  # all workspaces
 npm run build      # production build (syncs docs first)
+npm run bench:core # core benchmark report
+npm run test:all   # all workspace tests
 ```
 
 The product has no required environment variables for local demo use. `RIVICQ_TRUSTED_ISSUER_KEYS` can add trusted credential and passport issuer public keys (comma-separated); otherwise the public demo issuer is trusted for credentials and both public demo issuers for passports. Optional confidential-compute variables: `RIVICQ_ENCLAVE_PRIVATE_JWK`, `RIVICQ_ENCLAVE_SIGNING_KEY`. Optional standards variables: `RIVICQ_EIDAS_VALIDATION_URL`, `RIVICQ_EIDAS_API_KEY`, `RIVICQ_TON_API_URL`, `RIVICQ_TON_API_KEY`, `RIVICQ_NOTCOIN_JETTON_MASTER`. Optional hardening variables: `RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL`, `RIVICQ_API_KEYS`, `RIVICQ_OIDC_*`, `RIVICQ_REDIS_URL`, `RIVICQ_RATE_LIMIT_PER_MINUTE`.
 
 ## Release posture
 
-| Area | v0.1.0 status |
+| Area | v0.2.0-pilot.1 status |
 | --- | --- |
 | Cryptographic implementation | Implemented and tested for scoped statements |
 | External audit | None |
 | External-route authentication | Optional API key/OIDC; core demo API public |
 | Demo issuer | Public by design |
 | Rate limiting | In-memory or optional shared Redis/Valkey |
+| Verification challenges | Single-use server nonces; per-instance memory only |
+| Session wallet | In-memory only; not persisted, not secure hardware storage |
 | Persistence | None in the application |
 | Licensing | MIT for new platform; legacy enterprise terms for `crosschain-hub` |
 | Deployment | Container, Cloudflare and UBI/OpenShift bundles documented; staging/production not provisioned by this repository |

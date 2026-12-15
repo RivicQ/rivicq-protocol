@@ -1,6 +1,6 @@
 # Proof Lifecycle
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Purpose:** Describe exactly what happens to data from statement creation to verdict, and where private witness exists.
 
 ## 1. Lifecycle overview
@@ -193,7 +193,7 @@ These behaviours are covered by the core test suite and exposed through UI tampe
 
 Every artifact carries `algorithm` and `version`. Verifiers reject unknown values rather than attempting best-effort parsing. API v1 uses stable paths; breaking changes require a new major API version.
 
-The platform version (`0.1.0`) is separate from algorithm versions (`1`). Engine metadata in responses identifies the name, version and algorithm.
+The platform version (`0.2.0-pilot.1`) is separate from algorithm versions (`1`). Engine metadata in responses identifies the name, version and algorithm.
 
 ## 7. Failure and logging
 

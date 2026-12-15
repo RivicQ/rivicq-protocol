@@ -1,8 +1,8 @@
 {
   "name": "rivicq-protocol",
-  "version": "0.1.0",
+  "version": "0.2.0-pilot.1",
   "private": true,
-  "description": "RivicQ Protocol \u2014 privacy-preserving verification infrastructure",
+  "description": "RivicQ Protocol — privacy-preserving verification infrastructure",
   "license": "MIT",
   "workspaces": [
     "packages/*",
@@ -17,7 +17,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint -w @rivicq/web",
     "cloudflare:audit": "node scripts/cloudflare-harden.mjs",
-    "verify:openshift": "kubectl kustomize deploy/openshift/overlays/production >/dev/null && kubectl kustomize deploy/openshift/overlays/staging >/dev/null"
+    "verify:openshift": "kubectl kustomize deploy/openshift/overlays/production >/dev/null && kubectl kustomize deploy/openshift/overlays/staging >/dev/null",
+    "bench:core": "node benchmarks/run.mjs",
+    "bench:browser": "node benchmarks/browser-run.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

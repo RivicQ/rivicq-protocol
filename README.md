@@ -20,13 +20,13 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0--rc.1-blue" />
-  <img alt="Status" src="https://img.shields.io/badge/status-release%20candidate-orange" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0--pilot.1-blue" />
+  <img alt="Status" src="https://img.shields.io/badge/status-controlled%20pilot-orange" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
   <img alt="Audit" src="https://img.shields.io/badge/audit-none%20yet-critical" />
 </p>
 
-> **Honest status:** v0.1.0 Release Candidate. No independent third-party audit. No post-quantum security. No Groth16. Demo credentials are not identity. See [Known Limitations](https://rivicq.github.io/rivicq-protocol/docs/KNOWN_LIMITATIONS.html) and the [Go-live Checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html).
+> **Honest status:** `v0.2.0-pilot.1` Controlled Pilot. No independent third-party audit. No post-quantum security. No Groth16. Demo credentials and issuers are not identity. Session wallets are in-memory only. See [Known Limitations](https://rivicq.github.io/rivicq-protocol/docs/KNOWN_LIMITATIONS.html) and the [Go-live Checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html).
 
 ## Table of contents
 
@@ -58,11 +58,11 @@ It is **not** a blockchain, a token, a compliance certification, an identity pro
 
 | Item | Current state |
 | --- | --- |
-| Version | Platform `0.1.0`; release `v0.1.0-rc.1` |
-| Status | Release Candidate — evaluation and integration |
+| Version | Platform `0.2.0-pilot.1`; release `v0.2.0-pilot.1` |
+| Status | Controlled Pilot — guided evaluation, integration and benchmark evidence |
 | Cryptography | Implemented in TypeScript for scoped statements; not independently audited |
 | API | Stateless `/api/v1`; core demo endpoints public, external-service routes optionally gated |
-| Persistence | None; no database, queue, object store or server-side session |
+| Persistence | None for artifacts; only transient in-memory verification challenges and per-instance envelope replay cache |
 | Documentation | 21 documents + 2 interactive diagrams on [GitHub Pages](https://rivicq.github.io/rivicq-protocol/) |
 | Runtime | Node.js `>=20.9`, Next.js 16, React 19, TypeScript 5 |
 | License | MIT for the new platform; legacy `crosschain-hub/` remains proprietary |
@@ -105,6 +105,9 @@ Holder browser                          Independent verifier
 | eIDAS connector | Configurable external QTSP validation proxy | **Experimental** |
 | BSI TR-02102 mapping | Algorithm policy checker, not certification | **Experimental** |
 | TON / Notcoin | Address validation, read-only account/jetton observation | **Experimental** |
+| Session credential wallet | In-memory holder keys, credentials, vaults, selections | **Implemented** |
+| Verification challenges | Server-issued single-use nonces for credential/passport API verification (per-instance store) | **Implemented** |
+| Benchmarks | Node core microbenchmarks + real-browser harness + committed reports | **Implemented** |
 | MiMC permutation | RivicQ MiMC-7-style, not circomlib-compatible | **Experimental** |
 | Groth16 / zk-SNARK circuits | — | **Planned** |
 | On-chain verification | — | **Legacy prototype only, unsupported** |
@@ -148,6 +151,15 @@ npm run start
 
 `npm run build` runs the docs sync step first, copying `docs/*.md` into the web app's static documentation bundle.
 
+### Benchmarks
+
+```bash
+npm run bench:core                              # Node core microbenchmarks
+npm run build && npm run bench:browser          # Headless Chrome run against the production build
+```
+
+The generated reports live under `benchmarks/reports/` and are rendered on `/benchmarks` with their methodology and limitations. They are single-machine microbenchmark evidence, not a capacity guarantee.
+
 ### Optional environment variables
 
 The local demo requires no environment variables. For configurable issuer trust, external services, authentication, rate limiting and confidential-compute keys, see [Protocol Deployment](https://rivicq.github.io/rivicq-protocol/docs/PROTOCOL_DEPLOYMENT.html). Common settings include:
@@ -173,6 +185,8 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `npm run test:all` | Run all workspace tests |
 | `npm test` | Run the protocol core test suite |
 | `npm run lint` | Lint the web app |
+| `npm run bench:core` | Run core microbenchmarks and write `benchmarks/reports/latest.{json,md}` |
+| `npm run bench:browser` | Drive headless Chrome against a production build and write `benchmarks/reports/browser-latest.{json,md}` |
 | `npm run cf:build --workspace @rivicq/web` | Build the Cloudflare Workers bundle with OpenNext |
 | `npm run cf:preview --workspace @rivicq/web` | Preview the Worker locally with Wrangler |
 | `npm run cf:deploy:staging --workspace @rivicq/web` | Build and deploy the staging Worker |
@@ -183,13 +197,18 @@ The local demo requires no environment variables. For configurable issuer trust,
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Overview, live health, algorithm and primitive status |
+| `/` | Controlled-pilot overview, capabilities, workflows, use cases, developer ecosystem and live status |
 | `/architecture` | Interactive system and trust-boundary explorer |
 | `/studio` | Proof Studio: generate, inspect and tamper with proof artifacts |
 | `/explorer` | Verification explorer: raw API envelopes and verdicts |
 | `/merkle` | Merkle tree builder, inclusion proofs and tamper tests |
-| `/identity` | Demo credential issue, present and verify flow |
-| `/passport` | Leveled Privacy Passport issue, present and verify flow |
+| `/credentials` | Credential Manager: five templates, editable attributes, session wallet, public JSON download |
+| `/disclosure` | Selective Disclosure workspace with explicit disclosed/hidden preview |
+| `/identity` | Demo credential issue, present and verify flow with in-memory wallet |
+| `/passport` | Eight-step guided Privacy Passport workflow with scenarios, preflight checks and authoritative verdict |
+| `/use-cases` | Seven evidence-labelled workflows mapped to implemented, experimental and planned capabilities |
+| `/benchmarks` | Core and browser benchmark reports, methodology, limits and live browser harness |
+| `/settings` | Theme, reduced motion, local storage inventory and session-wallet controls |
 | `/confidential` | Arcium Lab: sealed predicates, receipts and threshold shares |
 | `/standards` | DID, eIDAS, BSI and TON/Notcoin interop surface |
 | `/demo` | Guided demo workflows |
@@ -216,6 +235,7 @@ POST /api/v1/credentials/issue-demo
 POST /api/v1/credentials/verify
 POST /api/v1/passport/issue-demo
 POST /api/v1/passport/verify
+POST /api/v1/challenges
 GET  /api/v1/confidential/key
 POST /api/v1/confidential/verify
 POST /api/v1/confidential/receipt/verify
@@ -229,6 +249,7 @@ GET  /api/v1/web3/ton/account
 - Consistent error envelope with `requestId`; responses include rate-limit and request-correlation headers.
 - Witness-safe structured logs: no request bodies, headers, keys, values or proofs are logged.
 - Core demo and verification endpoints are public; external-service routes support optional API-key/OIDC authentication and refuse or degrade honestly when unconfigured.
+- `POST /api/v1/challenges` issues a single-use nonce + `challengeId`; credential and passport verification accept the optional `challengeId` and reject unknown, expired, wrong-purpose, mismatched or reused challenges with `409 CHALLENGE_INVALID`. Challenge records are per-instance in-memory.
 - No persistence. Demo issuance returns sensitive vault material in its response; use TLS and do not log response bodies.
 - The eIDAS and TON routes depend on external services and are not available without configuration.
 
@@ -255,7 +276,7 @@ Proof and credential generation live in `@rivicq/protocol-core`:
 ```ts
 import { createKnowledgeProof } from '@rivicq/protocol-core';
 
-const proof = createKnowledgeProof(privateKey, 'release candidate');
+const proof = createKnowledgeProof(privateKey, 'controlled pilot');
 ```
 
 See [SDK Guide](https://rivicq.github.io/rivicq-protocol/docs/SDK_GUIDE.html) for all methods, options and integration patterns, and [Demo Guide](https://rivicq.github.io/rivicq-protocol/docs/DEMO_GUIDE.html) for the UI workflows.
@@ -288,7 +309,7 @@ The canonical documentation site is **<https://rivicq.github.io/rivicq-protocol/
 | Operations | [Deployment guide](https://rivicq.github.io/rivicq-protocol/docs/PROTOCOL_DEPLOYMENT.html) | Build, containerisation, environment configuration, hosting, rate limiting and isolation |
 | Operations | [Go-live checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html) | Production gate, current status and blocking items |
 | Release | [Product roadmap](https://rivicq.github.io/rivicq-protocol/docs/PRODUCT_ROADMAP.html) | Sequencing for audit, production hardening, accounts, Groth16, revocation and post-quantum research |
-| Release | [Release notes](https://rivicq.github.io/rivicq-protocol/docs/RELEASE_NOTES.html) | `v0.1.0-rc.1` contents, changes, known issues and legacy history |
+| Release | [Release notes](https://rivicq.github.io/rivicq-protocol/docs/RELEASE_NOTES.html) | `v0.2.0-pilot.1` controlled pilot contents, changes, known issues and legacy history |
 
 The source of truth for every page is the matching Markdown file in [`docs/`](docs). When adding a document, register it in [`apps/web/src/content/docs.ts`](apps/web/src/content/docs.ts) and add the Markdown file to `docs/`; the GitHub Pages build validates that the registry and files match.
 
@@ -305,7 +326,7 @@ The documentation site includes two self-contained interactive Archify diagrams:
 - Read [Security Model](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_MODEL.html), [Threat Model](https://rivicq.github.io/rivicq-protocol/docs/THREAT_MODEL.html), [Known Limitations](https://rivicq.github.io/rivicq-protocol/docs/KNOWN_LIMITATIONS.html) and [Go-live Checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html) before integrating.
 - The internal review documents real fixes and real gaps: [Internal Security Review](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_REVIEW.html) and [Security Hardening Analysis](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_HARDENING_ANALYSIS.html).
 - **Not independently audited.** Not production-ready for trust decisions. Demo credentials and demo issuer keys are public and confer no identity assurance.
-- No post-quantum security, no Groth16, no production issuer or key management, no revocation, and no persistence or replay cache. Confidential compute is a local research simulation, not the Arcium network.
+- No post-quantum security, no Groth16, no production issuer or key management, no revocation, and no persistence. Single-use verification challenges and confidential-envelope replay protection are per-instance memory caches; use a shared store before multi-replica reliance. Confidential compute is a local research simulation, not the Arcium network.
 - External-route authentication is optional; core demo API endpoints are public. No HSTS/CSP claim overrides the need for proxy and platform hardening.
 
 ## Deployment and operations
@@ -339,7 +360,7 @@ npm run build
 node scripts/build-github-pages.mjs
 ```
 
-The documentation-site build validates that every registry entry in `apps/web/src/content/docs.ts` has a matching `docs/<slug>.md` file and that the counts agree. Unit tests cover the core cryptographic and negative paths, web auth/rate-limit behavior and documentation link rewriting for the in-app docs renderer.
+The documentation-site build validates that every registry entry in `apps/web/src/content/docs.ts` has a matching `docs/<slug>.md` file and that the counts agree. Unit tests cover the core cryptographic and negative paths, web auth/rate-limit/challenge behavior, passport preflight checks and documentation link rewriting for the in-app docs renderer. Benchmark reports are reproducible evidence, not pass/fail tests.
 
 ## Repository layout
 
@@ -351,6 +372,7 @@ packages/sdk/             Typed API client (source-only)
 docs/                     Source-of-truth documentation (21 Markdown files)
 site/                     GitHub Pages stylesheet and hosted diagram copies
 scripts/                  GitHub Pages builder and Cloudflare audit script
+benchmarks/               Core and browser benchmark harnesses, cases and committed reports
 .github/workflows/        CI, security, Pages, Cloudflare deploy and release workflows
 Dockerfile                New platform web image (multi-stage)
 Dockerfile.legacy         Legacy Rust prototype image — do not use
@@ -382,8 +404,8 @@ The root MIT license does not apply to `crosschain-hub/`. The RivicQ name and lo
 
 ## Versioning and contacts
 
-- Platform version: `0.1.0` (root `package.json`).
-- Release: `v0.1.0-rc.1`; algorithm and artifact versions are independent of the platform version.
+- Platform version: `0.2.0-pilot.1` (root `package.json`).
+- Release: `v0.2.0-pilot.1` controlled pilot; algorithm and artifact versions are independent of the platform version.
 - API version: path-based (`/api/v1`).
 - Security reports: private vulnerability reporting or the security contact at [rivicq.com](https://rivicq.com).
 - General and licensing: [rivicq.com](https://rivicq.com) · [GitHub repository](https://github.com/RivicQ/rivicq-protocol).

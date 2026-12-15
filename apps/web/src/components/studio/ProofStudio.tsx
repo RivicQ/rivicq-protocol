@@ -609,7 +609,7 @@ function CommitmentPanel() {
 
         {result ? (
           <div className="space-y-3 border-t border-line pt-3">
-            <div className="rounded-lg border border-line bg-[#08080d] p-3">
+            <div className="rounded-lg border border-line bg-elevated p-3">
               <div className="flex items-center justify-between">
                 <span className="text-2xs uppercase tracking-[0.08em] text-faint">Commitment</span>
                 <CopyButton value={result.commitment} />

@@ -6,7 +6,7 @@ resources:
 namespace: rivicq-staging
 images:
   - name: quay.io/rivicq/rivicq-protocol
-    newTag: 0.1.0-rc
+    newTag: 0.2.0-pilot.1
 patches:
   - path: route-host.yaml
   - path: replicas.yaml

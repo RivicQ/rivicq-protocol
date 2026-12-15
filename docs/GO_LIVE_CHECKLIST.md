@@ -1,19 +1,19 @@
 # Go-Live Checklist
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Rule:** A checked box requires evidence. Do not check boxes based on intent.
 
-## 1. Release candidate gate
+## 1. Controlled-pilot gate
 
 | Item | Status | Evidence required |
 | --- | --- | --- |
 | Core cryptography implemented (no mocks) | ✅ Done | `packages/core/src/*`, `SECURITY_REVIEW.md` |
-| Negative/tamper tests | ✅ Done | 57 Vitest tests (50 core + 7 web) |
+| Negative/tamper tests | ✅ Done | 71 Vitest tests (50 core + 21 web) |
 | Web typecheck | ✅ Done | `npx tsc -p apps/web --noEmit` |
 | Full workspace typecheck | ✅ Done | `npm run typecheck` passes |
-| Full test run | ✅ Done | `npm run test:all`, 57 passing |
+| Full test run | ✅ Done | `npm run test:all`, 71 passing |
 | ESLint | ✅ Done | `npm run lint` passes (ESLint 10 flat config) |
-| Production build | ✅ Done | Next.js 16.5.1, 18 API routes |
+| Production build | ✅ Done | Next.js 16.5.1, 19 API routes |
 | Container build | ⏳ Pending | Docker daemon unavailable; UBI Dockerfile and manifests unbuilt |
 | Cloudflare Workers build | ✅ Done | `npm run cf:build --workspace @rivicq/web`, OpenNext 1.20.20 |
 | Cloudflare deployment | ⚠️ Preview | Development, staging and production Workers deployed to a temporary preview account and smoke-verified 24/24 each; operator account still needs credentials |
@@ -23,6 +23,7 @@
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
 | Docs completeness | ✅ Done | 21 docs synced into `public/docs` during build |
+| Benchmarks | ✅ Done | `bench:core` and `bench:browser` reports with methodology and limits |
 | README and licensing | ✅ Done | Files present; legacy split documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |
@@ -39,11 +40,11 @@
 - [x] Every feature shows implemented/experimental/planned/legacy.
 - [x] Demo issuer warning visible in UI, docs and API response.
 - [x] Limitations linked from the overview, security page and docs.
-- [x] Version shown consistently as `0.1.0` / `v0.1.0-rc.1`.
+- [x] Version shown consistently as `0.2.0-pilot.1` / `v0.2.0-pilot.1`.
 - [x] Legacy `crosschain-hub` clearly marked unsupported wherever mentioned.
 - [x] No CSPM/EaaS module, copy or asset present.
 
-## 3. Security gate (release candidate)
+## 3. Security gate (controlled pilot)
 
 - [x] Strict parsing and canonical checks for points, scalars and field elements.
 - [x] Witness boundary: proof verification accepts public artifacts only; confidential envelopes carry an encrypted witness decrypted inside the enclave boundary.
@@ -52,9 +53,10 @@
 - [x] Structured logs without bodies.
 - [x] Security headers including CSP, HSTS, nosniff, frame denial, referrer, permissions, COOP/CORP.
 - [x] API-key/OIDC gate for external-service routes; fail-closed when required and unconfigured.
-- [x] Auth and rate-limit tests added (7 web tests).
+- [x] Auth, rate-limit and challenge lifecycle tests added (21 web tests).
 - [x] Issuer allowlist with demo default.
 - [x] Nonce binding for credential and passport presentations.
+- [x] Optional single-use server challenges; per-instance store limitation documented.
 - [x] Passport levels enforce issuer quorum, predicate-commitment binding and distinct claims.
 - [x] Sealed envelopes bound to policy, context and digest; single-use enforced per instance.
 - [x] Demo enclave and demo passport issuers clearly labelled in UI, docs and API.
@@ -132,7 +134,7 @@ npm run typecheck
 npm run test:all
 npm run lint
 npm run build
-docker build -t rivicq-protocol:0.1.0 .
+docker build -t rivicq-protocol:0.2.0-pilot.1 .
 ```
 
 Suggested content sweep:

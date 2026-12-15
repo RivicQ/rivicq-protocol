@@ -21,7 +21,7 @@ export default function PlaygroundPage() {
         }
         badge={<Badge variant="demo">Live requests</Badge>}
         title="Call the verifier yourself"
-        description="Select an endpoint, generate a fresh valid sample, edit it, and send it. Responses are real verdicts from the server-side engine. No API key is required in v0.1.0 — and none is enforced."
+        description="Select an endpoint, generate a fresh valid sample, edit it, and send it. Responses are real verdicts from the server-side engine. No API key is required for the public demo endpoints in v0.2.0-pilot.1 — and none is enforced."
         actions={
           <Link
             href="/developers"

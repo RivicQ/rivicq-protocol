@@ -1,6 +1,6 @@
 {
   "name": "@rivicq/protocol-core",
-  "version": "0.1.0",
+  "version": "0.2.0-pilot.1",
   "description": "RivicQ Protocol cryptographic engine — real Merkle, commitment, Schnorr, range-proof, ECIES and credential primitives",
   "license": "MIT",
   "type": "module",

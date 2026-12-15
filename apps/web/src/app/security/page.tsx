@@ -123,7 +123,7 @@ export default function SecurityPage() {
         </div>
 
         <Callout variant="danger" title="Do not use this release where a break is catastrophic">
-          v0.1.0 is a release candidate. Use it to evaluate the protocol, integrate against the API, and run demos. For production
+          v0.2.0-pilot.1 is a controlled pilot. Use it to evaluate the protocol, integrate against the API, and run guided demos. For production
           decisions involving funds, health, regulated identity or safety, require an independent audit, key-management design and a
           full operational security review first.
         </Callout>

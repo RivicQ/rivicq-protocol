@@ -1,6 +1,6 @@
 # Standards & Web3 Integration
 
-**Applies to:** v0.1.0-rc.1
+**Applies to:** v0.2.0-pilot.1
 **Status:** DID support implemented in core; eIDAS and TON integrate with external services and are gated by configuration; BSI TR-02102 is an algorithm policy mapping, not a certification.
 
 ## 1. Scope and honest boundaries
@@ -30,7 +30,7 @@ Explicit non-claims:
 | `did:key` | secp256k1 | base58btc (`z`) | Implemented | Multicodec `secp256k1-pub` (`0xe7 0x01`), compressed 33-byte key |
 | `did:web` | secp256k1 | base58btc (`z`) | Document construction | Hosting and resolution at `/.well-known/did.json` are deployment responsibilities |
 
-There is no DID registry, DID resolver over HTTP, DIDComm, revocation registry or wallet integration in v0.1.0.
+There is no DID registry, DID resolver over HTTP, DIDComm, revocation registry or external wallet integration in v0.2.0-pilot.1. The product's session wallet is in-memory UI state, not a standards-compatible wallet.
 
 ### 2.2 Core API
 

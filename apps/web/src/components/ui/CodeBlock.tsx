@@ -95,7 +95,7 @@ export function CodeBlock({
   className?: string;
 }) {
   return (
-    <div className={cn('overflow-hidden rounded-lg border border-line bg-[#07070c]', className)}>
+    <div className={cn('overflow-hidden rounded-lg border border-line bg-elevated', className)}>
       <div className="flex items-center justify-between gap-3 border-b border-line bg-white/[0.015] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
@@ -109,7 +109,7 @@ export function CodeBlock({
         </div>
       </div>
       <pre className="overflow-auto p-3.5 text-[11.5px] leading-[1.65]" style={{ maxHeight }}>
-        <code className="mono text-[#c9c9dd]">{code}</code>
+        <code className="mono text-muted">{code}</code>
       </pre>
     </div>
   );

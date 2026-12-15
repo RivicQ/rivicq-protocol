@@ -49,7 +49,7 @@ export default function DocsIndexPage() {
         </div>
 
         <div className="rounded-lg border border-warning/25 bg-warning/[0.05] px-4 py-3 text-2xs leading-relaxed text-muted">
-          <span className="font-semibold text-warning">Read this first:</span> v0.1.0 has not been independently audited. The{' '}
+          <span className="font-semibold text-warning">Read this first:</span> v0.2.0-pilot.1 has not been independently audited. The{' '}
           <Link href="/docs/PROTOCOL_AUDIT" className="text-primary-strong underline underline-offset-2">
             protocol audit
           </Link>{' '}

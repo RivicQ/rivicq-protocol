@@ -22,7 +22,7 @@ on:
       source_tag:
         description: Existing image tag or digest to promote
         required: true
-        default: v0.1.0-rc.1
+        default: v0.2.0-pilot.1
 
 permissions:
   contents: read

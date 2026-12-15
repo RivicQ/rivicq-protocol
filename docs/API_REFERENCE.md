@@ -1,6 +1,6 @@
 # API Reference — v1
 
-**Platform:** RivicQ Protocol 0.1.0 (Release Candidate)
+**Platform:** RivicQ Protocol 0.2.0-pilot.1 (Controlled Pilot)
 **Base path:** `/api/v1`
 **Content type:** `application/json`
 **Status:** Public evaluation API with optional authentication on external-service routes. No SLA.
@@ -42,7 +42,7 @@ Proof-verifying endpoints return:
   "verificationMs": 1.42,
   "engine": {
     "name": "rivicq-protocol-core",
-    "version": "0.1.0",
+    "version": "0.2.0-pilot.1",
     "algorithm": "schnorr-secp256k1-sha256"
   }
 }
@@ -69,6 +69,7 @@ Proof-verifying endpoints return:
 | 400 | `INVALID_INPUT`, `INVALID_HEX`, `INVALID_SCALAR`, `INVALID_POINT`, `INVALID_FIELD_ELEMENT`, `INVALID_KEY`, `INVALID_PROOF`, `INVALID_RANGE`, `CREDENTIAL_INVALID`, `ENCODING_ERROR`, `ECIES_DECRYPT_FAILED` | Protocol-level input rejection |
 | 405 | `METHOD_NOT_ALLOWED` | Wrong method |
 | 409 | `REPLAY_DETECTED` | Single-use sealed envelope session already consumed on this instance |
+| 409 | `CHALLENGE_INVALID` | Verification challenge is unknown, expired, wrong-purpose, already used, or bound to a different nonce |
 | 413 | `BODY_TOO_LARGE` | Over 96 KiB |
 | 422 | `VALIDATION_ERROR` | Schema failure; `details` may be present |
 | 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS` | External route requires or rejected a credential |
@@ -98,7 +99,7 @@ Auth is fail-closed when required but unconfigured (`503 AUTH_NOT_CONFIGURED`). 
 {
   "status": "ok",
   "platform": "rivicq-protocol",
-  "version": "0.1.0",
+  "version": "0.2.0-pilot.1",
   "time": "2026-12-08T12:00:00.000Z",
   "uptimeSeconds": 1234,
   "environment": "production",
@@ -273,7 +274,36 @@ The path length must equal the tree depth implied by the root construction, and 
 
 The vault contains private values, salts and inclusion paths. Keep it client-side. The response sets `x-rivicq-demo: true`.
 
-## 10. Credential verification
+## 10. Verification challenges (optional, single-use)
+
+### `POST /api/v1/challenges`
+
+No request body is required. Issues a verifier nonce bound to a single verification attempt.
+
+```json
+{
+  "challengeId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "nonce": "base64url-32-bytes",
+  "purpose": "any",
+  "expiresAt": "2026-12-15T12:05:00.000Z",
+  "expiresInSeconds": 300,
+  "ttlSeconds": 300,
+  "reuse": "single-use",
+  "algorithm": "rivicq-single-use-challenge-v1",
+  "storage": "per-instance-memory",
+  "note": "…",
+  "requestId": "…"
+}
+```
+
+- Challenges expire after 5 minutes and are consumed on the first verification attempt, including failed nonce comparisons.
+- Pass `challengeId` and the matching `nonce` to `POST /api/v1/credentials/verify` or `POST /api/v1/passport/verify`.
+- Unknown, expired, wrong-purpose, mismatched or reused challenges return `409 CHALLENGE_INVALID`.
+- `challengeId` is optional for backward compatibility; deployments that need guaranteed freshness for a verification must require verifiers to use it.
+- Challenges are held in per-process memory only. Multi-replica deployments need a shared store or sticky routing at the platform layer.
+- The hosted UI's **Server nonce** control uses this endpoint; local verification does not consume a server challenge.
+
+## 11. Credential verification
 
 ### `POST /api/v1/credentials/verify`
 
@@ -285,6 +315,7 @@ Verifies a selective-disclosure presentation.
 | --- | --- | --- | --- |
 | `presentation` | object | Yes | From `createCredentialPresentation` |
 | `nonce` | string | Yes | 8–128 chars; verifier challenge |
+| `challengeId` | UUID | No | From `POST /api/v1/challenges`; consumed on this attempt |
 
 Checks performed:
 
@@ -295,16 +326,17 @@ Checks performed:
 5. Each disclosed attribute recomputes to a leaf included in the signed root; duplicates and unknown names rejected.
 6. Holder Schnorr proof over the message binding credential digest, disclosed set and nonce.
 7. `presentation.nonce === nonce`.
+8. If `challengeId` is present, it must exist, be unexpired and unused, be scoped to credentials, and match `nonce` exactly; it is consumed before cryptographic verification.
 
 **Response:** verification envelope plus `disclosed`, `issuer` and `holderDid` on success. A mismatched nonce returns `valid: false` with a nonce-binding reason.
 
-## 11. Standards status
+## 12. Standards status
 
 ### `GET /api/v1/standards`
 
 Returns machine-readable interoperability status: DID methods, eIDAS connector configuration, BSI profile identifier, TON read-only mode and Notcoin configuration. Also reports whether external-route auth is required, which methods are configured, and whether the rate limiter is shared. It does not return secrets or internal endpoint URLs.
 
-## 12. BSI policy check
+## 13. BSI policy check
 
 ### `POST /api/v1/standards/bsi/check`
 
@@ -319,7 +351,7 @@ Returns machine-readable interoperability status: DID methods, eIDAS connector c
 
 **Response:** `{ profile, compliant, findings[], disclaimer, requestId }`. `compliant` is false when any finding is `forbidden` or `unknown`. This is a policy mapping, not BSI certification.
 
-## 13. eIDAS connector
+## 14. eIDAS connector
 
 ### `POST /api/v1/standards/eidas/validate`
 
@@ -334,13 +366,13 @@ Returns machine-readable interoperability status: DID methods, eIDAS connector c
 
 Forwards the artifacts to the QTSP service configured by `RIVICQ_EIDAS_VALIDATION_URL`. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns 503 `EIDAS_NOT_CONFIGURED` when no endpoint is configured, and 502 `EIDAS_UPSTREAM_ERROR` on timeout or invalid upstream response. `accepted: true` means only that the upstream returned HTTP 2xx; it is not a local eIDAS verdict.
 
-## 14. TON account observation
+## 15. TON account observation
 
 ### `GET /api/v1/web3/ton/account?address=<address>`
 
 Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns the normalised address, observed status, nanoTON balance, Notcoin status and `ownershipProven: false`. Read-only: no signing, payment, custody or ownership proof.
 
-## 15. Privacy passport issuance (demo)
+## 16. Privacy passport issuance (demo)
 
 ### `POST /api/v1/passport/issue-demo`
 
@@ -361,7 +393,7 @@ Validates a friendly or raw TON address locally, then observes account state and
 
 Response: `passport`, `vault`, `levelPolicy`, `warning`, `requestId`, `engine`. Level 2/3 require predicate commitments; Level 3 requires two issuer attestations and a sealed-claims reference. The response sets `x-rivicq-demo: true` and includes private witness material in `vault`.
 
-## 16. Privacy passport verification
+## 17. Privacy passport verification
 
 ### `POST /api/v1/passport/verify`
 
@@ -370,12 +402,13 @@ Response: `passport`, `vault`, `levelPolicy`, `warning`, `requestId`, `engine`. 
 | `presentation` | object | Yes | from `presentPrivacyPassport` |
 | `nonce` | string | Yes | 8–128 chars; must equal `presentation.nonce` |
 | `requiredLevel` | integer | No | 0–3 |
+| `challengeId` | UUID | No | From `POST /api/v1/challenges`; consumed on this attempt |
 
 Checks: passport type/version, level policy and validity window, holder DID binding, every issuer ECDSA attestation against the trusted set, disclosed Merkle openings, issuer-bound range proofs over distinct claims, nonce binding and the holder Schnorr proof. Level 3 requires ≥ 2 distinct predicate claims and a structurally valid sealed-claims reference.
 
-Response: verification envelope plus `level`, `levelName`, `holderDid`, `disclosed`, `predicates`, `issuers` and `confidential`. Trusted issuers default to both public demo keys; configure `RIVICQ_TRUSTED_ISSUER_KEYS`. No revocation or issuer status checks.
+Response: verification envelope plus `level`, `levelName`, `holderDid`, `disclosed`, `predicates`, `issuers` and `confidential`. If `challengeId` is present it must exist, be unexpired and unused, be scoped to passports, and match `nonce`; it is consumed before cryptographic verification. Trusted issuers default to both public demo keys; configure `RIVICQ_TRUSTED_ISSUER_KEYS`. No revocation or issuer status checks.
 
-## 17. Confidential compute (research)
+## 18. Confidential compute (research)
 
 > Local research simulation of an Arcium-style threat model. Not the Arcium network, no MPC cluster, hardware enclave or third-party attestation. See `ARCIUM_CONFIDENTIAL_COMPUTE.md`.
 
@@ -391,7 +424,7 @@ Body: `{ "sealed": { … } }`. Opens a single-use sealed envelope, evaluates a 6
 
 Body: `{ "receipt": { … } }`. Recomputes the canonical receipt body, verifies the secp256k1 signature against the deployment enclave signer and returns `valid`, plus `receiptId`, `sessionId`, `verdict` and `enclaveId` on success. A valid receipt proves signer authorship only, not execution correctness or code identity.
 
-## 18. Examples
+## 19. Examples
 
 ### curl
 
@@ -415,7 +448,7 @@ const result = await client.verifyKnowledge(publicKey, message, proof);
 
 See `SDK_GUIDE.md`.
 
-## 19. Versioning and compatibility
+## 20. Versioning and compatibility
 
 - API version is in the path (`/api/v1`).
 - Fields may be added to responses within v1; clients must ignore unknown fields.
@@ -423,7 +456,7 @@ See `SDK_GUIDE.md`.
 - Algorithm and artifact `version` fields are independent of the platform version.
 - No deprecation policy has been exercised yet; assume evaluation-grade stability.
 
-## 20. What this API is not
+## 21. What this API is not
 
 - Not an identity provider.
 - Not a certificate authority.

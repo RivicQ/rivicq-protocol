@@ -37,3 +37,6 @@ results.sarif
 
 # GitHub Pages build output
 _site/
+
+# Benchmark temporary bundle
+benchmarks/.build/

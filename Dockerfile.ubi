@@ -1,6 +1,6 @@
 # Red Hat UBI 9 / Node.js 22 image for OpenShift.
 # The Debian-based Dockerfile remains the default for generic container hosts.
-# Build: podman build -f Dockerfile.ubi -t quay.io/rivicq/rivicq-protocol:0.1.0 .
+# Build: podman build -f Dockerfile.ubi -t quay.io/rivicq/rivicq-protocol:0.2.0-pilot.1 .
 
 FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS deps
 USER 0

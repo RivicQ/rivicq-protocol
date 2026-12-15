@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: quay.io/rivicq/rivicq-protocol
-    newTag: 0.1.0
+    newTag: 0.2.0-pilot.1
 patches:
   - path: route-host.yaml
   - path: replicas.yaml

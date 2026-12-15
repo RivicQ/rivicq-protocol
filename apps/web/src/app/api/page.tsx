@@ -25,7 +25,7 @@ export default function ApiReferencePage() {
         }
         badge={<Badge variant="neutral">v1</Badge>}
         title="A deliberately small verification surface"
-        description="Eight endpoints. Public artifacts in, verdicts out. No witness upload, no artifact storage, no account system."
+        description="Nineteen endpoints. Public artifacts in, verdicts out. No witness upload, no artifact storage, no account system."
         actions={
           <Link
             href="/playground"
@@ -69,7 +69,7 @@ export default function ApiReferencePage() {
                     <div className="mt-3 grid gap-3 lg:grid-cols-2">
                       <div>
                         <div className="text-2xs font-semibold uppercase tracking-[0.08em] text-faint">Request body</div>
-                        <pre className="mono mt-1.5 max-h-56 overflow-auto rounded-lg border border-line bg-[#07070c] p-3 text-[10.5px] leading-relaxed text-[#c9c9dd]">
+                        <pre className="mono mt-1.5 max-h-56 overflow-auto rounded-lg border border-line bg-elevated p-3 text-[10.5px] leading-relaxed text-muted">
                           {endpoint.body ?? '// no request body'}
                         </pre>
                       </div>

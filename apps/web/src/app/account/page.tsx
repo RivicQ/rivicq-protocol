@@ -31,7 +31,7 @@ export default function AccountPage() {
         }
         badge={<Badge variant="demo">Local mode</Badge>}
         title="No account. Nothing to breach."
-        description="v0.1.0 has no server-side accounts, credentials or profiles. This centre is a local data inventory and session activity view, not an identity system."
+        description="v0.2.0-pilot.1 has no server-side accounts, credentials or profiles. This centre is a local data inventory and session activity view, not an identity system."
       />
 
       <div className="mt-6 space-y-8">
