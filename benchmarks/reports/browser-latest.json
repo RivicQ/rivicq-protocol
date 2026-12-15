@@ -1,0 +1,105 @@
+{
+  "schema": "rivicq.browser-benchmark-report.v1",
+  "generatedAt": "2026-12-15T15:40:34.939Z",
+  "environment": {
+    "node": "v26.7.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpuModel": "Apple M1",
+    "cpuCount": 8,
+    "gitCommit": "bdf69da539f482e10f1ee98c13db4394be7a844e",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 8,
+    "deviceMemoryGb": 16,
+    "location": "http://127.0.0.1:4317",
+    "browserMode": "Headless Chrome driven over CDP by benchmarks/browser-run.mjs",
+    "viewport": "1280x900"
+  },
+  "methodology": {
+    "iterations": 10,
+    "warmup": 2,
+    "clock": "performance.now() per operation",
+    "mode": "interactive user-triggered measurement on this page",
+    "page": "/benchmarks",
+    "automation": "Chrome DevTools Protocol; button click via Runtime.evaluate",
+    "productionBuild": true
+  },
+  "limitations": [
+    "Measured in this browser tab while you interact with the page; results vary by device, power state and background load.",
+    "Includes JavaScript execution overhead of this application; not a Web Vitals, rendering or network benchmark.",
+    "Warm-up is short so small iteration counts have high variance. This is runtime evidence, not a capacity guarantee.",
+    "Headless Chrome on this host with synthetic inputs; not a device-fleet, rendering, network or capacity benchmark."
+  ],
+  "cases": [
+    {
+      "id": "knowledge.prove",
+      "name": "Schnorr proof generation",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 0.2,
+      "meanMs": 0.19,
+      "p95Ms": 0.3,
+      "opsPerSec": 5263.16
+    },
+    {
+      "id": "knowledge.verify",
+      "name": "Schnorr proof verification",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 0.7,
+      "meanMs": 0.78,
+      "p95Ms": 1,
+      "opsPerSec": 1282.05
+    },
+    {
+      "id": "poseidon.hash",
+      "name": "Poseidon hash (2 inputs)",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 0.1,
+      "meanMs": 0.08,
+      "p95Ms": 0.2,
+      "opsPerSec": 12500
+    },
+    {
+      "id": "merkle.build.64",
+      "name": "Poseidon Merkle build (64 leaves)",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 5,
+      "meanMs": 5.06,
+      "p95Ms": 5.5,
+      "opsPerSec": 197.63
+    },
+    {
+      "id": "merkle.verify",
+      "name": "Poseidon Merkle inclusion verify",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 0.4,
+      "meanMs": 0.46,
+      "p95Ms": 0.6,
+      "opsPerSec": 2173.91
+    },
+    {
+      "id": "range.prove.8",
+      "name": "CDS94 range proof generation (8-bit)",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 20,
+      "meanMs": 19.96,
+      "p95Ms": 20.5,
+      "opsPerSec": 50.1
+    },
+    {
+      "id": "range.verify.8",
+      "name": "CDS94 range proof verification (8-bit)",
+      "category": "browser-core",
+      "iterations": 10,
+      "medianMs": 18.9,
+      "meanMs": 19.08,
+      "p95Ms": 19.7,
+      "opsPerSec": 52.41
+    }
+  ]
+}
