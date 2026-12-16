@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proof lifecycle · RivicQ Protocol</title>
+  <meta name="description" content="Statement selection, witness handling, artifact assembly, verification and tamper rejection, step by step.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html" aria-current="page">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>PROOF_LIFECYCLE</span></nav>
+      <article class="prose"><h1>Proof Lifecycle</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Purpose:</strong> Describe exactly what happens to data from statement creation to verdict, and where private witness exists.</p>
+<h2>1. Lifecycle overview</h2>
+<pre><code>1. Statement selection
+2. Input separation (public / private)
+3. Witness-local computation
+4. Artifact assembly
+5. Immediate local self-check
+6. Transport (optional)
+7. Independent parsing and challenge recomputation
+8. Algebraic verification
+9. Verdict and metadata
+10. Witness disposal
+</code></pre>
+<p>Steps 1–5 happen in the holder’s browser. Step 6 is optional. Steps 7–9 happen in the verifier. Step 10 is implicit: witness lives in memory and disappears on navigation or reload.</p>
+<h2>2. The witness boundary</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Private?</th>
+<th>Leaves browser?</th>
+<th>Persisted?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>secp256k1 private key</td>
+<td>Yes</td>
+<td>Never</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Schnorr nonce <code>k</code></td>
+<td>Yes</td>
+<td>Never</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Range value</td>
+<td>Yes</td>
+<td>Never</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Per-bit blindings</td>
+<td>Yes</td>
+<td>Never</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Pedersen blinding</td>
+<td>Yes</td>
+<td>Never</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Credential attribute values and salts</td>
+<td>Yes</td>
+<td>Only selected values, only in a presentation</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Credential vault (values, salts, paths)</td>
+<td>Yes</td>
+<td>Never wholesale</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Public key, commitment, root, proof elements</td>
+<td>No</td>
+<td>Yes</td>
+<td>User may download</td>
+</tr>
+<tr>
+<td>Verifier nonce</td>
+<td>No (public)</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<p>The UI does not place witness data in:</p>
+<ul>
+<li>URL/query parameters,</li>
+<li><code>localStorage</code>/<code>sessionStorage</code>,</li>
+<li>cookies,</li>
+<li>server logs,</li>
+<li>analytics or error-reporting payloads,</li>
+<li>downloadable artifacts.</li>
+</ul>
+<p>The local activity store records only kind, algorithm, outcome, timestamp and duration.</p>
+<h2>3. Lifecycle by artifact type</h2>
+<h3>3.1 Schnorr knowledge proof</h3>
+<p><strong>Statement:</strong> “I know the private scalar <code>x</code> such that <code>X = x·G</code> for compressed public key <code>X</code>, bound to message <code>m</code>.”</p>
+<ol>
+<li>The holder generates <code>x</code> (or loads a session key) and derives <code>X = x·G</code>.</li>
+<li>The UI holds <code>x</code> in component state only.</li>
+<li><code>createKnowledgeProof</code> samples <code>k ∈ [1, n)</code>, computes <code>R = k·G</code>.</li>
+<li>Challenge: <code>e = H(&quot;rivicq-protocol/knowledge-proof/v1&quot; | &quot;secp256k1&quot; | X | R | m) mod n</code>.</li>
+<li>Response: <code>s = k + e·x mod n</code>.</li>
+<li>Artifact: <code>{ algorithm, version, publicKey, message, commitment: R, response: s, challenge: e }</code>.</li>
+<li>Local self-check runs <code>verifyKnowledgeProof({ publicKey, message }, artifact)</code>.</li>
+<li>Verifier recomputes <code>e</code>, rejects if the embedded <code>e</code> differs, then checks <code>s·G == R + e·X</code>.</li>
+<li>Verdict includes valid/reason and metadata.</li>
+</ol>
+<p><strong>What it proves:</strong> knowledge of <code>x</code> at generation time, under the discrete-log and random-oracle assumptions.
+<strong>What it does not prove:</strong> that the holder is a particular person, that the message is true, or that the key is registered.</p>
+<h3>3.2 Pedersen range proof</h3>
+<p><strong>Statement:</strong> “I hold an opening of commitment <code>C</code> to a value <code>v</code> with <code>0 ≤ v &lt; 2^bits</code>, bound to context <code>c</code>.”</p>
+<ol>
+<li>The holder supplies <code>v</code>, <code>bits</code> (1–16) and <code>context</code>.</li>
+<li>Each bit <code>b_i</code> is committed: <code>C_i = b_i·G + r_i·H</code>.</li>
+<li>For each bit, a CDS94 OR proof demonstrates that <code>C_i</code> opens to 0 or 1 without revealing which.</li>
+<li>Branch challenges are derived from the domain string, bit width, context, bit index, overall commitment and bit commitment.</li>
+<li>The overall commitment is <code>C = Σ 2^i·C_i</code>.</li>
+<li>Artifact contains <code>{ algorithm, version, bits, context, commitment: C, bitProofs[] }</code> (commitments, branch commitments, challenge shares, responses).</li>
+<li>The verifier recomputes each branch challenge, checks both branches, and recomputes <code>C</code> from the bit commitments.</li>
+<li>Optional <code>expectedContext</code> must match exactly.</li>
+</ol>
+<p><strong>What it proves:</strong> the committed value lies in the numeric interval, under the stated assumptions.
+<strong>What it does not prove:</strong> that the value corresponds to a real-world quantity such as age, income or balance. The commitment must be tied to a meaningful external anchor by the integrating application.</p>
+<h3>3.3 Commitment opening</h3>
+<p><strong>Statement:</strong> “This commitment opens to this value with this blinding.”</p>
+<ol>
+<li><code>createPedersenCommitment(v)</code> samples <code>r</code> and outputs <code>C = v·G + r·H</code> plus the opening <code>(v, r)</code>.</li>
+<li>Verification recomputes <code>C&#39; = v·G + r·H</code> and compares.</li>
+<li>The opening is private. Supplying it to a verifier reveals <code>v</code> and <code>r</code>.</li>
+<li>This endpoint exists for completeness and demonstration; prefer proofs when a verifier should not learn the value.</li>
+</ol>
+<h3>3.4 Merkle inclusion</h3>
+<p><strong>Statement:</strong> “Leaf <code>L</code> is at index <code>i</code> in the Poseidon tree with root <code>R</code>.”</p>
+<ol>
+<li>The holder builds leaves as canonical BN254 field elements.</li>
+<li>Internal nodes: <code>poseidon2(left, right)</code>. Padding: zero leaves to <code>2^depth</code>.</li>
+<li>Root is stored publicly.</li>
+<li>For a selected leaf, the proof contains the leaf, its index, sibling hashes and left/right path indices.</li>
+<li>The verifier validates index/path-index consistency, checks path length, recomputes each level and compares the root.</li>
+<li>Any changed leaf, sibling, index or root fails.</li>
+</ol>
+<p><strong>What it proves:</strong> set membership under the collision resistance of Poseidon and the integrity of the root.
+<strong>What it does not prove:</strong> that the dataset is complete, honest or current. The root publisher is trusted for those properties.</p>
+<h3>3.5 Credential selective disclosure</h3>
+<p><strong>Actors:</strong> issuer, holder, verifier.</p>
+<p><strong>Issuance (demo):</strong></p>
+<ol>
+<li>Holder generates a secp256k1 keypair; only the public key is sent.</li>
+<li>Issuer validates attributes (1–32, unique valid names) and values.</li>
+<li>Each attribute is hashed to a BN254 leaf: <code>poseidon(poseidon(nameField, valueField), salt)</code>.</li>
+<li>A Poseidon Merkle tree is built; the root is placed in the credential.</li>
+<li>The issuer signs canonical JSON containing type, version, id, issuer, issuer key, issuedAt, holder public key, attributes root, attribute names and schema.</li>
+<li>The holder receives the credential and a vault with values, salts and Merkle paths.</li>
+<li>The built-in demo issuer uses a deterministic public key. It confers no assurance.</li>
+</ol>
+<p><strong>Presentation:</strong></p>
+<ol>
+<li>Verifier supplies a nonce (or holder generates one in the single-browser demo).</li>
+<li>Holder selects attributes to disclose.</li>
+<li>Presentation message binds:
+<code>H(&quot;rivicq-protocol/credential-presentation/v1&quot; | digest(credential) | digest(disclosed) | nonce)</code>.</li>
+<li>Holder creates a Schnorr proof of possession of the holder key over that message.</li>
+<li>Presentation contains: credential, selected openings, nonce, holder proof. Unselected values are absent.</li>
+</ol>
+<p><strong>Verification:</strong></p>
+<ol>
+<li>Check credential type/version and required metadata.</li>
+<li>Enforce issuer allowlist (default: demo issuer only).</li>
+<li>Verify the issuer ECDSA signature over canonical credential JSON.</li>
+<li>For each disclosed attribute, recompute its leaf, verify inclusion against the signed root, and reject duplicates/unknown names.</li>
+<li>Recompute the presentation message and verify the holder Schnorr proof.</li>
+<li>In the API wrapper, additionally require <code>presentation.nonce</code> to equal the verifier-supplied nonce.</li>
+</ol>
+<p><strong>What it proves:</strong> the disclosed attribute values are part of a credential signed by a trusted issuer, and the presenter holds the bound holder key for this nonce.
+<strong>What it does not prove:</strong> that the issuer is trustworthy, that attributes are true, that the credential is unrevoked, or that the holder is the natural person described.</p>
+<h3>3.6 ECIES envelope</h3>
+<p>Not a proof. Encrypts a payload to a recipient public key:</p>
+<ol>
+<li>Ephemeral P-256 keypair generated.</li>
+<li>ECDH shared secret derived.</li>
+<li>HKDF-SHA-256 derives an AES-256-GCM key bound to the ephemeral public key.</li>
+<li>Random 12-byte IV; optional AAD.</li>
+<li>Envelope: <code>{ version, algorithm, ephemeralPublicKey, iv, ciphertext, aad? }</code>.</li>
+</ol>
+<p>Decryption requires the recipient private key. Wrong key or tampered ciphertext/AAD fails authentication. Plaintext limit: 64 KiB.</p>
+<h2>4. Local self-check and independent verification are different</h2>
+<p>The UI runs the same strict verifier locally for fast feedback. This is <strong>not</strong> the basis of the API verdict.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Local check</th>
+<th>API verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trusted party</td>
+<td>Holder’s browser</td>
+<td>Independent server</td>
+</tr>
+<tr>
+<td>Basis</td>
+<td>Same core code</td>
+<td>Same core code, separate process</td>
+</tr>
+<tr>
+<td>Witness required</td>
+<td>No (artifact only)</td>
+<td>No (artifact only)</td>
+</tr>
+<tr>
+<td>Uses UI “valid” flag</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Adds requestId/metadata</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<p>A malicious client can always display a false “valid” locally. Only independent verification has meaning to a third party.</p>
+<h2>5. Tamper matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Mutation</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Change Schnorr message</td>
+<td>Recomputed challenge changes; equation fails</td>
+</tr>
+<tr>
+<td>Change Schnorr public key</td>
+<td>Statement mismatch or equation fails</td>
+</tr>
+<tr>
+<td>Change Schnorr response</td>
+<td>Equation fails</td>
+</tr>
+<tr>
+<td>Change embedded challenge</td>
+<td>Rejected because it differs from recomputation</td>
+</tr>
+<tr>
+<td>Change range context with <code>expectedContext</code></td>
+<td>Rejected on context mismatch</td>
+</tr>
+<tr>
+<td>Change a range branch challenge share</td>
+<td>Branch equation fails</td>
+</tr>
+<tr>
+<td>Change a bit commitment</td>
+<td>Overall commitment mismatch</td>
+</tr>
+<tr>
+<td>Change commitment value/blinding</td>
+<td>Recomputed commitment mismatch</td>
+</tr>
+<tr>
+<td>Change Merkle leaf</td>
+<td>Recomputed root mismatch</td>
+</tr>
+<tr>
+<td>Change Merkle root</td>
+<td>Recomputed root mismatch</td>
+</tr>
+<tr>
+<td>Change Merkle sibling</td>
+<td>Recomputed root mismatch</td>
+</tr>
+<tr>
+<td>Change Merkle index/path indices</td>
+<td>Structural rejection</td>
+</tr>
+<tr>
+<td>Change disclosed credential value</td>
+<td>Leaf mismatch against signed root</td>
+</tr>
+<tr>
+<td>Change credential attribute list</td>
+<td>Signature invalid</td>
+</tr>
+<tr>
+<td>Change issuer public key</td>
+<td>Signature invalid / untrusted issuer</td>
+</tr>
+<tr>
+<td>Replay presentation with new nonce</td>
+<td>Holder proof binding fails; API nonce check fails</td>
+</tr>
+<tr>
+<td>Change ECIES ciphertext/AAD</td>
+<td>AES-GCM authentication fails</td>
+</tr>
+<tr>
+<td>Use wrong ECIES key</td>
+<td>Authentication fails</td>
+</tr>
+</tbody></table>
+<p>These behaviours are covered by the core test suite and exposed through UI tamper controls.</p>
+<h2>6. Artifact versioning</h2>
+<p>Every artifact carries <code>algorithm</code> and <code>version</code>. Verifiers reject unknown values rather than attempting best-effort parsing. API v1 uses stable paths; breaking changes require a new major API version.</p>
+<p>The platform version (<code>0.2.0-pilot.1</code>) is separate from algorithm versions (<code>1</code>). Engine metadata in responses identifies the name, version and algorithm.</p>
+<h2>7. Failure and logging</h2>
+<ul>
+<li>Verification failures return <code>valid: false</code> with a human-readable but bounded reason.</li>
+<li>Structural failures may return HTTP 400/422 before cryptography.</li>
+<li>Logs contain no request bodies and no witness. Sensitive field names are redacted defensively even though bodies are not logged.</li>
+<li>The browser records only aggregate activity (kind, algorithm, outcome, duration, timestamp) locally.</li>
+</ul>
+<h2>8. Lifecycle limits</h2>
+<ul>
+<li>Witness destruction relies on browser memory semantics; there is no secure memory or zeroization guarantee in JavaScript.</li>
+<li>Randomness relies on the platform CSPRNG. There is no hardware RNG attestation.</li>
+<li>Verification results are not persisted; there is no server audit trail, replay cache or revocation check.</li>
+<li>A compromised browser, browser extension or host can access witness data. The protocol does not protect against a malicious endpoint.</li>
+</ul>
+<p>See <code>KNOWN_LIMITATIONS.md</code> and <code>SECURITY_MODEL.md</code> for the full list.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="SECURITY_HARDENING_ANALYSIS.html"><span>Previous</span><strong>Security hardening &amp; cloud deployment</strong></a>
+    <a class="next" href="SECURITY_MODEL.html"><span>Next</span><strong>Security model</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

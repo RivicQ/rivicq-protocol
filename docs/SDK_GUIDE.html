@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDK guide · RivicQ Protocol</title>
+  <meta name="description" content="TypeScript SDK installation, client construction, methods, error handling and integration patterns.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html" aria-current="page">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>SDK_GUIDE</span></nav>
+      <article class="prose"><h1>SDK Guide</h1>
+<p><strong>Package:</strong> <code>@rivicq/protocol-sdk</code> v0.2.0-pilot.1
+<strong>Status:</strong> Source-only Controlled Pilot. Not published to npm.
+<strong>License:</strong> MIT</p>
+<h2>1. What the SDK is</h2>
+<p>A small typed client over the <code>/api/v1</code> verification API. It:</p>
+<ul>
+<li>wraps fetch with JSON handling, timeouts and typed responses,</li>
+<li>maps API errors to <code>RivicQApiError</code>,</li>
+<li>exposes every verification endpoint.</li>
+</ul>
+<p>It does <strong>not</strong>:</p>
+<ul>
+<li>generate proofs or credentials (use <code>@rivicq/protocol-core</code>),</li>
+<li>hold private keys,</li>
+<li>authenticate external-service routes when the deployment enables the gate,</li>
+<li>retry automatically.</li>
+</ul>
+<h2>2. Installation in this monorepo</h2>
+<pre><code class="language-bash">npm install
+</code></pre>
+<p>Workspace packages are linked automatically:</p>
+<ul>
+<li><code>@rivicq/protocol-core</code></li>
+<li><code>@rivicq/protocol-sdk</code></li>
+</ul>
+<p>For an external project before npm publication, use a local path or workspace:</p>
+<pre><code class="language-json">{
+  &quot;dependencies&quot;: {
+    &quot;@rivicq/protocol-sdk&quot;: &quot;file:../rivicq-protocol/packages/sdk&quot;,
+    &quot;@rivicq/protocol-core&quot;: &quot;file:../rivicq-protocol/packages/core&quot;
+  }
+}
+</code></pre>
+<p>Both packages export TypeScript source (<code>./src/index.ts</code>) and require a bundler/tsconfig that resolves TypeScript directly.</p>
+<h2>3. Quick start</h2>
+<pre><code class="language-ts">import { RivicQClient, RivicQApiError } from &#39;@rivicq/protocol-sdk&#39;;
+
+const client = new RivicQClient({
+  baseUrl: &#39;https://your-deployment.example&#39;,
+  timeoutMs: 15_000,
+});
+
+const health = await client.getHealth();
+console.log(health.status, health.version);
+
+const protocol = await client.getProtocolInfo();
+for (const algorithm of protocol.algorithms) {
+  console.log(algorithm.id, algorithm.status);
+}
+</code></pre>
+<p><code>baseUrl</code> is required. Trailing slashes are removed. <code>fetchImpl</code> can be supplied for tests or non-standard runtimes.</p>
+<h2>4. Options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>baseUrl</code></td>
+<td>string</td>
+<td>required</td>
+<td>Origin of the deployment</td>
+</tr>
+<tr>
+<td><code>fetchImpl</code></td>
+<td><code>typeof fetch</code></td>
+<td>global <code>fetch</code></td>
+<td>For tests/adapters</td>
+</tr>
+<tr>
+<td><code>apiKey</code></td>
+<td>string</td>
+<td>undefined</td>
+<td>Sent as <code>x-api-key</code>; enforced on eIDAS/TON routes when external-route auth is enabled</td>
+</tr>
+<tr>
+<td><code>timeoutMs</code></td>
+<td>number</td>
+<td>15000</td>
+<td>Aborts the request via <code>AbortController</code></td>
+</tr>
+</tbody></table>
+<h2>5. Methods</h2>
+<h3>5.1 Health and metadata</h3>
+<pre><code class="language-ts">const health = await client.getHealth();
+// { status: &#39;ok&#39;, version, uptimeSeconds, time, checks }
+
+const info = await client.getProtocolInfo();
+// { protocol, version, environment, algorithms[], limitations[] }
+</code></pre>
+<h3>5.2 Knowledge proof verification</h3>
+<pre><code class="language-ts">import { createKnowledgeProof } from &#39;@rivicq/protocol-core&#39;;
+
+const proof = createKnowledgeProof(privateKey, &#39;controlled pilot&#39;);
+const result = await client.verifyKnowledge(publicKey, &#39;controlled pilot&#39;, proof);
+// { valid, reason?, requestId, verificationMs, engine }
+</code></pre>
+<p>The SDK sends <code>{ publicKey, message, proof }</code>. The statement values must match the artifact.</p>
+<h3>5.3 Range proof verification</h3>
+<pre><code class="language-ts">import { createRangeProof } from &#39;@rivicq/protocol-core&#39;;
+
+const proof = createRangeProof({ value: 21, bits: 8, context: &#39;age-check&#39; });
+const result = await client.verifyRange(proof, &#39;age-check&#39;);
+</code></pre>
+<p><code>expectedContext</code> is optional; when supplied, an artifact with a different context fails.</p>
+<h3>5.4 Commitment opening verification</h3>
+<pre><code class="language-ts">const result = await client.verifyCommitment(commitment, value.toString(), blinding);
+</code></pre>
+<p>Reminder: this reveals the value to the verifier. Prefer <code>verifyRange</code> when confidentiality matters.</p>
+<h3>5.5 Merkle</h3>
+<pre><code class="language-ts">const built = await client.buildMerkleTree([&#39;0x1&#39;, &#39;0x2&#39;, &#39;0x3&#39;], 3);
+// { root, depth, leafCount, capacity, requestId }
+
+const ok = await client.verifyMerkleProof({
+  root: built.root,
+  leaf: &#39;0x2&#39;,
+  index: 1,
+  pathElements: [&#39;…&#39;],
+  pathIndices: [0],
+});
+</code></pre>
+<p>Build locally with <code>PoseidonMerkleTree</code> for up to 4096 leaves; the API build endpoint is capped at 256.</p>
+<h3>5.6 Verification challenges</h3>
+<pre><code class="language-ts">const challenge = await client.createChallenge();
+// Build the credential/passport presentation with challenge.nonce.
+const verdict = await client.verifyCredential(presentation, challenge.nonce, challenge.challengeId);
+</code></pre>
+<ul>
+<li><code>createChallenge()</code> calls <code>POST /api/v1/challenges</code>.</li>
+<li><code>verifyCredential(presentation, nonce, challengeId?)</code> and <code>verifyPassport(presentation, nonce, requiredLevel?, challengeId?)</code> accept the optional challenge.</li>
+<li>Challenges expire after five minutes and are consumed on the first attempt. The server store is per instance; use a shared platform service if you need cross-replica replay protection.</li>
+<li>Omitting <code>challengeId</code> preserves the older equality-only nonce check for compatibility.</li>
+</ul>
+<h3>5.7 Demo credentials</h3>
+<pre><code class="language-ts">import { generateKeyPair, keyPairToDidKey } from &#39;@rivicq/protocol-core&#39;;
+
+const holder = generateKeyPair();
+const issued = await client.issueDemoCredential({
+  holderPublicKey: holder.publicKey,
+  holderDid: keyPairToDidKey(holder.publicKey), // optional; must match the key if supplied
+  attributes: [
+    { name: &#39;birthdate&#39;, value: &#39;1990-01-01&#39; },
+    { name: &#39;country&#39;, value: &#39;NL&#39; },
+  ],
+});
+
+// issued.vault is private — keep it client-side.
+</code></pre>
+<pre><code class="language-ts">const result = await client.verifyCredential(presentation, nonce);
+// { valid, disclosed?, issuer?, holderDid?, reason?, requestId, verificationMs, engine }
+</code></pre>
+<p>The presentation must embed the same nonce the verifier supplied. Generate a fresh nonce per verification. Credentials issued by this release include a signed <code>holderDid</code>, and verification rejects a DID that does not resolve to <code>holderPublicKey</code>.</p>
+<h3>5.8 Privacy passports</h3>
+<pre><code class="language-ts">import { generateKeyPair, presentPrivacyPassport } from &#39;@rivicq/protocol-core&#39;;
+
+const holder = generateKeyPair();
+const issued = await client.issueDemoPassport({
+  level: 2,
+  holderPublicKey: holder.publicKey,
+  attributes: [
+    { name: &#39;country&#39;, value: &#39;DE&#39; },
+    { name: &#39;age&#39;, value: &#39;36&#39; },
+    { name: &#39;incomeK&#39;, value: &#39;72&#39; },
+  ],
+  predicateAttributes: [
+    { name: &#39;age&#39;, bits: 8 },
+    { name: &#39;incomeK&#39;, bits: 8 },
+  ],
+});
+// issued.vault is private — keep it client-side.
+
+const presentation = presentPrivacyPassport({
+  passport: issued.passport,
+  vault: issued.vault,
+  holderPrivateKey: holder.privateKey,
+  disclose: [&#39;country&#39;],
+  predicates: [{ claim: &#39;age&#39;, operator: &#39;gte&#39;, threshold: 18 }],
+  nonce,
+});
+
+const result = await client.verifyPassport(presentation, nonce, 2);
+// { valid, level?, levelName?, holderDid?, disclosed?, predicates?, issuers?, reason?, … }
+</code></pre>
+<p>Levels 2 and 3 require predicate attributes. Level 3 additionally requires two issuer attestations and a sealed-claims reference, which <code>issueDemoPassport</code> supplies using the public demo issuers. The API verifies; construction and vault custody stay client-side via core.</p>
+<h3>5.9 Confidential compute (research)</h3>
+<pre><code class="language-ts">import { sealConfidentialPayload } from &#39;@rivicq/protocol-core&#39;;
+
+const key = await client.getConfidentialKey();
+const sealed = await sealConfidentialPayload({
+  payload: { operation: &#39;predicate&#39;, claim: &#39;age&#39;, value: &#39;36&#39;, threshold: &#39;18&#39;, operator: &#39;gte&#39; },
+  recipientPublicKeyJwk: key.enclave.publicKeyJwk,
+  context: key.enclave.acceptedContext,
+  purpose: &#39;sdk-demo&#39;,
+  ttlSeconds: 300,
+});
+
+const evaluation = await client.verifyConfidentialEnvelope(sealed);
+// { valid, verdict, result, receipt, receiptValid, confidential, … }
+
+const receiptCheck = await client.verifyConfidentialReceipt(evaluation.receipt);
+</code></pre>
+<p>This is a local simulation of an Arcium-style threat model, not the Arcium network. Demo deployments use public deterministic enclave keys. Envelope sessions are single-use per instance.</p>
+<h3>5.10 Standards and Web3 observation</h3>
+<pre><code class="language-ts">const standards = await client.getStandards();
+// DID methods, eIDAS configuration state, BSI profile, TON/Notcoin status
+
+const bsi = await client.checkBsi([
+  { algorithm: &#39;AES-256-GCM&#39;, keyBits: 256 },
+  { algorithm: &#39;schnorr-secp256k1-sha256&#39; },
+]);
+// { profile, compliant, findings[], disclaimer, requestId }
+
+const eidas = await client.validateEidas({
+  format: &#39;xades&#39;,
+  document: &#39;&lt;base64&gt;&#39;,
+  signature: &#39;&lt;base64&gt;&#39;,
+});
+// Requires RIVICQ_EIDAS_VALIDATION_URL on the deployment.
+
+const ton = await client.getTonAccount(&#39;EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N&#39;);
+// Read-only account observation; ownershipProven is always false.
+</code></pre>
+<p>These methods are experimental integration surfaces. <code>validateEidas</code> throws <code>RivicQApiError</code> with <code>EIDAS_NOT_CONFIGURED</code> (503) when the deployment has no QTSP endpoint.</p>
+<h2>6. Generating artifacts alongside the SDK</h2>
+<p>The API verifies; core generates. Typical holder flow:</p>
+<pre><code class="language-ts">import {
+  generateKeyPair,
+  createKnowledgeProof,
+  createRangeProof,
+  createPedersenCommitment,
+  PoseidonMerkleTree,
+  issueCredential,
+  createCredentialPresentation,
+} from &#39;@rivicq/protocol-core&#39;;
+
+const keys = generateKeyPair();
+const knowledge = createKnowledgeProof(keys.privateKey, &#39;hello&#39;);
+const range = createRangeProof({ value: 42, bits: 8, context: &#39;demo&#39; });
+const commitment = createPedersenCommitment(1234n);
+
+const tree = PoseidonMerkleTree.fromLeaves([&#39;0x1&#39;, &#39;0x2&#39;]);
+const proof = tree.getProof(1);
+</code></pre>
+<p>Do not send private keys, values, blindings or vaults to the verification API.</p>
+<h2>7. Error handling</h2>
+<pre><code class="language-ts">try {
+  await client.verifyRange(proof, &#39;expected-context&#39;);
+} catch (error) {
+  if (error instanceof RivicQApiError) {
+    console.error(error.status, error.code, error.requestId, error.details);
+    // 400/405/413/422/429/500 are transport/input failures.
+    // A valid=false verdict is NOT an exception: it returns normally.
+  }
+}
+</code></pre>
+<p><code>RivicQApiError</code> fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>status</code></td>
+<td>HTTP status</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>API error code</td>
+</tr>
+<tr>
+<td><code>requestId</code></td>
+<td>Correlation ID</td>
+</tr>
+<tr>
+<td><code>details</code></td>
+<td>Optional schema issues</td>
+</tr>
+</tbody></table>
+<p>A verification failure (<code>valid: false</code>) resolves successfully. Treat it as a normal result, not an exception.</p>
+<h2>8. Timeouts and cancellation</h2>
+<p>The client applies <code>timeoutMs</code> to each call. There is no built-in retry. For production integrations, add bounded retries with backoff for network errors and 5xx, but do not retry 4xx or 429 blindly.</p>
+<p>The SDK does not currently accept an external <code>AbortSignal</code>.</p>
+<h2>9. Runtime requirements</h2>
+<ul>
+<li>Modern runtime with <code>fetch</code> and <code>AbortController</code> (Node 20+, modern browsers, edge runtimes that support Node-compatible fetch).</li>
+<li>TypeScript 5.x recommended.</li>
+<li>Core proof generation requires <code>crypto.getRandomValues</code> and, for ECIES, <code>crypto.subtle</code>.</li>
+</ul>
+<h2>10. Security notes</h2>
+<ul>
+<li>Never put witness material in API requests.</li>
+<li>Treat artifacts as public. They prove statements, not confidentiality.</li>
+<li>A <code>valid: true</code> result is only as meaningful as the issuer allowlist and statement you configure.</li>
+<li>Demo credentials are worthless for identity.</li>
+<li>Pin your deployment’s API origin; do not derive it from untrusted input.</li>
+<li>There is no certificate pinning, request signing or server authentication beyond TLS.</li>
+</ul>
+<h2>11. Versioning</h2>
+<ul>
+<li>SDK version tracks the platform (<code>0.2.0-pilot.1</code>).</li>
+<li>API path is <code>/api/v1</code>.</li>
+<li>No compatibility guarantee is offered before 1.0.</li>
+<li>Source-only distribution means consumers compile the SDK themselves.</li>
+</ul>
+<h2>12. Roadmap for the SDK</h2>
+<ul>
+<li>npm publication with built ESM/CJS and <code>.d.ts</code>.</li>
+<li>External <code>AbortSignal</code> support.</li>
+<li>Configurable retry policy.</li>
+<li>Optional request signing / API keys once authentication exists.</li>
+<li>Higher-level helpers for verifier nonce issuance (requires server state).</li>
+</ul>
+<h2>13. Related documents</h2>
+<ul>
+<li><code>API_REFERENCE.md</code></li>
+<li><code>DEMO_GUIDE.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="API_REFERENCE.html"><span>Previous</span><strong>API reference</strong></a>
+    <a class="next" href="DEMO_GUIDE.html"><span>Next</span><strong>Demo guide</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

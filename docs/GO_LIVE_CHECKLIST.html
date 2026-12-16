@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go-live checklist · RivicQ Protocol</title>
+  <meta name="description" content="What must be true before any production exposure, with current status and blocking items.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html" aria-current="page">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>GO_LIVE_CHECKLIST</span></nav>
+      <article class="prose"><h1>Go-Live Checklist</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Rule:</strong> A checked box requires evidence. Do not check boxes based on intent.</p>
+<h2>1. Controlled-pilot gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+<th>Evidence required</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core cryptography implemented (no mocks)</td>
+<td>✅ Done</td>
+<td><code>packages/core/src/*</code>, <code>SECURITY_REVIEW.md</code></td>
+</tr>
+<tr>
+<td>Negative/tamper tests</td>
+<td>✅ Done</td>
+<td>71 Vitest tests (50 core + 21 web)</td>
+</tr>
+<tr>
+<td>Web typecheck</td>
+<td>✅ Done</td>
+<td><code>npx tsc -p apps/web --noEmit</code></td>
+</tr>
+<tr>
+<td>Full workspace typecheck</td>
+<td>✅ Done</td>
+<td><code>npm run typecheck</code> passes</td>
+</tr>
+<tr>
+<td>Full test run</td>
+<td>✅ Done</td>
+<td><code>npm run test:all</code>, 71 passing</td>
+</tr>
+<tr>
+<td>ESLint</td>
+<td>✅ Done</td>
+<td><code>npm run lint</code> passes (ESLint 10 flat config)</td>
+</tr>
+<tr>
+<td>Production build</td>
+<td>✅ Done</td>
+<td>Next.js 16.5.1, 19 API routes</td>
+</tr>
+<tr>
+<td>Container build</td>
+<td>⏳ Pending</td>
+<td>Docker daemon unavailable; UBI Dockerfile and manifests unbuilt</td>
+</tr>
+<tr>
+<td>Cloudflare Workers build</td>
+<td>✅ Done</td>
+<td><code>npm run cf:build --workspace @rivicq/web</code>, OpenNext 1.20.20</td>
+</tr>
+<tr>
+<td>Cloudflare deployment</td>
+<td>⚠️ Preview</td>
+<td>Development, staging and production Workers deployed to a temporary preview account and smoke-verified 24/24 each; operator account still needs credentials</td>
+</tr>
+<tr>
+<td>DID and holder binding tests</td>
+<td>✅ Done</td>
+<td>did:key positive/tamper and credential binding tests</td>
+</tr>
+<tr>
+<td>eIDAS unconfigured behaviour</td>
+<td>✅ Done</td>
+<td>API returns 503 <code>EIDAS_NOT_CONFIGURED</code></td>
+</tr>
+<tr>
+<td>TON address validation</td>
+<td>✅ Done</td>
+<td>CRC16/base64url/workchain positive and negative tests</td>
+</tr>
+<tr>
+<td>TON live observation</td>
+<td>✅ Tested</td>
+<td>Public Toncenter smoke request returned observed account state</td>
+</tr>
+<tr>
+<td>Notcoin observation</td>
+<td>⏳ Config-gated</td>
+<td>Requires <code>RIVICQ_NOTCOIN_JETTON_MASTER</code></td>
+</tr>
+<tr>
+<td>Docs completeness</td>
+<td>✅ Done</td>
+<td>21 docs synced into <code>public/docs</code> during build</td>
+</tr>
+<tr>
+<td>Benchmarks</td>
+<td>✅ Done</td>
+<td><code>bench:core</code> and <code>bench:browser</code> reports with methodology and limits</td>
+</tr>
+<tr>
+<td>README and licensing</td>
+<td>✅ Done</td>
+<td>Files present; legacy split documented</td>
+</tr>
+<tr>
+<td>CI workflows for Node</td>
+<td>✅ Done</td>
+<td>Node CI, release, promotion, security, manual legacy workflow</td>
+</tr>
+<tr>
+<td>Honesty sweep (no audit/PQ/Groth16 claims)</td>
+<td>✅ Done</td>
+<td>Manual sweep; all hits negative, planned or legacy-labelled</td>
+</tr>
+<tr>
+<td>Container signing/SBOM/provenance</td>
+<td>⚠️ Wired</td>
+<td>Release workflow updated; not executed because no tag can be pushed</td>
+</tr>
+<tr>
+<td>OpenShift manifests</td>
+<td>✅ Verified</td>
+<td><code>kubectl kustomize</code> succeeds for production and staging overlays; not applied</td>
+</tr>
+<tr>
+<td>Cloudflare edge hardening</td>
+<td>⚠️ Dry-run</td>
+<td>Script prints plan; zone settings/WAF not applied</td>
+</tr>
+<tr>
+<td>Commit and push</td>
+<td>⚠️ Blocked</td>
+<td>Local commits pending push; SSH key belongs to an account with unverified email and supplied PAT lacks Contents write permission</td>
+</tr>
+</tbody></table>
+<h2>2. Honesty and content review</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Search for <code>audit</code>, <code>audited</code>, <code>certified</code>, <code>Groth16</code>, <code>post-quantum</code>, <code>quantum-safe</code>, <code>GDPR</code>, <code>eIDAS</code>, <code>BaFin</code>, <code>production-ready</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> Every hit is accurate, negated, or clearly labelled as legacy/planned.</li>
+<li><input checked="" disabled="" type="checkbox"> No fabricated usage, customer or performance metrics.</li>
+<li><input checked="" disabled="" type="checkbox"> Every feature shows implemented/experimental/planned/legacy.</li>
+<li><input checked="" disabled="" type="checkbox"> Demo issuer warning visible in UI, docs and API response.</li>
+<li><input checked="" disabled="" type="checkbox"> Limitations linked from the overview, security page and docs.</li>
+<li><input checked="" disabled="" type="checkbox"> Version shown consistently as <code>0.2.0-pilot.1</code> / <code>v0.2.0-pilot.1</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> Legacy <code>crosschain-hub</code> clearly marked unsupported wherever mentioned.</li>
+<li><input checked="" disabled="" type="checkbox"> No CSPM/EaaS module, copy or asset present.</li>
+</ul>
+<h2>3. Security gate (controlled pilot)</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Strict parsing and canonical checks for points, scalars and field elements.</li>
+<li><input checked="" disabled="" type="checkbox"> Witness boundary: proof verification accepts public artifacts only; confidential envelopes carry an encrypted witness decrypted inside the enclave boundary.</li>
+<li><input checked="" disabled="" type="checkbox"> Body cap and schema bounds.</li>
+<li><input checked="" disabled="" type="checkbox"> Rate limiter with bounded memory; optional Redis/Valkey shared limiter verified against local Redis 8.12.2.</li>
+<li><input checked="" disabled="" type="checkbox"> Structured logs without bodies.</li>
+<li><input checked="" disabled="" type="checkbox"> Security headers including CSP, HSTS, nosniff, frame denial, referrer, permissions, COOP/CORP.</li>
+<li><input checked="" disabled="" type="checkbox"> API-key/OIDC gate for external-service routes; fail-closed when required and unconfigured.</li>
+<li><input checked="" disabled="" type="checkbox"> Auth, rate-limit and challenge lifecycle tests added (21 web tests).</li>
+<li><input checked="" disabled="" type="checkbox"> Issuer allowlist with demo default.</li>
+<li><input checked="" disabled="" type="checkbox"> Nonce binding for credential and passport presentations.</li>
+<li><input checked="" disabled="" type="checkbox"> Optional single-use server challenges; per-instance store limitation documented.</li>
+<li><input checked="" disabled="" type="checkbox"> Passport levels enforce issuer quorum, predicate-commitment binding and distinct claims.</li>
+<li><input checked="" disabled="" type="checkbox"> Sealed envelopes bound to policy, context and digest; single-use enforced per instance.</li>
+<li><input checked="" disabled="" type="checkbox"> Demo enclave and demo passport issuers clearly labelled in UI, docs and API.</li>
+<li><input checked="" disabled="" type="checkbox"> No secrets committed.</li>
+<li><input checked="" disabled="" type="checkbox"> <code>npm audit --omit=dev --audit-level=high</code> reports 0 vulnerabilities.</li>
+<li><input checked="" disabled="" type="checkbox"> Dependency lockfile committed (<code>package-lock.json</code>).</li>
+<li><input disabled="" type="checkbox"> Container scan and image signing executed (workflow wired).</li>
+<li><input checked="" disabled="" type="checkbox"> CSP and HSTS emitted by the application; edge WAF/HSTS settings not applied.</li>
+<li><input checked="" disabled="" type="checkbox"> External-route auth design implemented; core demo remains public pending product decision.</li>
+</ul>
+<h2>4. Production gate (not yet met)</h2>
+<p>Do not describe the product as production-ready until all items are complete:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Independent third-party security audit of core and API.</li>
+<li><input disabled="" type="checkbox"> Audit findings triaged and remediated or accepted in writing.</li>
+<li><input disabled="" type="checkbox"> Authorisation/RBAC and per-key quotas appropriate to the audience; external-route gate exists.</li>
+<li><input disabled="" type="checkbox"> Tenant isolation if multi-customer.</li>
+<li><input disabled="" type="checkbox"> Production issuer onboarding, key custody (HSM/KMS), rotation and revocation.</li>
+<li><input disabled="" type="checkbox"> Credential revocation/expiry policy and implementation.</li>
+<li><input disabled="" type="checkbox"> Shared rate limiting configured in production and trusted-proxy validation completed (implementation verified locally).</li>
+<li><input disabled="" type="checkbox"> WAF/DDoS posture applied; CSP/HSTS are implemented with an inline-script gap.</li>
+<li><input disabled="" type="checkbox"> Persistent, privacy-reviewed audit logging with retention.</li>
+<li><input disabled="" type="checkbox"> Monitoring, alerting, on-call and runbooks.</li>
+<li><input disabled="" type="checkbox"> Incident response and key-compromise procedures.</li>
+<li><input disabled="" type="checkbox"> Backup/restore and data-retention policy (platform logs/configuration).</li>
+<li><input disabled="" type="checkbox"> Load testing at expected concurrency and body sizes.</li>
+<li><input disabled="" type="checkbox"> Browser matrix and accessibility review.</li>
+<li><input disabled="" type="checkbox"> Legal review of licensing, privacy notice and claims.</li>
+<li><input disabled="" type="checkbox"> Staging deployment and rollback rehearsal.</li>
+<li><input disabled="" type="checkbox"> Demo issuance disabled in production.</li>
+<li><input disabled="" type="checkbox"> <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> set to production issuers only.</li>
+<li><input disabled="" type="checkbox"> Demo passport issuance disabled; production passport issuers onboarded, allowed and rotated.</li>
+<li><input disabled="" type="checkbox"> Privacy passport revocation/status policy defined and implemented.</li>
+<li><input disabled="" type="checkbox"> <code>RIVICQ_ENCLAVE_PRIVATE_JWK</code> and <code>RIVICQ_ENCLAVE_SIGNING_KEY</code> set to operator-custodied keys, or the confidential routes disabled.</li>
+<li><input disabled="" type="checkbox"> Shared replay store for sealed envelope sessions deployed (current cache is per instance).</li>
+<li><input disabled="" type="checkbox"> eIDAS QTSP contract, trust anchors, credentials and legal interpretation in place before enabling the connector.</li>
+<li><input disabled="" type="checkbox"> TON ownership-proof flow added and reviewed before any value-bearing action; read-only observation alone is insufficient.</li>
+<li><input disabled="" type="checkbox"> Cloudflare edge rate limiting/WAF configured if deployed on Workers; Redis is not used on Workers.</li>
+<li><input disabled="" type="checkbox"> DID hosting/resolution policy defined if did:web documents are advertised.</li>
+</ul>
+<h2>5. Deployment verification (when executed)</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>GET /api/v1/health</code> returns <code>status: ok</code>.</li>
+<li><input disabled="" type="checkbox"> <code>GET /api/v1/protocol</code> reports correct versions and limitations.</li>
+<li><input disabled="" type="checkbox"> <code>verificationMs</code> present on verify responses.</li>
+<li><input disabled="" type="checkbox"> <code>x-request-id</code> present on all responses.</li>
+<li><input disabled="" type="checkbox"> <code>cache-control: no-store</code> on API responses.</li>
+<li><input disabled="" type="checkbox"> 405 includes <code>allow</code>.</li>
+<li><input disabled="" type="checkbox"> 413 triggers above 96 KiB.</li>
+<li><input disabled="" type="checkbox"> 422 includes bounded <code>details</code>.</li>
+<li><input disabled="" type="checkbox"> 429 includes <code>retry-after</code>.</li>
+<li><input disabled="" type="checkbox"> Malformed JSON returns <code>INVALID_JSON</code>.</li>
+<li><input disabled="" type="checkbox"> Tampered proof returns <code>valid: false</code>.</li>
+<li><input disabled="" type="checkbox"> Docs pages render with synced Markdown.</li>
+<li><input disabled="" type="checkbox"> <code>GET /api/v1/standards</code> reports expected configuration, auth and rate-limit backend state.</li>
+<li><input disabled="" type="checkbox"> <code>POST /api/v1/standards/bsi/check</code> returns findings and disclaimer.</li>
+<li><input disabled="" type="checkbox"> eIDAS route returns 503 when unconfigured, and a marked external response when configured.</li>
+<li><input disabled="" type="checkbox"> External-service routes return 401 without credentials and 200 with a valid API key/Keycloak token when the gate is enabled.</li>
+<li><input disabled="" type="checkbox"> TON route accepts a valid address, rejects a bad checksum and reports <code>ownershipProven: false</code>.</li>
+<li><input disabled="" type="checkbox"> No secrets in client bundles or logs.</li>
+<li><input disabled="" type="checkbox"> Demo issuance blocked or gated as intended.</li>
+<li><input disabled="" type="checkbox"> Trusted proxy overwrites forwarding headers.</li>
+<li><input disabled="" type="checkbox"> TLS chain valid; CSP/HSTS headers present.</li>
+<li><input disabled="" type="checkbox"> Shared limiter returns 429 after the configured burst.</li>
+<li><input disabled="" type="checkbox"> Rollback to previous image succeeds.</li>
+</ul>
+<p>Smoke evidence (2026-12-14): 24/24 checks passed against the local production server and against the deployed development, staging and production Workers on the temporary Cloudflare preview account. Covered: health, protocol, standards, eIDAS 503, malformed JSON, 413, 422 details, 405 with <code>allow</code>, tampered presentation <code>valid: false</code>, demo issuance warning header, CSP/HSTS/nosniff/frame headers, docs rendering and TON bad-address rejection. The 429 with <code>retry-after</code> path was verified on the local server with <code>RIVICQ_RATE_LIMIT_PER_MINUTE=10</code>. External-route 401 enforcement, live TON observation, shared Redis limiter, TLS/custom domain and rollback were not re-run in this pass.</p>
+<h2>6. Commands to run</h2>
+<pre><code class="language-bash">npm ci
+npm run typecheck
+npm run test:all
+npm run lint
+npm run build
+docker build -t rivicq-protocol:0.2.0-pilot.1 .
+</code></pre>
+<p>Suggested content sweep:</p>
+<pre><code class="language-bash">grep -RniE &quot;audit(ed)?|certified|groth16|post-quantum|quantum-safe|baFin|eidas|production-ready&quot; \
+  README.md docs apps/web/src packages --include=&#39;*.md&#39; --include=&#39;*.ts&#39; --include=&#39;*.tsx&#39;
+</code></pre>
+<p>Inspect every hit. Negations are fine; unsupported positive claims are not.</p>
+<h2>7. Known blockers at this release</h2>
+<table>
+<thead>
+<tr>
+<th>Blocker</th>
+<th>Impact</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No third-party audit</td>
+<td>Cannot claim audited or production trust</td>
+<td>Security</td>
+</tr>
+<tr>
+<td>No RBAC/tenant isolation</td>
+<td>External routes can be gated; core demo API is public</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td>No revocation</td>
+<td>Stale credentials and passports remain valid</td>
+<td>Protocol</td>
+</tr>
+<tr>
+<td>No persistence</td>
+<td>No audit trail or shared replay store</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td>Per-instance envelope replay cache</td>
+<td>Replay protection not consistent across replicas</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td>Confidential compute is a local simulation</td>
+<td>No hardware enclave, MPC cluster or attestation</td>
+<td>Protocol</td>
+</tr>
+<tr>
+<td>GitHub account email unverified (SSH key rejected on push)</td>
+<td>Release not yet published</td>
+<td>Account owner</td>
+</tr>
+<tr>
+<td>No staging/prod credentials supplied in this session</td>
+<td>Deployment not executed</td>
+<td>Operations</td>
+</tr>
+<tr>
+<td>No production issuer</td>
+<td>Only demo credentials exist</td>
+<td>Identity</td>
+</tr>
+<tr>
+<td>OIDC/Keycloak/OpenShift/Cloudflare not live-tested</td>
+<td>Edge and cluster controls unverified</td>
+<td>Platform</td>
+</tr>
+</tbody></table>
+<h2>8. Sign-off</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Name</th>
+<th>Decision</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Engineering</td>
+<td>—</td>
+<td>Pending release verification</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>—</td>
+<td>Pending audit</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>—</td>
+<td>Pending</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>—</td>
+<td>Pending licensing review</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>This table must not be filled with placeholder approvals. Leave blank until real sign-off occurs.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PROTOCOL_DEPLOYMENT.html"><span>Previous</span><strong>Deployment guide</strong></a>
+    <a class="next" href="PRODUCT_ROADMAP.html"><span>Next</span><strong>Product roadmap</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release notes · RivicQ Protocol</title>
+  <meta name="description" content="v0.2.0-pilot.1 controlled pilot contents, changes, known issues and legacy version history.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html" aria-current="page">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>RELEASE_NOTES</span></nav>
+      <article class="prose"><h1>Release Notes — v0.2.0-pilot.1</h1>
+<p><strong>Date:</strong> 2026-12-15
+<strong>Platform version:</strong> 0.2.0-pilot.1
+<strong>Stage:</strong> Controlled Pilot
+<strong>License:</strong> MIT (new platform); legacy <code>crosschain-hub/</code> remains enterprise-licensed</p>
+<h2>1. Summary</h2>
+<p>This controlled pilot turns the v0.1 verification surface into a guided evaluation workspace. It adds a redesigned application shell, guided credential and Privacy Passport workflows, an in-memory session wallet, reproducible benchmark evidence, optional single-use server verification challenges, and a rewritten product overview.</p>
+<p><strong>This remains a pre-release.</strong> No independent third-party audit has been completed. Demo issuers are public, session wallets are memory-only, verification challenges are per-instance, and confidential compute is a local research simulation. Do not rely on this release for production trust decisions.</p>
+<h2>2. Highlights</h2>
+<ul>
+<li>Redesigned application shell with 15-item core navigation, secondary navigation, mobile drawer, theme toggle, footer and explicit controlled-pilot labels.</li>
+<li>Light, dark and system theme preferences plus reduced-motion support; preferences are local to the browser.</li>
+<li>Rewritten homepage covering capabilities, Privacy Passport workflow, use cases, developer surface, trust boundaries, live status and proof-system evidence.</li>
+<li>Eight-step guided Privacy Passport workflow with four scenarios, privacy preview, issuer issuance, minimal disclosure, predicates, nonce-bound presentation, structural preflight checks and a separate authoritative verifier verdict.</li>
+<li>Credential Manager with five templates, editable attributes, session wallet, public credential/vault downloads and links into selective disclosure.</li>
+<li>Selective Disclosure workspace with explicit disclosed/hidden preview, verifier presets, local/API verification and tamper controls.</li>
+<li>In-memory session wallet for holder keys, credentials and vaults. It is intentionally not persisted to localStorage, cookies, IndexedDB or the server.</li>
+<li>New <code>/credentials</code>, <code>/disclosure</code>, <code>/use-cases</code>, <code>/benchmarks</code> and <code>/settings</code> routes.</li>
+<li>Committed Node core microbenchmark report and real-browser benchmark harness with methodology, environment and interpretation limits on <code>/benchmarks</code>.</li>
+<li><code>POST /api/v1/challenges</code> issues single-use nonces; credential and passport verification accept an optional <code>challengeId</code>. Unknown, expired, wrong-purpose, mismatched and reused challenges return <code>409 CHALLENGE_INVALID</code>.</li>
+<li>Theme-aware UI primitives, readable light-theme overrides, consistent focus/error/success states and reduced-motion handling.</li>
+<li>Version surfaces updated to <code>v0.2.0-pilot.1</code>; algorithm and artifact versions remain independent.</li>
+</ul>
+<h2>3. Product surface changes</h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>Rewritten controlled-pilot overview with capability status, workflows, use cases and evidence</td>
+</tr>
+<tr>
+<td><code>/credentials</code></td>
+<td>New Credential Manager</td>
+</tr>
+<tr>
+<td><code>/disclosure</code></td>
+<td>New selective-disclosure workspace</td>
+</tr>
+<tr>
+<td><code>/use-cases</code></td>
+<td>New seven-workflow evidence catalogue</td>
+</tr>
+<tr>
+<td><code>/benchmarks</code></td>
+<td>New benchmark evidence page and browser harness</td>
+</tr>
+<tr>
+<td><code>/settings</code></td>
+<td>New local preferences, storage inventory and wallet controls</td>
+</tr>
+<tr>
+<td><code>/passport</code></td>
+<td>Rewritten eight-step guided workflow</td>
+</tr>
+<tr>
+<td><code>/identity</code></td>
+<td>Rebuilt around the in-memory session wallet and API challenge support</td>
+</tr>
+<tr>
+<td>All routes</td>
+<td>New application shell, navigation, theme and reduced-motion support</td>
+</tr>
+</tbody></table>
+<p>Existing routes remain available, including <code>/studio</code>, <code>/explorer</code>, <code>/merkle</code>, <code>/confidential</code>, <code>/standards</code>, <code>/demo</code>, <code>/playground</code>, <code>/developers</code>, <code>/docs</code>, <code>/api</code>, <code>/security</code>, <code>/account</code> and <code>/legal</code>.</p>
+<h2>4. API v1</h2>
+<p>The v1 path remains stable. Additions:</p>
+<ul>
+<li><code>POST /api/v1/challenges</code></li>
+<li>Optional <code>challengeId</code> on <code>POST /api/v1/credentials/verify</code> and <code>POST /api/v1/passport/verify</code></li>
+<li><code>409 CHALLENGE_INVALID</code> error code</li>
+</ul>
+<p>Existing request shapes remain valid. The new endpoint and field are additive.</p>
+<p>Endpoint list:</p>
+<ul>
+<li><code>GET /api/v1/health</code></li>
+<li><code>GET /api/v1/protocol</code></li>
+<li><code>POST /api/v1/verify/knowledge</code></li>
+<li><code>POST /api/v1/verify/range</code></li>
+<li><code>POST /api/v1/commitments/verify</code></li>
+<li><code>POST /api/v1/merkle/build</code></li>
+<li><code>POST /api/v1/merkle/verify</code></li>
+<li><code>POST /api/v1/credentials/issue-demo</code></li>
+<li><code>POST /api/v1/credentials/verify</code></li>
+<li><code>POST /api/v1/passport/issue-demo</code></li>
+<li><code>POST /api/v1/passport/verify</code></li>
+<li><code>POST /api/v1/challenges</code></li>
+<li><code>GET /api/v1/confidential/key</code></li>
+<li><code>POST /api/v1/confidential/verify</code></li>
+<li><code>POST /api/v1/confidential/receipt/verify</code></li>
+<li><code>GET /api/v1/standards</code></li>
+<li><code>POST /api/v1/standards/bsi/check</code></li>
+<li><code>POST /api/v1/standards/eidas/validate</code></li>
+<li><code>GET /api/v1/web3/ton/account</code></li>
+</ul>
+<p>Characteristics:</p>
+<ul>
+<li>Core demo and verification endpoints remain public; eIDAS and TON can require API-key/OIDC auth.</li>
+<li>96 KiB body cap, 60 requests/minute default per client key, structured witness-safe logs and consistent request IDs.</li>
+<li>Single-use challenges are held in per-instance memory for five minutes and are consumed on the first verification attempt, including failures.</li>
+<li>The challenge store is not shared across replicas or restarts. Require a shared store or sticky routing before relying on challenge freshness at scale.</li>
+</ul>
+<h2>5. Benchmarks</h2>
+<ul>
+<li><code>npm run bench:core</code> runs the Node core microbenchmark suite and writes <code>benchmarks/reports/latest.{json,md}</code>.</li>
+<li><code>npm run build &amp;&amp; npm run bench:browser</code> drives headless Chrome through the production <code>/benchmarks</code> page and writes <code>benchmarks/reports/browser-latest.{json,md}</code>.</li>
+<li>Reports include the runtime, CPU, sample counts, warm-up policy, timing clock, git commit and explicit limitations.</li>
+<li>Benchmarks are single-machine runtime evidence. They are not a security proof, SLA, capacity guarantee or production throughput measurement.</li>
+<li>Browser timings are interactive client-side measurements and vary with device, power state and background load.</li>
+</ul>
+<h2>6. Verification evidence</h2>
+<p>Local checks for this controlled pilot:</p>
+<pre><code class="language-bash">npm run typecheck
+npm run test:all
+npm run lint
+npm run build
+npm run bench:core
+npm run bench:browser
+node scripts/build-github-pages.mjs
+</code></pre>
+<p>Automated tests cover core cryptography and negative paths, web auth/rate limiting, challenge lifecycle, passport preflight checks and documentation links. Reports from the benchmark commands are committed as evidence. No independent audit, penetration test, formal verification or accessibility certification is claimed.</p>
+<h2>7. Security posture</h2>
+<ul>
+<li>Witnesses remain client-side for proof and credential flows; verification endpoints accept public artifacts.</li>
+<li>Demo issuance is the one endpoint that returns private vault material; it is clearly labelled and uses a public deterministic key.</li>
+<li>Credential and passport verification enforce issuer allowlists and nonce binding.</li>
+<li>Single-use server challenges add replay resistance when verifiers opt in; they are per-instance and do not replace a shared replay service.</li>
+<li>Session wallet material is memory-only and disappears on refresh. It is not secure memory and cannot be reliably zeroized.</li>
+<li>External-service routes have an optional API-key/OIDC gate; core demo endpoints remain public. No RBAC or tenant isolation.</li>
+<li>CSP/HSTS and related headers are emitted in production; CSP still allows inline scripts (documented residual risk).</li>
+<li>No post-quantum claim, no Groth16 claim, no production issuer lifecycle and no revocation.</li>
+</ul>
+<p>Read <code>SECURITY_MODEL.md</code>, <code>THREAT_MODEL.md</code> and <code>KNOWN_LIMITATIONS.md</code> before integrating.</p>
+<h2>8. Known issues</h2>
+<ul>
+<li>No independent third-party audit or formal verification.</li>
+<li>Demo issuers are public; anyone can mint demo credentials and passports.</li>
+<li>Challenge and confidential-envelope replay stores are per-instance memory; multi-replica deployments need a shared store.</li>
+<li>Session wallet is in-memory only and is not hardware-backed secure storage.</li>
+<li>No persistence, revocation, production issuer onboarding, RBAC or tenant isolation.</li>
+<li>Browser benchmarks are local runtime samples, not fleet capacity measurements.</li>
+<li>CSP allows inline scripts; no WAF/DDoS rules are applied by the repository.</li>
+<li>Cloudflare and OpenShift artifacts are not provisioned or live-tested from this repository.</li>
+<li>The legacy <code>crosschain-hub/</code> prototype remains present, unsupported and unsafe to deploy.</li>
+</ul>
+<h2>9. Previous release — v0.1.0-rc.1</h2>
+<p>v0.1.0-rc.1 introduced the standalone platform: real Schnorr, Pedersen/CDS94 range proofs, Poseidon Merkle trees, ECIES, selective-disclosure credentials, experimental Privacy Passport and Arcium-style confidential compute, the stateless <code>/api/v1</code> surface, documentation, internal review and deployment manifests. See the v0.1.0-rc.1 release history in Git for its full change list.</p>
+<h2>10. Licensing and support</h2>
+<ul>
+<li>New platform: MIT (<code>LICENSE</code>).</li>
+<li>Legacy prototype: enterprise terms (<code>LICENSE-ENTERPRISE</code>).</li>
+<li>Third-party notices: <code>LICENSE-NOTICE</code>.</li>
+<li>The RivicQ name and logo remain trademarks of RivicQ Inc.; no trademark licence is granted.</li>
+<li>Security reports: <code>security@rivicq.com</code> or GitHub private vulnerability reporting.</li>
+<li>General and licensing: <code>rivicq.com</code>.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PRODUCT_ROADMAP.html"><span>Previous</span><strong>Product roadmap</strong></a>
+    
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

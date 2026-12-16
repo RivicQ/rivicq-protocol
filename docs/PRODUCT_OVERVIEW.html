@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product overview · RivicQ Protocol</title>
+  <meta name="description" content="What RivicQ Protocol is, who it is for, what works today and what is explicitly out of scope.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html" aria-current="page">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>PRODUCT_OVERVIEW</span></nav>
+      <article class="prose"><h1>RivicQ Protocol — Product Overview</h1>
+<p><strong>Version:</strong> 0.2.0-pilot.1 (controlled pilot)
+<strong>Status:</strong> Not independently audited. Evaluation and integration release.
+<strong>Repository:</strong> <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">https://github.com/RivicQ/rivicq-protocol</a>
+<strong>Product URL:</strong> this deployment.</p>
+<h2>What this product is</h2>
+<p>RivicQ Protocol is a privacy-preserving verification platform. It lets a holder construct a cryptographic artifact that proves a <strong>precisely scoped statement</strong> — knowledge of a key, inclusion of a value in a set, a number inside a range, or a signature over a selectively disclosed credential — and lets an independent verifier check that artifact without receiving the private witness.</p>
+<p>The repository ships:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Package / path</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cryptographic protocol core</td>
+<td><code>packages/core</code> (<code>@rivicq/protocol-core</code>)</td>
+<td>Implemented, tested</td>
+</tr>
+<tr>
+<td>Web product</td>
+<td><code>apps/web</code> (<code>@rivicq/web</code>)</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Verification API v1</td>
+<td><code>apps/web/src/app/api/v1</code></td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>TypeScript SDK</td>
+<td><code>packages/sdk</code> (<code>@rivicq/protocol-sdk</code>)</td>
+<td>Experimental, source-only</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td><code>docs/</code> and <code>/docs</code></td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Benchmarks</td>
+<td><code>benchmarks/</code> and <code>/benchmarks</code></td>
+<td>Implemented, local evidence</td>
+</tr>
+<tr>
+<td>Legacy prototype</td>
+<td><code>crosschain-hub/</code></td>
+<td>Legacy, not verified, not deployed</td>
+</tr>
+</tbody></table>
+<h2>What works today</h2>
+<ul>
+<li><strong>Schnorr proof of knowledge</strong> over secp256k1 with SHA-256 Fiat–Shamir. Proves possession of the private key behind a stated public key for a stated message.</li>
+<li><strong>Pedersen range proof</strong> using bit decomposition and CDS94 OR proofs, for 1–16 bit ranges. Proves that a commitment opens to a value in <code>[0, 2^bits)</code>.</li>
+<li><strong>Pedersen commitments</strong> over secp256k1 with an independently derived H generator, plus Poseidon commitments over BN254.</li>
+<li><strong>Poseidon Merkle trees</strong> over BN254 with inclusion proofs, tree visualisation, and tamper rejection.</li>
+<li><strong>Selective-disclosure credentials</strong> with demo issuance, Merkleized attributes, ECDSA issuer signatures, a nonce-bound Schnorr holder proof and did:key holder binding.</li>
+<li><strong>Experimental Privacy Passport</strong> with levels 0–3, issuer attestations over a Merkleized claims root, issuer-bound range predicates, multi-issuer quorum and sealed-claims references.</li>
+<li><strong>Experimental Arcium-style confidential compute</strong>: ECIES sealed envelopes, in-process predicate evaluation, signed execution receipts and Feldman VSS threshold shares. Local research simulation only.</li>
+<li><strong>ECIES envelope encryption</strong> using P-256 ECDH, HKDF-SHA-256 and AES-256-GCM via WebCrypto.</li>
+<li><strong>Versioned verification API</strong> with schema validation, body limits, configurable shared or per-instance rate limiting, request IDs, witness-safe logging and optional single-use verification challenges.</li>
+<li><strong>Deployment hardening</strong>: CSP/HSTS, optional API-key/OIDC gate, Redis/Valkey shared limits, UBI/OpenShift manifests, Vault/ESO, OSSM mTLS, cosign/SBOM/provenance and Cloudflare edge controls.</li>
+<li><strong>A standards and Web3 interop surface</strong>: did:key and DID documents, a configurable external eIDAS/QTSP connector, BSI TR-02102 algorithm mapping, and read-only TON/Notcoin observation.</li>
+<li><strong>A guided controlled-pilot experience</strong>: redesigned shell, light/dark/system themes, reduced motion, homepage, use-case catalogue, Credential Manager, Selective Disclosure workspace, eight-step Privacy Passport workflow, settings and benchmark evidence, alongside Proof Studio, verification explorer, Merkle explorer, Arcium Lab, standards, guided demo, developer portal, API playground, security centre, documentation and licensing.</li>
+<li><strong>In-memory session wallet</strong> for holder keys, credentials and vaults. It is intentionally ephemeral and never persisted to browser storage or the server.</li>
+<li><strong>Reproducible benchmarks</strong> for the Node core and a real browser harness, with committed reports, environment metadata and explicit interpretation limits.</li>
+</ul>
+<p>Everything marked implemented above executes real algorithms, not placeholders. Negative paths are covered by tests and by tamper controls in the UI.</p>
+<h2>What this product is not</h2>
+<ul>
+<li><strong>Not audited.</strong> No independent third-party security audit has been completed. Internal review and automated tests are not a substitute.</li>
+<li><strong>Not post-quantum.</strong> secp256k1 and P-256 are classical elliptic curves. The “quantum era” framing in RivicQ communications is a roadmap position, not a property of this release.</li>
+<li><strong>Not Groth16.</strong> There is no zk-SNARK circuit proving, no trusted setup and no on-chain verifier in this release.</li>
+<li><strong>Not an identity authority.</strong> Credential and passport demos use public deterministic issuer keys. Anyone can mint demo artifacts. They demonstrate selective disclosure and leveled predicates, not KYC or eIDAS compliance. DID binding identifies a key, not a legal person.</li>
+<li><strong>Not the Arcium network.</strong> The confidential-compute module is a local simulation with no MPC cluster, hardware enclave or third-party attestation; demo enclave keys are public.</li>
+<li><strong>Not an eIDAS certification, TON custodian or payment processor.</strong> eIDAS results come only from a configured QTSP; TON is read-only observation.</li>
+<li><strong>Not a production key-management system.</strong> No HSM, revocation, issuer registry, RBAC or tenant isolation exists; external-service routes can require API-key/OIDC auth, but the core demo API is public.</li>
+<li><strong>Not the legacy prototype.</strong> <code>crosschain-hub/</code> contains simulated proofs and placeholder verification. It is retained for historical reference only.</li>
+</ul>
+<h2>Who it is for</h2>
+<ul>
+<li><strong>Protocol engineers</strong> evaluating Schnorr, Pedersen range proofs, Poseidon Merkle commitments and selective disclosure in a readable TypeScript implementation.</li>
+<li><strong>Application teams</strong> that want an independent verification endpoint and a witness-local generation flow they can inspect end to end.</li>
+<li><strong>Security reviewers</strong> who need explicit assumptions, negative tests and an honest limitations list.</li>
+<li><strong>Technical stakeholders</strong> who prefer live artifacts over architecture slideware.</li>
+</ul>
+<p>Typical evaluation questions this product supports:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Where to start</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What does the system actually implement?</td>
+<td><code>/architecture</code>, <code>/security</code>, <code>FEATURE_IMPLEMENTATION_MATRIX.md</code></td>
+</tr>
+<tr>
+<td>Can I see a real proof and verify it myself?</td>
+<td><code>/studio</code>, <code>/explorer</code></td>
+</tr>
+<tr>
+<td>How are credentials selectively disclosed?</td>
+<td><code>/credentials</code>, <code>/disclosure</code>, <code>/identity</code></td>
+</tr>
+<tr>
+<td>How do leveled passports and bound predicates work?</td>
+<td><code>/passport</code>, <code>PRIVACY_PASSPORT.md</code></td>
+</tr>
+<tr>
+<td>How does verification bind a fresh server nonce?</td>
+<td><code>/identity</code>, <code>/passport</code>, <code>API_REFERENCE.md</code></td>
+</tr>
+<tr>
+<td>What runtime evidence exists?</td>
+<td><code>/benchmarks</code>, <code>benchmarks/README.md</code></td>
+</tr>
+<tr>
+<td>Which workflows are implemented, experimental or planned?</td>
+<td><code>/use-cases</code></td>
+</tr>
+<tr>
+<td>What does the confidential-compute simulation do?</td>
+<td><code>/confidential</code>, <code>ARCIUM_CONFIDENTIAL_COMPUTE.md</code></td>
+</tr>
+<tr>
+<td>How does a Merkle inclusion proof behave under tampering?</td>
+<td><code>/merkle</code></td>
+</tr>
+<tr>
+<td>Can I call the API without reading the SDK?</td>
+<td><code>/playground</code></td>
+</tr>
+<tr>
+<td>What is missing before production?</td>
+<td><code>GO_LIVE_CHECKLIST.md</code>, <code>KNOWN_LIMITATIONS.md</code></td>
+</tr>
+</tbody></table>
+<h2>Core design principles</h2>
+<ol>
+<li><strong>Witness locality.</strong> Private keys, values, blindings and credential vaults are created and used in the browser. The proof-verification API accepts only public artifacts. The experimental confidential-compute route accepts a witness only inside an encrypted envelope addressed to the enclave key; the decrypted witness is not returned or logged.</li>
+<li><strong>Independent verification.</strong> The verifier does not trust a frontend-generated “valid” flag. It re-parses encodings, recomputes challenges and checks the algebraic equations.</li>
+<li><strong>Explicit status.</strong> Every capability is labelled implemented, experimental, planned or legacy. Status is defensible against the code.</li>
+<li><strong>No fabricated metrics.</strong> The product does not publish invented usage, latency, certification or customer numbers. Runtime values shown in the UI are measured per request.</li>
+<li><strong>Bounded claims.</strong> Proofs are about statements and assumptions, not real-world truth. The UI and documentation repeat this where it matters.</li>
+</ol>
+<h2>System in one diagram</h2>
+<pre><code>Holder browser                          Independent verifier
+┌──────────────────────────┐            ┌──────────────────────────┐
+│ private witness          │            │ API v1                   │
+│ key / value / vault      │            │ schema + rate limit      │
+│        │                 │            │        │                 │
+│        ▼                 │  public    │        ▼                 │
+│ protocol core            │  artifact  │ protocol core            │
+│ generate + self-verify   │ ─────────► │ strict verify            │
+└──────────────────────────┘            └──────────────────────────┘
+        witness never sent                    verdict + requestId
+</code></pre>
+<p>For the research confidential-compute flow, the witness is encrypted to the enclave key before transmission and decrypted only inside the enclave boundary.</p>
+<h2>Repository layout</h2>
+<pre><code>apps/web                 Next.js product, API routes, documentation UI
+packages/core            protocol engine and tests
+packages/sdk             typed API client (source-only)
+docs/                    audit, architecture, security, API, deployment
+benchmarks/              core and browser benchmark harnesses and reports
+crosschain-hub/          legacy prototype — do not deploy
+helm/, terraform/        legacy infrastructure — not part of this product
+</code></pre>
+<h2>Getting started</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">npm install
+npm run dev        # web app at http://localhost:3000
+npm test           # protocol core test suite
+npm run typecheck  # all workspaces
+npm run build      # production build (syncs docs first)
+npm run bench:core # core benchmark report
+npm run test:all   # all workspace tests
+</code></pre>
+<p>The product has no required environment variables for local demo use. <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> can add trusted credential and passport issuer public keys (comma-separated); otherwise the public demo issuer is trusted for credentials and both public demo issuers for passports. Optional confidential-compute variables: <code>RIVICQ_ENCLAVE_PRIVATE_JWK</code>, <code>RIVICQ_ENCLAVE_SIGNING_KEY</code>. Optional standards variables: <code>RIVICQ_EIDAS_VALIDATION_URL</code>, <code>RIVICQ_EIDAS_API_KEY</code>, <code>RIVICQ_TON_API_URL</code>, <code>RIVICQ_TON_API_KEY</code>, <code>RIVICQ_NOTCOIN_JETTON_MASTER</code>. Optional hardening variables: <code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL</code>, <code>RIVICQ_API_KEYS</code>, <code>RIVICQ_OIDC_*</code>, <code>RIVICQ_REDIS_URL</code>, <code>RIVICQ_RATE_LIMIT_PER_MINUTE</code>.</p>
+<h2>Release posture</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>v0.2.0-pilot.1 status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cryptographic implementation</td>
+<td>Implemented and tested for scoped statements</td>
+</tr>
+<tr>
+<td>External audit</td>
+<td>None</td>
+</tr>
+<tr>
+<td>External-route authentication</td>
+<td>Optional API key/OIDC; core demo API public</td>
+</tr>
+<tr>
+<td>Demo issuer</td>
+<td>Public by design</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>In-memory or optional shared Redis/Valkey</td>
+</tr>
+<tr>
+<td>Verification challenges</td>
+<td>Single-use server nonces; per-instance memory only</td>
+</tr>
+<tr>
+<td>Session wallet</td>
+<td>In-memory only; not persisted, not secure hardware storage</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>None in the application</td>
+</tr>
+<tr>
+<td>Licensing</td>
+<td>MIT for new platform; legacy enterprise terms for <code>crosschain-hub</code></td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Container, Cloudflare and UBI/OpenShift bundles documented; staging/production not provisioned by this repository</td>
+</tr>
+</tbody></table>
+<h2>Licensing summary</h2>
+<p>The new platform (<code>apps/web</code>, <code>packages/core</code>, <code>packages/sdk</code>, documentation and root configuration) is MIT licensed. The legacy <code>crosschain-hub/</code> prototype remains under proprietary legacy terms. See <code>LICENSE</code>, <code>LICENSE-ENTERPRISE</code>, <code>LICENSE-NOTICE</code> and <code>/legal</code>.</p>
+<h2>Contact</h2>
+<ul>
+<li>Security reports: <code>security@rivicq.com</code></li>
+<li>Licensing: <code>legal@rivicq.com</code></li>
+<li>General: <a href="https://rivicq.com" target="_blank" rel="noreferrer">https://rivicq.com</a></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <span></span>
+    <a class="next" href="ZKP_CORE_IDEA.html"><span>Next</span><strong>Zero-knowledge, explained simply</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

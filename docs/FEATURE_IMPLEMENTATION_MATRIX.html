@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature implementation matrix · RivicQ Protocol</title>
+  <meta name="description" content="Every claimed capability mapped to code, API, tests and status: implemented, experimental, planned or legacy.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html" aria-current="page">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>FEATURE_IMPLEMENTATION_MATRIX</span></nav>
+      <article class="prose"><h1>Feature Implementation Matrix</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Legend:</strong> Implemented = real, exercised code; Experimental = implemented but not recommended for production reliance; Planned = not built; Legacy = old prototype, unsupported.</p>
+<h2>1. Protocol capabilities</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Core</th>
+<th>API v1</th>
+<th>Web UI</th>
+<th>SDK</th>
+<th>Tests</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Schnorr knowledge proof</td>
+<td>Yes</td>
+<td><code>/verify/knowledge</code></td>
+<td>Proof Studio</td>
+<td><code>verifyKnowledge</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>secp256k1, SHA-256 Fiat–Shamir</td>
+</tr>
+<tr>
+<td>Pedersen commitment</td>
+<td>Yes</td>
+<td><code>/commitments/verify</code></td>
+<td>Proof Studio</td>
+<td><code>verifyCommitment</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>Opening verification reveals the value</td>
+</tr>
+<tr>
+<td>Pedersen range proof</td>
+<td>Yes</td>
+<td><code>/verify/range</code></td>
+<td>Proof Studio</td>
+<td><code>verifyRange</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>1–16 bits, CDS94 OR proofs</td>
+</tr>
+<tr>
+<td>Poseidon Merkle build</td>
+<td>Yes</td>
+<td><code>/merkle/build</code></td>
+<td>Merkle Workbench</td>
+<td><code>buildMerkleTree</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>BN254; API build cap 256 leaves</td>
+</tr>
+<tr>
+<td>Poseidon Merkle inclusion</td>
+<td>Yes</td>
+<td><code>/merkle/verify</code></td>
+<td>Merkle Workbench</td>
+<td><code>verifyMerkleProof</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>Path/index consistency enforced</td>
+</tr>
+<tr>
+<td>Demo credential issuance</td>
+<td>Yes</td>
+<td><code>/credentials/issue-demo</code></td>
+<td>Identity Workbench</td>
+<td><code>issueDemoCredential</code></td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Public deterministic issuer</td>
+</tr>
+<tr>
+<td>Selective disclosure presentation</td>
+<td>Yes</td>
+<td>— (local)</td>
+<td>Identity Workbench</td>
+<td>—</td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Constructed in the holder client</td>
+</tr>
+<tr>
+<td>Credential presentation verification</td>
+<td>Yes</td>
+<td><code>/credentials/verify</code></td>
+<td>Identity Workbench</td>
+<td><code>verifyCredential</code></td>
+<td>Positive + tamper</td>
+<td>Experimental</td>
+<td>Issuer allowlist + nonce binding</td>
+</tr>
+<tr>
+<td>Privacy passport issuance (L0–L3)</td>
+<td>Yes</td>
+<td><code>/passport/issue-demo</code></td>
+<td>Passport Workbench</td>
+<td><code>issueDemoPassport</code></td>
+<td>Level + policy tests</td>
+<td>Experimental</td>
+<td>Public demo issuers; L3 adds quorum + sealed reference</td>
+</tr>
+<tr>
+<td>Passport presentation construction</td>
+<td>Yes</td>
+<td>— (local)</td>
+<td>Passport Workbench</td>
+<td>—</td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Constructed in the holder client</td>
+</tr>
+<tr>
+<td>Passport presentation verification</td>
+<td>Yes</td>
+<td><code>/passport/verify</code></td>
+<td>Passport Workbench</td>
+<td><code>verifyPassport</code></td>
+<td>Positive + tamper</td>
+<td>Experimental</td>
+<td>Issuer allowlist, level policy, nonce binding</td>
+</tr>
+<tr>
+<td>Issuer-bound range predicates</td>
+<td>Yes</td>
+<td><code>/passport/verify</code></td>
+<td>Passport Workbench</td>
+<td>—</td>
+<td>Positive + tamper</td>
+<td>Experimental</td>
+<td>Pedersen commitment relation + nonce-bound CDS94 proof</td>
+</tr>
+<tr>
+<td>Multi-issuer quorum (L3)</td>
+<td>Yes</td>
+<td><code>/passport/issue-demo</code></td>
+<td>Passport Workbench</td>
+<td><code>issueDemoPassport</code></td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Two distinct issuer keys, two predicate claims</td>
+</tr>
+<tr>
+<td>Sealed-claims reference (L3)</td>
+<td>Yes</td>
+<td><code>/passport/issue-demo</code></td>
+<td>Passport Workbench</td>
+<td><code>issueDemoPassport</code></td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Reference checked; envelope not decrypted at passport verification</td>
+</tr>
+<tr>
+<td>Sealed confidential envelope</td>
+<td>Yes</td>
+<td><code>/confidential/verify</code></td>
+<td>Arcium Lab</td>
+<td><code>verifyConfidentialEnvelope</code></td>
+<td>Round trip + tamper</td>
+<td>Experimental</td>
+<td>ECIES P-256; 64 KiB; 5–3,600 s TTL</td>
+</tr>
+<tr>
+<td>Enclave predicate evaluation</td>
+<td>Yes</td>
+<td><code>/confidential/verify</code></td>
+<td>Arcium Lab</td>
+<td><code>verifyConfidentialEnvelope</code></td>
+<td>Positive + replay</td>
+<td>Experimental</td>
+<td>In-process simulation; witness not returned</td>
+</tr>
+<tr>
+<td>Execution receipts</td>
+<td>Yes</td>
+<td><code>/confidential/receipt/verify</code></td>
+<td>Arcium Lab</td>
+<td><code>verifyConfidentialReceipt</code></td>
+<td>Positive + tamper</td>
+<td>Experimental</td>
+<td>secp256k1 signer; proves authorship only</td>
+</tr>
+<tr>
+<td>Threshold secret sharing</td>
+<td>Yes</td>
+<td>— (local)</td>
+<td>Arcium Lab</td>
+<td>—</td>
+<td>Positive + negative</td>
+<td>Experimental</td>
+<td>Feldman VSS over secp256k1; research only</td>
+</tr>
+<tr>
+<td>Envelope replay cache</td>
+<td>No</td>
+<td><code>/confidential/verify</code></td>
+<td>Arcium Lab</td>
+<td>n/a</td>
+<td>Replay test</td>
+<td>Experimental</td>
+<td>Per-instance memory; not shared across replicas</td>
+</tr>
+<tr>
+<td>ECIES envelope encryption</td>
+<td>Yes</td>
+<td>— (local)</td>
+<td>Guided Demo</td>
+<td>—</td>
+<td>Round trip + tamper</td>
+<td>Implemented</td>
+<td>P-256/HKDF/AES-256-GCM; 64 KiB</td>
+</tr>
+<tr>
+<td>Poseidon commitment</td>
+<td>Yes</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Positive</td>
+<td>Implemented</td>
+<td>Available in core</td>
+</tr>
+<tr>
+<td>MiMC permutation</td>
+<td>Yes</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Sanity only</td>
+<td>Experimental</td>
+<td>Not used in proofs; not circomlib-compatible</td>
+</tr>
+<tr>
+<td>Groth16 zk-SNARK</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Planned</td>
+<td>Requires circuits, setup, audit</td>
+</tr>
+<tr>
+<td>Post-quantum signatures</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Planned</td>
+<td>Research only</td>
+</tr>
+<tr>
+<td>On-chain verification</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Legacy</td>
+<td><code>crosschain-hub</code> only; unsupported</td>
+</tr>
+<tr>
+<td>Revocation / status list</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Planned</td>
+<td>Critical production gap</td>
+</tr>
+<tr>
+<td>Key management (HSM/KMS)</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Planned</td>
+<td>No production issuer lifecycle</td>
+</tr>
+<tr>
+<td>Authentication / RBAC</td>
+<td>Partial</td>
+<td>External routes</td>
+<td>No</td>
+<td>No</td>
+<td>API-key tests</td>
+<td>Experimental</td>
+<td>API-key/OIDC gate for eIDAS/TON; no RBAC or tenant isolation</td>
+</tr>
+<tr>
+<td>Single-use verification challenges</td>
+<td>Yes</td>
+<td><code>/challenges</code>, optional <code>challengeId</code></td>
+<td>Identity/Passport</td>
+<td><code>createChallenge</code></td>
+<td>Lifecycle tests</td>
+<td>Implemented</td>
+<td>Per-instance memory; 5-minute TTL; consumed on first attempt</td>
+</tr>
+<tr>
+<td>In-memory session wallet</td>
+<td>n/a</td>
+<td>No</td>
+<td>Credential/Passport/Identity</td>
+<td>n/a</td>
+<td>Manual UI flow</td>
+<td>Implemented</td>
+<td>Keys/vaults never persisted; lost on refresh</td>
+</tr>
+<tr>
+<td>Core microbenchmarks</td>
+<td>Yes</td>
+<td>No</td>
+<td><code>/benchmarks</code> report</td>
+<td>n/a</td>
+<td>Reproducible runner</td>
+<td>Implemented</td>
+<td>Single-machine synthetic evidence</td>
+</tr>
+<tr>
+<td>Browser benchmarks</td>
+<td>Yes</td>
+<td>No</td>
+<td><code>/benchmarks</code> harness</td>
+<td>n/a</td>
+<td>Headless Chrome runner</td>
+<td>Implemented</td>
+<td>Interactive/headless local timings; not capacity</td>
+</tr>
+<tr>
+<td>Persistence / audit trail</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Planned</td>
+<td>Stateless artifacts; transient in-memory challenge/replay state only</td>
+</tr>
+<tr>
+<td>Shared rate limiting</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>Redis live test</td>
+<td>Implemented</td>
+<td>Redis/Valkey Lua bucket; in-memory fallback</td>
+</tr>
+<tr>
+<td>CSP/HSTS headers</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Header smoke</td>
+<td>Implemented</td>
+<td>CSP allows inline scripts; WAF not included</td>
+</tr>
+<tr>
+<td>OpenShift/UBI deployment</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Kustomize render</td>
+<td>Experimental</td>
+<td>Not applied to a live cluster</td>
+</tr>
+<tr>
+<td>Signed images + SBOM/provenance</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Workflow review</td>
+<td>Experimental</td>
+<td>Workflow not executed</td>
+</tr>
+<tr>
+<td>DID did:key (secp256k1)</td>
+<td>Yes</td>
+<td>Status only</td>
+<td><code>/standards</code></td>
+<td>—</td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>Parse, derive, resolve, DID document</td>
+</tr>
+<tr>
+<td>Credential holder DID binding</td>
+<td>Yes</td>
+<td><code>/credentials/issue-demo</code></td>
+<td>Identity Workbench</td>
+<td><code>issueDemoCredential</code></td>
+<td>Positive + tamper</td>
+<td>Experimental</td>
+<td><code>holderDid</code> is signed and checked</td>
+</tr>
+<tr>
+<td>eIDAS connector</td>
+<td>No</td>
+<td><code>/standards/eidas/validate</code></td>
+<td><code>/standards</code></td>
+<td><code>validateEidas</code></td>
+<td>Config/negative</td>
+<td>Experimental</td>
+<td>External QTSP service required; not local validation</td>
+</tr>
+<tr>
+<td>BSI TR-02102 policy check</td>
+<td>Yes</td>
+<td><code>/standards/bsi/check</code></td>
+<td><code>/standards</code></td>
+<td><code>checkBsi</code></td>
+<td>Positive</td>
+<td>Experimental</td>
+<td>Algorithm mapping, not certification</td>
+</tr>
+<tr>
+<td>TON address validation</td>
+<td>Yes</td>
+<td><code>/web3/ton/account</code></td>
+<td><code>/standards</code></td>
+<td><code>getTonAccount</code></td>
+<td>Positive + tamper</td>
+<td>Implemented</td>
+<td>CRC16, base64url, workchain checks</td>
+</tr>
+<tr>
+<td>TON account observation</td>
+<td>No</td>
+<td><code>/web3/ton/account</code></td>
+<td><code>/standards</code></td>
+<td><code>getTonAccount</code></td>
+<td>Live smoke</td>
+<td>Experimental</td>
+<td>Public API dependency; read-only</td>
+</tr>
+<tr>
+<td>Notcoin jetton observation</td>
+<td>No</td>
+<td><code>/web3/ton/account</code></td>
+<td><code>/standards</code></td>
+<td><code>getTonAccount</code></td>
+<td>Config-gated</td>
+<td>Experimental</td>
+<td>Requires jetton master env; read-only</td>
+</tr>
+</tbody></table>
+<h2>2. Web experience</h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Purpose</th>
+<th>Live API</th>
+<th>Persistence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>Product overview, live health, session stats</td>
+<td>Health</td>
+<td>Local aggregate</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/architecture</code></td>
+<td>Interactive layered architecture explorer</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/studio</code></td>
+<td>Generate and verify knowledge/range/commitment artifacts</td>
+<td>Verify endpoints</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/explorer</code></td>
+<td>Inspect raw API envelopes and verdicts</td>
+<td>Verify endpoints</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/merkle</code></td>
+<td>Build trees, select leaves, verify inclusion, tamper</td>
+<td>Merkle endpoints</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/credentials</code></td>
+<td>Five templates, editable attributes, session wallet, public download</td>
+<td>Issue endpoint</td>
+<td>In-memory session</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/disclosure</code></td>
+<td>Explicit disclosed/hidden preview and presentation flow</td>
+<td>Credential endpoints</td>
+<td>In-memory session</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/identity</code></td>
+<td>Issue demo credential, present, verify, tamper, server challenge</td>
+<td>Credential endpoints</td>
+<td>In-memory session</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/passport</code></td>
+<td>Eight-step guided passport workflow, predicates, preflight, verify, tamper, challenge</td>
+<td>Passport endpoints</td>
+<td>In-memory session</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>/use-cases</code></td>
+<td>Seven evidence-labelled workflows</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/benchmarks</code></td>
+<td>Core/browser reports, methodology, live harness</td>
+<td>Benchmark runner</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/settings</code></td>
+<td>Theme, reduced motion, storage and wallet controls</td>
+<td>No</td>
+<td>Local preferences</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/confidential</code></td>
+<td>Seal predicate input, confidential evaluation, receipts, threshold shares</td>
+<td>Confidential endpoints</td>
+<td>None</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>/demo</code></td>
+<td>Four guided workflows with timelines</td>
+<td>Verify/Merkle/Credential</td>
+<td>Local aggregate</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/playground</code></td>
+<td>Live API console with samples and curl</td>
+<td>All POST endpoints</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/developers</code></td>
+<td>Integration paths and quick start</td>
+<td>Links</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/docs</code></td>
+<td>Documentation index by category</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/docs/[slug]</code></td>
+<td>Rendered Markdown docs</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api</code></td>
+<td>Endpoint reference with examples</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/security</code></td>
+<td>Security model, threat model, limitations, disclosure</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/standards</code></td>
+<td>DID, eIDAS connector, BSI mapping, TON/Notcoin lookup</td>
+<td>Standards/TON endpoints</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/account</code></td>
+<td>Local-only inventory and aggregate activity</td>
+<td>No</td>
+<td>Local only</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/legal</code></td>
+<td>Licensing map and notices</td>
+<td>No</td>
+<td>None</td>
+<td>Implemented</td>
+</tr>
+</tbody></table>
+<h2>3. API surface</h2>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Method</th>
+<th>Auth</th>
+<th>Rate limited</th>
+<th>Body cap</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/api/v1/health</code></td>
+<td>GET</td>
+<td>None</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/protocol</code></td>
+<td>GET</td>
+<td>None</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/challenges</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/verify/knowledge</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/verify/range</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/commitments/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/merkle/build</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/merkle/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/credentials/issue-demo</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental (demo)</td>
+</tr>
+<tr>
+<td><code>/api/v1/credentials/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>/api/v1/passport/issue-demo</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental (demo)</td>
+</tr>
+<tr>
+<td><code>/api/v1/passport/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>/api/v1/confidential/key</code></td>
+<td>GET</td>
+<td>None</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Experimental (research)</td>
+</tr>
+<tr>
+<td><code>/api/v1/confidential/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental (research)</td>
+</tr>
+<tr>
+<td><code>/api/v1/confidential/receipt/verify</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental (research)</td>
+</tr>
+<tr>
+<td><code>/api/v1/standards</code></td>
+<td>GET</td>
+<td>None</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/standards/bsi/check</code></td>
+<td>POST</td>
+<td>None</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>/api/v1/standards/eidas/validate</code></td>
+<td>POST</td>
+<td>Optional API key/OIDC</td>
+<td>Yes</td>
+<td>96 KiB</td>
+<td>Experimental (config-gated)</td>
+</tr>
+<tr>
+<td><code>/api/v1/web3/ton/account</code></td>
+<td>GET</td>
+<td>Optional API key/OIDC</td>
+<td>Yes</td>
+<td>n/a</td>
+<td>Experimental (read-only)</td>
+</tr>
+</tbody></table>
+<p>External-service routes support API-key/OIDC auth; core demo endpoints remain public. There is no per-key quota or tenant separation.</p>
+<h2>4. SDK surface</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Implemented</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getHealth()</code></td>
+<td><code>GET /health</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>getProtocolInfo()</code></td>
+<td><code>GET /protocol</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyKnowledge(publicKey, message, proof)</code></td>
+<td><code>POST /verify/knowledge</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyRange(proof, expectedContext?)</code></td>
+<td><code>POST /verify/range</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyCommitment(commitment, value, blinding)</code></td>
+<td><code>POST /commitments/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>buildMerkleTree(leaves, depth?)</code></td>
+<td><code>POST /merkle/build</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyMerkleProof(proof)</code></td>
+<td><code>POST /merkle/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>issueDemoCredential(input)</code></td>
+<td><code>POST /credentials/issue-demo</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyCredential(presentation, nonce)</code></td>
+<td><code>POST /credentials/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>issueDemoPassport(input)</code></td>
+<td><code>POST /passport/issue-demo</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyPassport(presentation, nonce, requiredLevel?)</code></td>
+<td><code>POST /passport/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>getConfidentialKey()</code></td>
+<td><code>GET /confidential/key</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyConfidentialEnvelope(sealed)</code></td>
+<td><code>POST /confidential/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>verifyConfidentialReceipt(receipt)</code></td>
+<td><code>POST /confidential/receipt/verify</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>getStandards()</code></td>
+<td><code>GET /standards</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>checkBsi(algorithms)</code></td>
+<td><code>POST /standards/bsi/check</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>validateEidas(input)</code></td>
+<td><code>POST /standards/eidas/validate</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>getTonAccount(address)</code></td>
+<td><code>GET /web3/ton/account</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Local generation helpers</td>
+<td>n/a (use core)</td>
+<td>Not in SDK</td>
+</tr>
+</tbody></table>
+<p>The SDK is source-only in this release; it is not published to npm. <code>apiKey</code> is sent as <code>x-api-key</code> and is enforced on eIDAS/TON routes when external-route auth is enabled.</p>
+<h2>5. Engineering quality</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TypeScript strict mode</td>
+<td>Enabled; all workspaces pass (Next.js 16.5.1, React 19.3.1)</td>
+</tr>
+<tr>
+<td>Core unit tests</td>
+<td>50 passing (positive and negative)</td>
+</tr>
+<tr>
+<td>Web tests</td>
+<td>21 passing (auth modes, API keys, rate-limit fallback, challenge lifecycle, passport preflight, docs links)</td>
+</tr>
+<tr>
+<td>Browser end-to-end tests</td>
+<td>None in CI; benchmark harness drives headless Chrome locally</td>
+</tr>
+<tr>
+<td>Property-based/fuzz tests</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Lint</td>
+<td>Passing (ESLint 10, flat config)</td>
+</tr>
+<tr>
+<td>Production build</td>
+<td>Passing (Next.js 16.5.1, 19 API routes)</td>
+</tr>
+<tr>
+<td>Cloudflare Workers build</td>
+<td>Passing via OpenNext 1.20.20; deploy not executed (no credentials)</td>
+</tr>
+<tr>
+<td>Container image</td>
+<td>New Dockerfile provided; not built (Docker unavailable in release environment)</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch</td>
+</tr>
+<tr>
+<td>Dependency scanning</td>
+<td><code>npm audit --omit=dev</code>: 0 vulnerabilities; CodeQL, Gitleaks, Trivy and SBOM configured in CI</td>
+</tr>
+<tr>
+<td>External audit</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Accessibility audit</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Localisation</td>
+<td>English only</td>
+</tr>
+</tbody></table>
+<h2>6. Explicitly not implemented (do not imply otherwise)</h2>
+<ul>
+<li>Groth16, PLONK, halo2 or any general circuit proof.</li>
+<li>Post-quantum cryptography.</li>
+<li>Production identity proofing, local eIDAS trust-list validation or qualified-signature determination.</li>
+<li>BSI certification or approval; only an algorithm policy mapping is present.</li>
+<li>Regulatory certification (GDPR/BaFin/SOC 2/ISO 27001).</li>
+<li>On-chain proofs or token transfer.</li>
+<li>TON wallet ownership proofs, TON Connect verification, payments, custody or Notcoin claims.</li>
+<li>Accounts, billing, teams or RBAC.</li>
+<li>Credential revocation, expiry or status checks.</li>
+<li>Server-side audit logs or analytics.</li>
+<li>Mobile or native clients.</li>
+<li>A public npm release.</li>
+</ul>
+<h2>7. Release gate summary</h2>
+<p>For a Controlled Pilot, the following must be true:</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Real cryptographic primitives with tests.</li>
+<li><input checked="" disabled="" type="checkbox"> Strict verification and witness boundary.</li>
+<li><input checked="" disabled="" type="checkbox"> Honest UI and documentation status labels.</li>
+<li><input checked="" disabled="" type="checkbox"> Legacy prototype internally reviewed and quarantined.</li>
+<li><input checked="" disabled="" type="checkbox"> Full typecheck, test, lint and production build pass.</li>
+<li><input disabled="" type="checkbox"> CI executed on GitHub and container build verified.</li>
+<li><input disabled="" type="checkbox"> Repository push and tagged release.</li>
+<li><input disabled="" type="checkbox"> External audit (blocks production, not evaluation).</li>
+</ul>
+<p>See <code>GO_LIVE_CHECKLIST.md</code> for the production gate.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PROTOCOL_AUDIT.html"><span>Previous</span><strong>Protocol audit</strong></a>
+    <a class="next" href="PRIVACY_PASSPORT.html"><span>Next</span><strong>Privacy passport</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

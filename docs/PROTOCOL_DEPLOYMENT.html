@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment guide · RivicQ Protocol</title>
+  <meta name="description" content="Build, containerisation, environment configuration, hosting, rate limiting and isolation from other RivicQ products.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html" aria-current="page">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>PROTOCOL_DEPLOYMENT</span></nav>
+      <article class="prose"><h1>Protocol Deployment</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Status:</strong> Deployment procedure documented; development, staging and production Workers were deployed and smoke-tested on a temporary Cloudflare preview account. Operator-account staging and production have not yet been provisioned from this release.</p>
+<h2>1. Deployment model</h2>
+<p>One Node.js service runs the Next.js web app and <code>/api/v1</code> route handlers. The protocol engine executes in-process. No database, queue, object store, cache or external cryptographic service is required.</p>
+<p>Do <strong>not</strong> deploy this product together with RivicQ CSPM or EaaS. Separate services, credentials, domains and data stores.</p>
+<p>Do <strong>not</strong> use the legacy <code>helm/</code>, <code>terraform/</code>, <code>Dockerfile.enterprise</code>, <code>crosschain-hub/</code> or <code>INFRASTRUCTURE_README.md</code> for this product. They describe the old prototype.</p>
+<h2>2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Node.js</td>
+<td>≥ 20.9 (tested with 26.7)</td>
+</tr>
+<tr>
+<td>npm</td>
+<td>10+ (tested with 11.19)</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Node.js (API routes require the Node runtime)</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>512 MB+ recommended for build; 256 MB+ at runtime</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>1 vCPU sufficient for evaluation load</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>Required; terminate at the platform/proxy</td>
+</tr>
+<tr>
+<td>Persistent storage</td>
+<td>None required by the app</td>
+</tr>
+</tbody></table>
+<h2>3. Environment variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NODE_ENV</code></td>
+<td>Production: yes</td>
+<td>undefined</td>
+<td><code>production</code> enables production behaviour</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Hosting-dependent</td>
+<td>3000</td>
+<td>HTTP port for <code>next start</code></td>
+</tr>
+<tr>
+<td><code>RIVICQ_TRUSTED_ISSUER_KEYS</code></td>
+<td>Production: yes</td>
+<td>demo issuer</td>
+<td>Comma-separated compressed secp256k1 issuer public keys</td>
+</tr>
+<tr>
+<td><code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL</code></td>
+<td>Production: yes</td>
+<td>auto</td>
+<td>Require API key/OIDC on eIDAS and TON routes</td>
+</tr>
+<tr>
+<td><code>RIVICQ_API_KEYS</code></td>
+<td>Optional</td>
+<td>unset</td>
+<td>Comma-separated API keys (≥16 chars) for external routes</td>
+</tr>
+<tr>
+<td><code>RIVICQ_OIDC_ISSUER</code> / <code>RIVICQ_OIDC_AUDIENCE</code></td>
+<td>Optional</td>
+<td>unset</td>
+<td>OIDC issuer and audience for bearer validation</td>
+</tr>
+<tr>
+<td><code>RIVICQ_OIDC_JWKS_URL</code></td>
+<td>Optional</td>
+<td>discovery</td>
+<td>Override JWKS URL when discovery is unavailable</td>
+</tr>
+<tr>
+<td><code>RIVICQ_OIDC_REQUIRED_SCOPE</code></td>
+<td>Optional</td>
+<td>unset</td>
+<td>Required OIDC scope on external routes</td>
+</tr>
+<tr>
+<td><code>RIVICQ_REDIS_URL</code></td>
+<td>Optional</td>
+<td>unset</td>
+<td>Redis/Valkey URL for a shared rate limiter</td>
+</tr>
+<tr>
+<td><code>RIVICQ_RATE_LIMIT_PER_MINUTE</code></td>
+<td>Optional</td>
+<td>60</td>
+<td>Shared/per-process bucket capacity (10–6000)</td>
+</tr>
+</tbody></table>
+<h3>3.1 Trusted issuer keys</h3>
+<pre><code class="language-bash">RIVICQ_TRUSTED_ISSUER_KEYS=0x02abc...,0x02def...
+</code></pre>
+<ul>
+<li>If unset or empty, only <code>DEMO_ISSUER.publicKey</code> is trusted.</li>
+<li>Whitespace around entries is trimmed; empty entries are ignored.</li>
+<li>There is no discovery, revocation or rotation mechanism yet.</li>
+<li>Changing this value changes credential acceptance immediately on restart/redeploy.</li>
+<li><code>/api/v1/protocol</code> reports whether the source is <code>environment</code> or <code>demo-default</code>.</li>
+</ul>
+<p>Production must not rely on the demo issuer. There is no production issuer implementation in this release; integrating one is a roadmap item.</p>
+<h2>4. Local production run</h2>
+<pre><code class="language-bash">npm ci
+npm run typecheck
+npm run test:all
+npm run build
+npm run start
+</code></pre>
+<p><code>npm run build</code> triggers <code>prebuild</code> → <code>apps/web/scripts/sync-docs.mjs</code>, which copies root <code>docs/*.md</code> into <code>apps/web/public/docs</code>. Missing docs produce fallback pages; run the docs sync before building.</p>
+<p>The server listens on <code>http://localhost:3000</code> by default.</p>
+<h2>5. Container deployment</h2>
+<p>A multi-stage <code>Dockerfile</code> is provided at the repository root and builds the web app with workspaces intact. A legacy Rust Dockerfile is preserved as <code>Dockerfile.legacy</code> and must not be used.</p>
+<p>Build:</p>
+<pre><code class="language-bash">docker build -t rivicq-protocol:0.2.0-pilot.1 .
+</code></pre>
+<p>Run:</p>
+<pre><code class="language-bash">docker run --rm -p 3000:3000 \
+  -e NODE_ENV=production \
+  -e RIVICQ_TRUSTED_ISSUER_KEYS=&quot;0x02...&quot; \
+  rivicq-protocol:0.2.0-pilot.1
+</code></pre>
+<p>Container guidance:</p>
+<ul>
+<li>Run as a non-root user (the provided image sets one).</li>
+<li>Do not bake secrets into the image; inject at runtime.</li>
+<li>Scan the image (Trivy/Grype) and sign it before production.</li>
+<li>The image is not yet scanned or signed in this release.</li>
+<li>Do not mount the repository or legacy directories into production.</li>
+</ul>
+<h2>6. Vercel / managed Next.js hosting</h2>
+<ul>
+<li>Import the repository as a monorepo.</li>
+<li>Set the root directory to <code>apps/web</code> <strong>or</strong> configure the build command at the repository root. If using the root, ensure the workspace install and <code>npm run build</code> run from the root.</li>
+<li>Use the Node.js runtime; do not force API routes to Edge.</li>
+<li>Set <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> in project environment settings.</li>
+<li>Confirm the platform forwards <code>x-forwarded-for</code> and strips client-supplied forwarding headers.</li>
+<li>Verify that the build copies docs (the <code>prebuild</code> script does this) and that <code>/docs/API_REFERENCE</code> renders.</li>
+</ul>
+<p>Managed platforms impose their own request body limits, timeouts and IP handling. Validate that 96 KiB bodies and 60 requests/minute behaviour match expectations.</p>
+<h2>7. Reverse proxy and rate limiting</h2>
+<p>The limiter is keyed from forwarding headers:</p>
+<ol>
+<li>first value in <code>x-forwarded-for</code>,</li>
+<li>else <code>x-real-ip</code>,</li>
+<li>else <code>cf-connecting-ip</code>,</li>
+<li>else <code>local</code>.</li>
+</ol>
+<p>With <code>RIVICQ_REDIS_URL</code>, a Redis/Valkey Lua token bucket coordinates limits across replicas; client keys are SHA-256 hashed before storage. Without it, buckets are per process and global capacity multiplies by replica count. Redis failures fall back to memory after a short backoff.</p>
+<p>Requirements:</p>
+<ul>
+<li>Only trust forwarding headers from a proxy you control.</li>
+<li>The proxy must overwrite, not append untrusted client values.</li>
+<li>Use <code>RIVICQ_REDIS_URL</code> or an edge limiter for multi-instance deployments.</li>
+<li>Apply a WAF and DDoS protection at the edge; the Cloudflare checklist is in <code>deploy/cloudflare/README.md</code>.</li>
+</ul>
+<p>Example nginx front matter (illustrative, not a complete config):</p>
+<pre><code class="language-nginx">proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Real-IP $remote_addr;
+client_max_body_size 128k;
+</code></pre>
+<h2>8. Scaling</h2>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Statelessness</td>
+<td>API holds no sessions; any instance can serve any request</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>Shared with <code>RIVICQ_REDIS_URL</code>; otherwise per instance (global limit = limit × replicas)</td>
+</tr>
+<tr>
+<td>Demo issuance</td>
+<td>Public and stateless; spam multiplies with replicas</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td>Served statically from the build</td>
+</tr>
+<tr>
+<td>Cold start</td>
+<td>Node + Next.js startup; crypto modules load fast</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Proof verification is CPU-bound; monitor p95 latency</td>
+</tr>
+</tbody></table>
+<p>Horizontal scaling is architecturally possible but must be paired with a shared limiter (<code>RIVICQ_REDIS_URL</code>) and gateway controls.</p>
+<h2>9. Security configuration checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> TLS 1.2+ with modern ciphers (platform-managed or proxy).</li>
+<li><input disabled="" type="checkbox"> HSTS enabled at the platform/proxy (not set by the app).</li>
+<li><input disabled="" type="checkbox"> CSP configured at the platform/proxy (not set by the app).</li>
+<li><input disabled="" type="checkbox"> <code>x-forwarded-for</code> sanitised.</li>
+<li><input disabled="" type="checkbox"> Demo issuance disabled or restricted for non-demo deployments.</li>
+<li><input disabled="" type="checkbox"> <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> set to production issuers only.</li>
+<li><input disabled="" type="checkbox"> Rate limiting validated at expected concurrency.</li>
+<li><input disabled="" type="checkbox"> No request-body logging enabled at the platform.</li>
+<li><input disabled="" type="checkbox"> Access logs reviewed for sensitive query parameters (the app never puts witness in URLs).</li>
+<li><input disabled="" type="checkbox"> Dependency and container scanning enabled.</li>
+<li><input disabled="" type="checkbox"> Backups/retention policy defined for platform logs.</li>
+<li><input disabled="" type="checkbox"> Monitoring on error rate, 429 rate and p95 latency.</li>
+</ul>
+<h2>10. Observability</h2>
+<p>The app emits structured JSON logs to stdout for API requests and unhandled errors:</p>
+<ul>
+<li><code>api_request</code>: requestId, method, path, status, durationMs, demo flag.</li>
+<li><code>api_unhandled_error</code>: requestId, path, error name.</li>
+</ul>
+<p>It does not log request bodies, headers, keys, values or proofs. Correlate with the <code>x-request-id</code> response header.</p>
+<p>There is no built-in metrics endpoint, tracing or alerting. Add platform-level monitoring.</p>
+<h2>11. Health and readiness</h2>
+<p><code>GET /api/v1/health</code> returns process status, version, uptime and environment. Use it for liveness/readiness. It does not perform a cryptographic self-test.</p>
+<h2>12. Data handling during deployment</h2>
+<ul>
+<li>No database migrations.</li>
+<li>No persistence layer.</li>
+<li>No server-side session store.</li>
+<li>No analytics or third-party scripts shipped.</li>
+<li>Demo issuance returns sensitive vault data in the response; ensure TLS and prohibit response-body logging at the edge.</li>
+</ul>
+<h2>13. Rollback</h2>
+<ul>
+<li>Redeploy the previous container/image or platform deployment.</li>
+<li>No schema or data migration to roll back.</li>
+<li>Changing <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> back restores the previous issuer trust set.</li>
+<li>Because the API is stateless, rollback risk is limited to behavioural/version differences.</li>
+</ul>
+<h2>14. Legacy warning</h2>
+<p>The following existing files are for the legacy prototype and must not be used:</p>
+<ul>
+<li><code>Dockerfile.legacy</code> (preserved legacy Rust image; the new platform uses the root <code>Dockerfile</code>)</li>
+<li><code>Dockerfile.enterprise</code></li>
+<li><code>docker-compose.yml</code> (legacy compose)</li>
+<li><code>helm/</code></li>
+<li><code>terraform/</code></li>
+<li><code>build.sh</code></li>
+<li><code>INFRASTRUCTURE_README.md</code></li>
+<li><code>crosschain-hub/</code> deployment assets</li>
+<li><code>.github/workflows/cd.yml</code> legacy ECS deployment (replaced)</li>
+</ul>
+<p>If any of these are applied to this product, deployment is unsupported and unsafe.</p>
+<h2>15. Deployment status</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local production build</td>
+<td>Verified in release checklist</td>
+</tr>
+<tr>
+<td>Container image</td>
+<td>Defined; build verification in release checklist</td>
+</tr>
+<tr>
+<td>CI pipeline</td>
+<td>Defined for this release; legacy Rust workflow preserved separately</td>
+</tr>
+<tr>
+<td>Staging deployment</td>
+<td>Not executed</td>
+</tr>
+<tr>
+<td>Production deployment</td>
+<td>Not executed</td>
+</tr>
+<tr>
+<td>Domain/TLS</td>
+<td>Not provisioned</td>
+</tr>
+<tr>
+<td>Monitoring/alerting</td>
+<td>Not provisioned</td>
+</tr>
+</tbody></table>
+<p>See <code>GO_LIVE_CHECKLIST.md</code>.</p>
+<h2>16. Cloudflare Workers via OpenNext</h2>
+<p>The web application can be adapted for Cloudflare Workers with <code>@opennextjs/cloudflare</code>.</p>
+<p><strong>Files</strong></p>
+<ul>
+<li><code>apps/web/open-next.config.ts</code></li>
+<li><code>apps/web/wrangler.jsonc</code></li>
+<li><code>.github/workflows/deploy-cloudflare.yml</code></li>
+</ul>
+<p><strong>Commands</strong></p>
+<pre><code class="language-bash">npm run cf:build --workspace @rivicq/web
+npm run cf:preview --workspace @rivicq/web
+npm run cf:deploy:development --workspace @rivicq/web
+npm run cf:deploy:staging --workspace @rivicq/web
+npm run cf:deploy:production --workspace @rivicq/web
+</code></pre>
+<p>Development, staging and production deploy to separate Workers so a promotion never overwrites another environment:</p>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Worker name</th>
+<th>Deploy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Development</td>
+<td><code>rivicq-protocol-development</code></td>
+<td><code>opennextjs-cloudflare deploy --env development</code></td>
+</tr>
+<tr>
+<td>Staging</td>
+<td><code>rivicq-protocol-staging</code></td>
+<td><code>opennextjs-cloudflare deploy --env staging</code></td>
+</tr>
+<tr>
+<td>Production</td>
+<td><code>rivicq-protocol-production</code></td>
+<td><code>opennextjs-cloudflare deploy --env production</code></td>
+</tr>
+</tbody></table>
+<p>Each environment sets <code>workers_dev: true</code> explicitly so Workers build and staging environments get their own <code>*.workers.dev</code> hostname. The <code>deploy-cloudflare.yml</code> workflow selects the environment from its dispatch input and deploys with the matching <code>--env</code> flag; tag pushes deploy production. Use GitHub environments <code>development</code>, <code>staging</code> and <code>production</code> for separate secrets and approval rules. Attach the production custom domain only to <code>rivicq-protocol-production</code>.</p>
+<p><strong>Requirements</strong></p>
+<ul>
+<li>Cloudflare account with Workers enabled.</li>
+<li><code>CLOUDFLARE_API_TOKEN</code> and <code>CLOUDFLARE_ACCOUNT_ID</code> for deployment.</li>
+<li>Attach <code>protocol.rivicq.com</code> as a custom domain after the zone is active. Do not replace the separate <code>rivicq.com</code> marketing site.</li>
+<li>Put <code>RIVICQ_TRUSTED_ISSUER_KEYS</code>, <code>RIVICQ_EIDAS_*</code>, <code>RIVICQ_TON_*</code> and <code>RIVICQ_NOTCOIN_JETTON_MASTER</code> in Worker secrets/vars as appropriate.</li>
+</ul>
+<p><strong>Operational caveats</strong></p>
+<ul>
+<li>The in-memory rate limiter is per isolate. Use Cloudflare rate limiting or a shared store for production.</li>
+<li>eIDAS and TON routes require outbound fetch and provider allowlisting.</li>
+<li>The OpenNext build has been verified locally and deployed to a temporary Cloudflare preview account for development, staging and production, with 24/24 smoke checks passing on each Worker. Temporary preview deployments expire unless claimed; operator-account provisioning still requires <code>CLOUDFLARE_API_TOKEN</code> and <code>CLOUDFLARE_ACCOUNT_ID</code>.</li>
+<li>Review <code>STANDARDS_INTEGRATION.md</code> before enabling eIDAS or Notcoin paths.</li>
+</ul>
+<h2>17. OpenShift / Red Hat bundle</h2>
+<p><code>deploy/openshift</code> provides UBI 9, Kustomize base/overlays, restricted SCC posture, read-only root filesystem, NetworkPolicy, HPA/PDB, TLS Route, optional Valkey, Vault/External Secrets, Keycloak, OSSM STRICT mTLS, ServiceMonitor and Kyverno.</p>
+<pre><code class="language-bash">kubectl kustomize deploy/openshift/overlays/production
+oc apply -k deploy/openshift/overlays/production
+</code></pre>
+<p>See <code>deploy/openshift/README.md</code> and <code>docs/SECURITY_HARDENING_ANALYSIS.md</code>. The manifests have been rendered locally but not applied to a live cluster.</p>
+<h2>18. Related documents</h2>
+<ul>
+<li><code>SECURITY_HARDENING_ANALYSIS.md</code></li>
+<li><code>STANDARDS_INTEGRATION.md</code></li>
+<li><code>PROTOCOL_ARCHITECTURE.md</code></li>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>THREAT_MODEL.md</code></li>
+<li><code>GO_LIVE_CHECKLIST.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="DEMO_GUIDE.html"><span>Previous</span><strong>Demo guide</strong></a>
+    <a class="next" href="GO_LIVE_CHECKLIST.html"><span>Next</span><strong>Go-live checklist</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

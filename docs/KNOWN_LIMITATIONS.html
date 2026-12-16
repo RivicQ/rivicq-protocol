@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Known limitations · RivicQ Protocol</title>
+  <meta name="description" content="The honest list: missing audit, no post-quantum security, demo issuer, JS timing, partial auth, no revocation.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html" aria-current="page">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>KNOWN_LIMITATIONS</span></nav>
+      <article class="prose"><h1>Known Limitations</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Principle:</strong> Every limitation below is intentional, disclosed and tracked. None of them are silently “solved” by marketing language.</p>
+<h2>1. Assurance</h2>
+<ul>
+<li><strong>No independent audit.</strong> Only internal review and automated tests exist. Do not represent this release as audited, certified, “battle-tested” or production-hardened.</li>
+<li><strong>No formal verification.</strong> Parsers and algebraic checks are tested, not proven.</li>
+<li><strong>No bug bounty.</strong> A disclosure channel exists, but no programme or reward.</li>
+<li><strong>No compliance certification.</strong> No GDPR, BaFin, eIDAS, SOC 2 or ISO 27001 assessment has been performed for this product. Data-minimising design is not the same as legal compliance.</li>
+</ul>
+<h2>2. Cryptography</h2>
+<ul>
+<li><strong>No post-quantum security.</strong> secp256k1 ECDLP and P-256 ECDH are quantum-vulnerable. No ML-KEM/ML-DSA or comparable construction is implemented.</li>
+<li><strong>No Groth16 or general zk-SNARK.</strong> No circuits, no trusted setup, no universal setup. “Groth16” appears only as a planned roadmap item and as an unsubstantiated claim in the legacy prototype.</li>
+<li><strong>Range proofs are 1–16 bits only.</strong> Proving a value in a wider interval requires multiple proofs or a different construction.</li>
+<li><strong>Credential attributes are Merkleized; predicates are bounded.</strong> Passports add issuer-bound range predicates for non-negative integer claims (1–16 bits), but there are no general circuits or compound statements such as “income &gt; 2 × rent” without application-level composition.</li>
+<li><strong>MiMC is experimental.</strong> It is not circomlib-compatible and is not used in any proof. It exists for research comparison only.</li>
+<li><strong>JavaScript is not constant-time.</strong> Curve and bigint operations may leak timing information in adversarial co-location. No side-channel evaluation has been done.</li>
+<li><strong>No secure memory.</strong> Private keys, values and blindings exist in JavaScript memory and cannot be reliably zeroized. Browser GC and extensions may observe memory.</li>
+<li><strong>CSPRNG depends on the platform.</strong> <code>crypto.getRandomValues</code> / <code>crypto.subtle</code> must be available and trustworthy. The code fails closed if they are missing, but cannot attest the platform.</li>
+</ul>
+<h2>3. Trust and identity</h2>
+<ul>
+<li><strong>The demo issuer is public.</strong> Its private key is deterministically derived from a public string. Anybody can issue “valid” demo credentials and demo passports (two demo passport issuers). They confer zero identity assurance.</li>
+<li><strong>No production issuer lifecycle.</strong> No HSM/KMS, key rotation, issuer onboarding, schema registry, revocation or status list.</li>
+<li><strong>No revocation or expiry enforcement.</strong> A stolen or outdated credential or passport remains verifiable; passport expiry is enforced but there is no status revocation.</li>
+<li><strong>No holder authentication.</strong> A credential is bound to a holder public key, but nothing proves the presenter is a real person or the intended subject.</li>
+<li><strong>Authentication is partial.</strong> eIDAS and TON routes can require API keys or OIDC bearer tokens, but the core demo/verification API remains public and there is no RBAC, tenant isolation or per-key quota.</li>
+<li><strong>Issuer allowlist is deployment configuration.</strong> A misconfigured deployment can trust the wrong issuers. There is no transparency log.</li>
+<li><strong>DID support is deliberately narrow.</strong> Only did:key derivation/resolution and did:web document construction exist. There is no HTTP DID resolver, DID registry, key rotation, DIDComm, wallet integration or resolution caching.</li>
+<li><strong>eIDAS is an external-service connector, not local validation.</strong> The platform does not parse certificate chains, download trust lists, check revocation or determine qualified status. Without a QTSP endpoint and contract, the route returns 503.</li>
+<li><strong>BSI mapping is not certification.</strong> The TR-02102 checker is a small policy table. It does not cover every algorithm, does not track document revisions automatically and cannot establish compliance.</li>
+<li><strong>secp256k1 is a BSI warning item.</strong> The checker deliberately warns for the curve used throughout the protocol. This is a risk decision, not a clean bill of health.</li>
+</ul>
+<h2>4. Protocol and data handling</h2>
+<ul>
+<li><strong>No persistence.</strong> The API stores no verification records, artifacts or witnesses. Single-use verification challenges and confidential-envelope replay records are transient in-memory state. Independent audit trails require integrator-side logging outside this product.</li>
+<li><strong>Challenge replay protection is per instance and opt-in.</strong> <code>POST /api/v1/challenges</code> issues a five-minute single-use nonce and credential/passport verification consumes it when <code>challengeId</code> is supplied. The store is in-process memory, resets on restart and is not shared across replicas. Callers that omit <code>challengeId</code> retain the older equality-only nonce check. Sealed confidential envelopes also use a per-instance cache, not a shared one.</li>
+<li><strong>No accounts or tenants.</strong> <code>/account</code> is a local, browser-only inventory. There are no user accounts, organisations or isolation boundaries.</li>
+<li><strong>Commitment-opening endpoint reveals the value.</strong> <code>/api/v1/commitments/verify</code> accepts an opening by design. It is not a zero-knowledge proof. Do not send sensitive values if the verifier should not learn them.</li>
+<li><strong>Merkle proofs do not establish completeness or freshness.</strong> They prove inclusion against a root. The root publisher is trusted for the dataset’s meaning.</li>
+<li><strong>Demo issuance sends a vault over the network.</strong> The response contains attribute values, salts, paths and predicate blindings. TLS is essential; the vault must stay client-side.</li>
+<li><strong>Confidential compute is a simulation.</strong> The process must decrypt sealed envelopes to evaluate them. Demo enclave keys are public; there is no hardware enclave, MPC cluster, attestation, key rotation or shared replay store. Receipts prove signer authorship, not execution correctness.</li>
+<li><strong>No witness-in-URL policy enforcement beyond our own UI.</strong> Integrators can misuse the API; the protocol cannot prevent client-side mishandling.</li>
+</ul>
+<h2>5. Limits and quotas</h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Knowledge message</td>
+<td>Non-empty, max 1024 bytes (core); API schema max 2048 characters</td>
+</tr>
+<tr>
+<td>Range bits</td>
+<td>1–16</td>
+</tr>
+<tr>
+<td>Range context</td>
+<td>Max 512 bytes</td>
+</tr>
+<tr>
+<td>Commitment value</td>
+<td>Integer 0 … 2^64−1</td>
+</tr>
+<tr>
+<td>API commitment value field</td>
+<td>0x-string (max 40 chars) or non-negative integer</td>
+</tr>
+<tr>
+<td>Merkle leaves (core)</td>
+<td>1–4096</td>
+</tr>
+<tr>
+<td>Merkle leaves (API build)</td>
+<td>1–256</td>
+</tr>
+<tr>
+<td>Merkle depth</td>
+<td>1–16; must fit leaf count</td>
+</tr>
+<tr>
+<td>Merkle path length</td>
+<td>1–32 elements</td>
+</tr>
+<tr>
+<td>Merkle leaf index (API)</td>
+<td>0–65535</td>
+</tr>
+<tr>
+<td>Merkle field element strings</td>
+<td>3–80 characters</td>
+</tr>
+<tr>
+<td>Credential attributes (core)</td>
+<td>1–32</td>
+</tr>
+<tr>
+<td>Credential attributes (demo API)</td>
+<td>1–16</td>
+</tr>
+<tr>
+<td>Passport attributes</td>
+<td>1–32</td>
+</tr>
+<tr>
+<td>Passport predicate attributes</td>
+<td>≤ 8; non-negative integers; 1–16 bits</td>
+</tr>
+<tr>
+<td>Passport level</td>
+<td>0–3; validity ≤ 365 days</td>
+</tr>
+<tr>
+<td>Sealed envelope plaintext</td>
+<td>1 byte … 64 KiB</td>
+</tr>
+<tr>
+<td>Sealed envelope TTL</td>
+<td>5–3,600 seconds</td>
+</tr>
+<tr>
+<td>Threshold shares</td>
+<td>2–16 shares; threshold 2–16</td>
+</tr>
+<tr>
+<td>Attribute name</td>
+<td><code>^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$</code>, unique</td>
+</tr>
+<tr>
+<td>Attribute value</td>
+<td>String ≤200 chars, finite number, or boolean</td>
+</tr>
+<tr>
+<td>Credential schema label</td>
+<td>≤80 chars</td>
+</tr>
+<tr>
+<td>Holder key</td>
+<td>Compressed secp256k1 public key</td>
+</tr>
+<tr>
+<td>Verifier nonce</td>
+<td>8–128 characters</td>
+</tr>
+<tr>
+<td>ECIES plaintext</td>
+<td>1 byte … 64 KiB</td>
+</tr>
+<tr>
+<td>API body</td>
+<td>96 KiB</td>
+</tr>
+<tr>
+<td>API rate limit</td>
+<td>60/minute default (<code>RIVICQ_RATE_LIMIT_PER_MINUTE</code>), per client key; shared when <code>RIVICQ_REDIS_URL</code> is set</td>
+</tr>
+</tbody></table>
+<h2>6. Deployment and operations</h2>
+<ul>
+<li><strong>Shared rate limiting is opt-in.</strong> A Redis/Valkey backend is implemented, but without <code>RIVICQ_REDIS_URL</code> limits are per instance. No session store or queue is included.</li>
+<li><strong>Envelope replay protection is per instance.</strong> The in-memory session cache is bounded and resets on restart; a shared store is required for multi-replica consistency.</li>
+<li><strong>Confidential enclave keys default to public demo values.</strong> Set <code>RIVICQ_ENCLAVE_PRIVATE_JWK</code> and <code>RIVICQ_ENCLAVE_SIGNING_KEY</code> and custody them outside the process; key rotation is not implemented.</li>
+<li><strong>CSP/HSTS are implemented at the application layer with a residual gap.</strong> The CSP allows inline scripts because nonce CSP blocked prerendered Next.js pages; no WAF or DDoS protection is applied by the repository.</li>
+<li><strong>Cloud/OpenShift bundle is unapplied.</strong> UBI/OpenShift/Kustomize, Keycloak, Vault/ESO, OSSM, Kyverno and Cloudflare artifacts are manifest/dry-run verified but not live-tested.</li>
+<li><strong>No SLA, monitoring stack, alerting or on-call runbook</strong> in this repository; optional ServiceMonitor and cloud checklists are provided.</li>
+<li><strong>Operator-account staging and production are not provisioned.</strong> A release has run only on a temporary Cloudflare preview account (see the Workers entry below).</li>
+<li><strong>Container signing/scanning is automated but not executed.</strong> Trivy, SBOM, cosign and provenance are wired into release; no release tag has been pushed.</li>
+<li><strong>TON support is read-only.</strong> Account and jetton balances come from a public TON API. There is no TON Connect signature verification, transaction signing, payment, custody or cryptographic ownership proof.</li>
+<li><strong>Notcoin requires explicit configuration.</strong> Without <code>RIVICQ_NOTCOIN_JETTON_MASTER</code>, Notcoin checks are unconfigured. Public TON endpoints are rate-limited and outside any SLA.</li>
+<li><strong>Cloudflare Workers is preview-deploy verified, not operator-provisioned.</strong> Development, staging and production Workers were deployed and smoke-tested on a temporary Cloudflare preview account; temporary previews expire unless claimed. No Worker runs on the operator account yet. The in-memory rate limiter is per isolate and weaker than on a Node server; use Cloudflare rate limiting or a shared store before production.</li>
+<li><strong>No backup/restore policy.</strong> There is no server-side data store, but platform logs and configuration still need an operator-owned policy.</li>
+</ul>
+<h2>7. Product surface</h2>
+<ul>
+<li><strong>Session activity is local and aggregate.</strong> It is not an audit log; clearing browser storage erases it. The session wallet is memory-only and is lost on refresh; it is not secure hardware storage and JavaScript cannot guarantee zeroization.</li>
+<li><strong>No real user management.</strong> No sign-up, login, billing, invitations or roles.</li>
+<li><strong>Docs are synced from this repository at build time.</strong> A build without the root <code>docs/</code> directory renders missing-document fallbacks.</li>
+<li><strong>The legacy prototype is still present</strong> under <code>crosschain-hub/</code> for provenance. It is not supported, not wired into the product and unsafe to deploy.</li>
+<li><strong>Legacy infrastructure files remain</strong> (<code>helm/</code>, <code>terraform/</code>, <code>Dockerfile.enterprise</code>, <code>build.sh</code>, <code>INFRASTRUCTURE_README.md</code>). They describe the old system and must not be applied to this product.</li>
+<li><strong>No mobile app, browser extension or native SDK.</strong></li>
+<li><strong>Accessibility and localisation are not certified.</strong> UI aims for keyboard support, readable contrast, theme contrast and reduced-motion support, but there is no formal WCAG audit.</li>
+<li><strong>Benchmarks are not capacity or security evidence.</strong> Core and browser reports are single-machine microbenchmarks with synthetic inputs and small sample counts. Browser timings vary with device, power state and background load; no confidence interval, SLA or fleet capacity is asserted.</li>
+<li><strong>The guided UI is not a production verifier.</strong> Preflight checks are structural aids; only the cryptographic verifier verdict is authoritative. Demo flows use fictional data.</li>
+</ul>
+<h2>8. Legal and licensing</h2>
+<ul>
+<li>The root platform is MIT. The legacy prototype is enterprise-licensed and is not MIT. See <code>LICENSE</code>, <code>LICENSE-ENTERPRISE</code>, <code>LICENSE-NOTICE</code> and <code>docs/PRODUCT_OVERVIEW.md</code>.</li>
+<li>No trademark licence is granted beyond nominal references; the RivicQ name and logo remain the property of RivicQ Inc.</li>
+<li>Nothing in this repository is legal, financial or regulatory advice.</li>
+</ul>
+<h2>9. What would remove the most important limitations</h2>
+<ol>
+<li>Independent third-party audit.</li>
+<li>Authorisation, tenant isolation and per-key quotas on top of the external-route gate.</li>
+<li>Production issuer key management with revocation.</li>
+<li>Trusted-proxy configuration and authoritative edge rate limits.</li>
+<li>Persistent, privacy-reviewed audit logging.</li>
+<li>Nonce/hash CSP, applied WAF/DDoS rules and executed signed-image releases.</li>
+<li>Post-quantum migration plan.</li>
+<li>Formal evaluation of timing behaviour.</li>
+</ol>
+<p>See <code>PRODUCT_ROADMAP.md</code> and <code>GO_LIVE_CHECKLIST.md</code>.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="SECURITY_REVIEW.html"><span>Previous</span><strong>Internal security review</strong></a>
+    <a class="next" href="PROTOCOL_AUDIT.html"><span>Next</span><strong>Protocol audit</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 21 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

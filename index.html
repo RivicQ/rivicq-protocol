@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RivicQ Protocol · Documentation</title>
+  <meta name="description" content="RivicQ Protocol documentation: zero-knowledge core idea, architecture, Privacy Passport, proof lifecycle, API, SDK, security and deployment.">
+  <link rel="icon" href="assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="docs/index.html">Docs</a>
+      <a href="about.html">About & legal</a>
+      <a href="architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main>
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">v0.2.0-pilot.1 · Controlled Pilot</p>
+        <h1>Verify without <span>over-disclosing.</span></h1>
+        <p class="lede">RivicQ Protocol is privacy-preserving verification infrastructure with real zero-knowledge proof workflows, cryptographic commitments, Poseidon Merkle proofs, selective-disclosure credentials and a versioned verification API.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="docs/ZKP_CORE_IDEA.html">Start with zero-knowledge</a>
+          <a class="button" href="docs/index.html">All documentation</a>
+          <a class="button ghost" href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub repository</a>
+        </div>
+      </div>
+      <div class="hero-note">
+        <strong>Honest status</strong>
+        <p>Controlled pilot. No independent third-party audit. No production issuer lifecycle. Public demo keys and local confidential-compute simulation only.</p>
+        <a href="docs/KNOWN_LIMITATIONS.html">Read known limitations →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Start here</h2>
+      <a href="docs/index.html">Browse all 21 documents →</a>
+    </div>
+    <div class="grid cards">
+      <a class="card doc-card" href="docs/ZKP_CORE_IDEA.html">
+        <span class="eyebrow">Overview</span>
+        <strong>Zero-knowledge, explained simply</strong>
+        <span>The commit–challenge–respond idea in plain language, with the real Schnorr, range, Merkle and passport mappings.</span>
+      </a>
+<a class="card doc-card" href="docs/PRODUCT_OVERVIEW.html">
+        <span class="eyebrow">Overview</span>
+        <strong>Product overview</strong>
+        <span>What RivicQ Protocol is, who it is for, what works today and what is explicitly out of scope.</span>
+      </a>
+<a class="card doc-card" href="docs/PRIVACY_PASSPORT.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Privacy passport</strong>
+        <span>Leveled passport model: issuer attestations, selective disclosure, issuer-bound range predicates, quorum and sealed-claims references.</span>
+      </a>
+<a class="card doc-card" href="docs/API_REFERENCE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>API reference</strong>
+        <span>Versioned HTTP surface, request/response schemas, headers, errors and rate-limit behaviour.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Interactive architecture diagrams</h2>
+      <span class="muted">Self-contained Archify designs</span>
+    </div>
+    <div class="grid two">
+      <a class="card diagram-card" href="architecture/privacy-passport.html">
+        <span class="eyebrow">Architecture</span>
+        <strong>Privacy Passport · the entire system</strong>
+        <span>Holder, browser witness boundary, issue and verify routes, demo issuers, local enclave runtime, passport core and crypto primitives.</span>
+        <span class="card-link">Open interactive diagram →</span>
+      </a>
+      <a class="card diagram-card" href="architecture/zkp-core-idea.html">
+        <span class="eyebrow">Sequence · ZKP core idea</span>
+        <strong>Schnorr in one exchange</strong>
+        <span>Prove knowledge of x without sending x: commit, challenge, respond and check, with what the verifier learns and what never leaves the holder.</span>
+        <span class="card-link">Open interactive diagram →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+        <div class="section-head">
+          <h2>Overview</h2>
+          <span class="muted">2 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/PRODUCT_OVERVIEW.html">
+        <span class="eyebrow">Overview</span>
+        <strong>Product overview</strong>
+        <span>What RivicQ Protocol is, who it is for, what works today and what is explicitly out of scope.</span>
+      </a>
+<a class="card doc-card" href="docs/ZKP_CORE_IDEA.html">
+        <span class="eyebrow">Overview</span>
+        <strong>Zero-knowledge, explained simply</strong>
+        <span>The commit–challenge–respond idea in plain language, with the real Schnorr, range, Merkle and passport mappings.</span>
+      </a>
+        </div>
+      </section>
+<section class="section">
+        <div class="section-head">
+          <h2>Protocol</h2>
+          <span class="muted">6 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/PROTOCOL_ARCHITECTURE.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Protocol architecture</strong>
+        <span>System layers, witness boundary, generation and verification paths, deployment topology.</span>
+      </a>
+<a class="card doc-card" href="docs/STANDARDS_INTEGRATION.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Standards &amp; Web3 integration</strong>
+        <span>DID support, eIDAS QTSP connector, BSI TR-02102 mapping, read-only TON/Notcoin checks and Cloudflare deployment.</span>
+      </a>
+<a class="card doc-card" href="docs/PROOF_LIFECYCLE.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Proof lifecycle</strong>
+        <span>Statement selection, witness handling, artifact assembly, verification and tamper rejection, step by step.</span>
+      </a>
+<a class="card doc-card" href="docs/FEATURE_IMPLEMENTATION_MATRIX.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Feature implementation matrix</strong>
+        <span>Every claimed capability mapped to code, API, tests and status: implemented, experimental, planned or legacy.</span>
+      </a>
+<a class="card doc-card" href="docs/PRIVACY_PASSPORT.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Privacy passport</strong>
+        <span>Leveled passport model: issuer attestations, selective disclosure, issuer-bound range predicates, quorum and sealed-claims references.</span>
+      </a>
+<a class="card doc-card" href="docs/ARCIUM_CONFIDENTIAL_COMPUTE.html">
+        <span class="eyebrow">Protocol</span>
+        <strong>Confidential compute (research)</strong>
+        <span>Arcium-style research simulation: sealed envelopes, confidential predicate evaluation, execution receipts, threshold shares and limits.</span>
+      </a>
+        </div>
+      </section>
+<section class="section">
+        <div class="section-head">
+          <h2>Security</h2>
+          <span class="muted">6 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/SECURITY_HARDENING_ANALYSIS.html">
+        <span class="eyebrow">Security</span>
+        <strong>Security hardening &amp; cloud deployment</strong>
+        <span>OpenShift/Red Hat, Keycloak, Valkey, Vault, cosign, Cloudflare controls, verification evidence and residual risks.</span>
+      </a>
+<a class="card doc-card" href="docs/SECURITY_MODEL.html">
+        <span class="eyebrow">Security</span>
+        <strong>Security model</strong>
+        <span>Trust boundaries, cryptographic assumptions, issuer trust, privacy properties and non-goals.</span>
+      </a>
+<a class="card doc-card" href="docs/THREAT_MODEL.html">
+        <span class="eyebrow">Security</span>
+        <strong>Threat model</strong>
+        <span>Adversaries, assets, attack surfaces, mitigations and accepted residual risks for v0.2.0-pilot.1.</span>
+      </a>
+<a class="card doc-card" href="docs/SECURITY_REVIEW.html">
+        <span class="eyebrow">Security</span>
+        <strong>Internal security review</strong>
+        <span>Internal review scope, methodology, findings, fixes and remaining open items. Not a third-party audit.</span>
+      </a>
+<a class="card doc-card" href="docs/KNOWN_LIMITATIONS.html">
+        <span class="eyebrow">Security</span>
+        <strong>Known limitations</strong>
+        <span>The honest list: missing audit, no post-quantum security, demo issuer, JS timing, partial auth, no revocation.</span>
+      </a>
+<a class="card doc-card" href="docs/PROTOCOL_AUDIT.html">
+        <span class="eyebrow">Security</span>
+        <strong>Protocol audit</strong>
+        <span>Audit of the repository as received: legacy prototype findings, provenance of claims and remediation decisions.</span>
+      </a>
+        </div>
+      </section>
+<section class="section">
+        <div class="section-head">
+          <h2>Developers</h2>
+          <span class="muted">3 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/API_REFERENCE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>API reference</strong>
+        <span>Versioned HTTP surface, request/response schemas, headers, errors and rate-limit behaviour.</span>
+      </a>
+<a class="card doc-card" href="docs/SDK_GUIDE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>SDK guide</strong>
+        <span>TypeScript SDK installation, client construction, methods, error handling and integration patterns.</span>
+      </a>
+<a class="card doc-card" href="docs/DEMO_GUIDE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>Demo guide</strong>
+        <span>Guided walkthrough of all product flows, including what each demo proves and does not prove.</span>
+      </a>
+        </div>
+      </section>
+<section class="section">
+        <div class="section-head">
+          <h2>Operations</h2>
+          <span class="muted">2 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/PROTOCOL_DEPLOYMENT.html">
+        <span class="eyebrow">Operations</span>
+        <strong>Deployment guide</strong>
+        <span>Build, containerisation, environment configuration, hosting, rate limiting and isolation from other RivicQ products.</span>
+      </a>
+<a class="card doc-card" href="docs/GO_LIVE_CHECKLIST.html">
+        <span class="eyebrow">Operations</span>
+        <strong>Go-live checklist</strong>
+        <span>What must be true before any production exposure, with current status and blocking items.</span>
+      </a>
+        </div>
+      </section>
+<section class="section">
+        <div class="section-head">
+          <h2>Release</h2>
+          <span class="muted">2 documents</span>
+        </div>
+        <div class="grid cards">
+          <a class="card doc-card" href="docs/PRODUCT_ROADMAP.html">
+        <span class="eyebrow">Release</span>
+        <strong>Product roadmap</strong>
+        <span>Sequenced plan: audit, production hardening, accounts, Groth16, revocation and post-quantum migration research.</span>
+      </a>
+<a class="card doc-card" href="docs/RELEASE_NOTES.html">
+        <span class="eyebrow">Release</span>
+        <strong>Release notes</strong>
+        <span>v0.2.0-pilot.1 controlled pilot contents, changes, known issues and legacy version history.</span>
+      </a>
+        </div>
+      </section>
+</main>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="about.html">About & legal</a>
+    <a href="docs/index.html">All 21 documents</a>
+    <a href="docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="docs/API_REFERENCE.html">API reference</a>
+    <a href="docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>
