@@ -116,8 +116,8 @@ A read-only, evidence-backed compliance report was added end to end so operators
 | 13 | Enterprise security controls documented and tested | **PARTIAL** | Controls + tests exist; independent audit, external KMS/HSM, SSO, MFA, tamper-evident audit, email delivery, password reset are missing |
 | 14 | Production readiness | **NOT MET** | Requires approval gates, live D1/Postgres validation, audit, key management, legal/DPA |
 | 15 | Customer pilots, LOIs, revenue | **NONE / PLANNED** | No customer contact, commitments or revenue |
-| 16 | GitHub PR | **BLOCKED** | No `gh`/API token; SSH branch push + compare URL only |
-| 17 | Commit/push of final changes | **DONE** | Committed and pushed via SSH to `feat/v0.2-controlled-pilot`; see §9 for commit/compare URLs |
+| 16 | GitHub PR | **BLOCKED (API) / BRANCH PUSHED** | No `gh`/API token, so no PR created or Dependabot PRs updated via API; branch pushed via SSH at `a2b5f60`. Open PR: https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1 (Dependabot PRs #8–#12 on the remote need owner action) |
+| 17 | Commit/push of final changes | **DONE** | Commit `a2b5f60` pushed via SSH to `feat/v0.2-controlled-pilot`; this status update is a follow-up docs commit; see §9 |
 | 18 | Protocol compliance report integration | **PASS** | `enterprise/src/compliance.ts`, `GET /api/enterprise/v1/compliance`, `/enterprise/compliance`; 13 controls × 6 framework mappings, `audit.read` RBAC, self-assessment disclaimer, 7 unit/integration + 12 HTTP + 3 UI checks; no PII in report |
 | 19 | Compliance reports as certification/audit | **NOT CLAIMED / PLANNED** | Report is explicitly a self-assessment from stored evidence; gaps are reported honestly; framework mappings are indicative and need legal review |
 
@@ -256,11 +256,15 @@ npm run bench:core && npm run bench:enterprise && npm run bench:browser
 
 ## 9. Repository status and handoff
 
-- Branch: `feat/v0.2-controlled-pilot`; base `3b0eb06`. Changes are committed/pushed in the final step of the session (see the handoff message / git log for the commit hash). Remote push uses SSH (`git@github.com:RivicQ/rivicq-protocol.git`); HTTPS without credentials fails. No PR is opened; use the GitHub compare URL for the branch.
-- Do **not** commit `crosschain-hub/target/` (untracked Rust build output) or local `.data/`/temp artifacts.
+- Branch: `feat/v0.2-controlled-pilot`; base `3b0eb06`; remote branch at `https://github.com/RivicQ/rivicq-protocol` (SSH remote `git@github.com:RivicQ/rivicq-protocol.git`).
+- **Pushed:** `a2b5f60` — `feat(enterprise): add evidence-backed compliance report and finalize v0.2 pilot docs` (129 files; all uncommitted v0.2 pilot work, compliance integration, tests, smokes, docs and project artifacts). A follow-up docs-only commit records this pushed hash/status in `project/FINAL_REPORT.md` and `docs/GO_LIVE_CHECKLIST.md`; push it the same way. HTTPS push requires credentials; SSH push works.
+- **Pull request:** none opened automatically because `gh` and a GitHub API token are unavailable in this environment. Open the PR (or review the diff) at: https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1
+- **Dependabot PRs #8–#12** are open on the remote repository; they cannot be updated/merged via API here (no token). Owner action: review/rebase/merge them in GitHub after the branch PR, or run `gh pr list` locally once authenticated.
+- **Not committed:** `crosschain-hub/target/` (now ignored via `.gitignore`), local `.data/`, temp `/tmp/rivicq-smoke` artifacts and `node_modules`/build outputs.
+- **Changed areas in `a2b5f60`:** enterprise package (`enterprise/src/compliance.ts`, `compliance.test.ts`, `service.ts`, `store.ts`, `index.ts`), enterprise API routes (26 total, incl. `compliance/route.ts`), web server config, console (`ComplianceSection.tsx`, shell/nav/console wiring), smoke scripts (43 HTTP / 26 UI checks), `README.md`, `.gitignore`, `docs/` (platform, security, deployment, go-live, privacy passport, pricing), `project/` (final report, security assessment, runbook, pilot plan, pricing model, binary exports), pricing/imprint/legal/marketing UI, benchmarks reports.
 - Artifacts: `project/FINAL_REPORT.md`, `project/BUSINESS_MODEL_AND_PRICING.md`, `project/ENTERPRISE_PILOT_PLAN.md`, `project/SECURITY_ASSESSMENT.md`, `project/DEPLOYMENT_RUNBOOK.md`; binary deliverables in `project/`:
   - `RivicQ_Enterprise_Pricing_Model.xlsx`
   - `RivicQ_Enterprise_Pilot_Proposal.docx`
   - `RivicQ_Enterprise_Overview.pptx`
   - `RivicQ_Enterprise_Final_Report.pdf`
-- Next actions for the owner: (1) provide Cloudflare credentials/account and approve staging D1 to convert the D1 + deployment items from BLOCKED/PARTIAL to verified; (2) commission an independent security review; (3) decide KMS/HSM and SSO/MFA scope; (4) legal review of Impressum/terms/DPA; (5) validate pricing through pilot conversations; (6) open a PR from the compare URL.
+- Next actions for the owner: (1) open/merge the branch PR from the compare URL (or run `gh` locally); (2) review/rebase/merge Dependabot PRs #8–#12; (3) provide Cloudflare credentials/account and approve staging D1 to convert the D1 + deployment items from BLOCKED/PARTIAL to verified; (4) commission an independent security review; (5) decide KMS/HSM and SSO/MFA scope; (6) legal review of Impressum/terms/DPA and compliance-report framework mappings; (7) validate pricing through pilot conversations.

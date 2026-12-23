@@ -33,7 +33,7 @@
 | Container signing/SBOM/provenance | ⚠️ Wired | Release workflow updated; not executed because no tag can be pushed |
 | OpenShift manifests | ✅ Verified | `kubectl kustomize` succeeds for production and staging overlays; not applied |
 | Cloudflare edge hardening | ⚠️ Dry-run | Script prints plan; zone settings/WAF not applied |
-| Commit and push | ✅ Done | Branch `feat/v0.2-controlled-pilot` pushed via SSH to `git@github.com:RivicQ/rivicq-protocol.git` (base `3b0eb06` + v0.2/compliance commits); see `project/FINAL_REPORT.md` §9 and GitHub compare URL (PR not opened: no GitHub API token) |
+| Commit and push | ✅ Done | Commit `a2b5f60` pushed via SSH to `feat/v0.2-controlled-pilot` (base `3b0eb06` + v0.2/compliance/docs work); follow-up docs commit records this hash. PR not opened (no `gh`/API token): https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1 |
 
 ## 2. Honesty and content review
 
