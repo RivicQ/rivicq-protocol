@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://rivicq.github.io/rivicq-protocol/"><strong>Documentation site</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 21 documents</strong></a>
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 25 documents</strong></a>
   &nbsp;·&nbsp;
   <a href="https://rivicq.github.io/rivicq-protocol/architecture/privacy-passport.html"><strong>Privacy Passport diagram</strong></a>
   &nbsp;·&nbsp;
@@ -63,9 +63,9 @@ It is **not** a blockchain, a token, a compliance certification, an identity pro
 | Cryptography | Implemented in TypeScript for scoped statements; not independently audited |
 | API | Stateless `/api/v1`; core demo endpoints public, external-service routes optionally gated |
 | Persistence | None for artifacts; only transient in-memory verification challenges and per-instance envelope replay cache |
-| Documentation | 21 documents + 2 interactive diagrams on [GitHub Pages](https://rivicq.github.io/rivicq-protocol/) |
+| Documentation | 25 documents + 2 interactive diagrams on [GitHub Pages](https://rivicq.github.io/rivicq-protocol/) |
 | Runtime | Node.js `>=20.9`, Next.js 16, React 19, TypeScript 5 |
-| License | MIT for the new platform; legacy `crosschain-hub/` remains proprietary |
+| License | MIT for the platform; `enterprise/` is source-available under `enterprise/LICENSE`; legacy `crosschain-hub/` remains proprietary |
 
 New to the cryptography? Start with [Zero-knowledge, explained simply](https://rivicq.github.io/rivicq-protocol/docs/ZKP_CORE_IDEA.html), then follow the proof through [Proof lifecycle](https://rivicq.github.io/rivicq-protocol/docs/PROOF_LIFECYCLE.html).
 
@@ -111,6 +111,7 @@ Holder browser                          Independent verifier
 | MiMC permutation | RivicQ MiMC-7-style, not circomlib-compatible | **Experimental** |
 | Groth16 / zk-SNARK circuits | — | **Planned** |
 | On-chain verification | — | **Legacy prototype only, unsupported** |
+| Enterprise control plane | Organisations, RBAC, issuer registry with sealed keys, policies, verifiers, credentials, selective disclosure, single-use verification, status lists, audit, **self-assessed compliance report** (6 framework mappings, 13 evidence-backed controls, explicit gaps), API keys, quotas, console and API (`/enterprise`, `/api/enterprise/v1`) | **Implemented (pilot)** |
 
 Every shipped capability is mapped to code, API routes, tests and evidence in the [Feature Implementation Matrix](https://rivicq.github.io/rivicq-protocol/docs/FEATURE_IMPLEMENTATION_MATRIX.html). Experimental capabilities are clearly labelled and excluded from the default proof surface.
 
@@ -182,7 +183,8 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `npm run build` | Production build (syncs docs first) |
 | `npm run start` | Serve the production build |
 | `npm run typecheck` | Typecheck all workspaces |
-| `npm run test:all` | Run all workspace tests |
+| `npm run test:all` | Run all workspace tests (core, web, enterprise) |
+| `npm run test:enterprise` | Run enterprise service/store/crypto/security/D1-adapter/compliance tests |
 | `npm test` | Run the protocol core test suite |
 | `npm run lint` | Lint the web app |
 | `npm run bench:core` | Run core microbenchmarks and write `benchmarks/reports/latest.{json,md}` |
@@ -192,6 +194,7 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `npm run cf:deploy:staging --workspace @rivicq/web` | Build and deploy the staging Worker |
 | `npm run cf:deploy:production --workspace @rivicq/web` | Build and deploy the production Worker |
 | `npm run cloudflare:audit` | Run the Cloudflare edge-hardening audit script |
+| `node scripts/build-github-pages.mjs` | Build the static GitHub Pages docs site and validate registry parity |
 
 ## Product surface
 
@@ -211,9 +214,11 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `/settings` | Theme, reduced motion, local storage inventory and session-wallet controls |
 | `/confidential` | Arcium Lab: sealed predicates, receipts and threshold shares |
 | `/standards` | DID, eIDAS, BSI and TON/Notcoin interop surface |
+| `/enterprise` | Enterprise console: signup/login, overview, issuers, policies, verifiers, credentials, verify, audit, compliance report, API keys, team, settings |
+| `/pricing` | Proposed enterprise editions, pilot terms, add-ons and licensing |
 | `/demo` | Guided demo workflows |
 | `/playground` | Live API console with sample requests |
-| `/docs` | All 21 documents rendered from this repository |
+| `/docs` | All 25 documents rendered from this repository |
 | `/security` | Security model, threat model, limitations and disclosure |
 | `/account` | Local-only inventory and activity |
 | `/api` | API route reference |
@@ -255,6 +260,12 @@ GET  /api/v1/web3/ton/account
 
 Full request/response schemas and error codes: [API Reference](https://rivicq.github.io/rivicq-protocol/docs/API_REFERENCE.html).
 
+### Enterprise API (`/api/enterprise/v1`)
+
+The commercial control plane exposes a separate session/API-key authenticated JSON API alongside the public `/api/v1` surface: stateless `POST /api/enterprise/v1/verify` (challenge → selective-disclosure presentation → verdict), signup/login/session/invite, organisation, members, projects, issuers (including signed status lists), verifiers, policies, credentials, challenges, audit, `GET /compliance` (an evidence-backed **self-assessment** mapped to NIST CSF, DORA, NIS2, GDPR, SOC 2 and ISO/IEC 27001 — explicitly not a certification), API keys, usage and quotas. Mutations from cookie sessions require the `x-rivicq-csrf` header; scoped API keys use `x-api-key`. Responses are `no-store`/`noindex`; credentials and API keys are shown once.
+
+See [Enterprise platform](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_PLATFORM.html) for the endpoint table, role/permission matrix, data model and verification pipeline, [Enterprise security](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_SECURITY.html), [Enterprise deployment](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_DEPLOYMENT.html) and [Enterprise pricing](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_PRICING.html).
+
 ## SDK
 
 `@rivicq/protocol-sdk` is a small typed client over `/api/v1`. It wraps fetch, timeouts and JSON handling, and maps API errors to `RivicQApiError`. It does **not** generate proofs, hold private keys or retry automatically. It is source-only in this release and is not published to npm.
@@ -285,7 +296,7 @@ See [SDK Guide](https://rivicq.github.io/rivicq-protocol/docs/SDK_GUIDE.html) fo
 
 The canonical documentation site is **<https://rivicq.github.io/rivicq-protocol/>**, generated at build time from the Markdown files in [`docs/`](docs). Every hosted page links back to the site index, the repository and the interactive diagrams.
 
-### Complete document index (21 documents)
+### Complete document index (25 documents)
 
 | Area | Document | What it covers |
 | --- | --- | --- |
@@ -308,6 +319,10 @@ The canonical documentation site is **<https://rivicq.github.io/rivicq-protocol/
 | Developers | [Demo guide](https://rivicq.github.io/rivicq-protocol/docs/DEMO_GUIDE.html) | Guided walkthrough of all product flows and what each demo proves — and does not prove |
 | Operations | [Deployment guide](https://rivicq.github.io/rivicq-protocol/docs/PROTOCOL_DEPLOYMENT.html) | Build, containerisation, environment configuration, hosting, rate limiting and isolation |
 | Operations | [Go-live checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html) | Production gate, current status and blocking items |
+| Overview | [Enterprise platform](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_PLATFORM.html) | Commercial control plane, API and console: architecture, RBAC, issuers, policies, selective disclosure, verification, audit and quotas |
+| Overview | [Enterprise pricing & packaging](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_PRICING.html) | Proposed editions, pilot terms, usage allowances, add-ons, licensing and unit-economics assumptions — not an offer |
+| Security | [Enterprise security & threat model](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_SECURITY.html) | Assets, trust boundaries, threats, implemented controls, verification evidence, gaps and audit-readiness plan |
+| Operations | [Enterprise deployment & operations](https://rivicq.github.io/rivicq-protocol/docs/ENTERPRISE_DEPLOYMENT.html) | Self-hosted Node and Cloudflare Workers/D1 configuration, secrets, backup, monitoring, approval gates and rollback |
 | Release | [Product roadmap](https://rivicq.github.io/rivicq-protocol/docs/PRODUCT_ROADMAP.html) | Sequencing for audit, production hardening, accounts, Groth16, revocation and post-quantum research |
 | Release | [Release notes](https://rivicq.github.io/rivicq-protocol/docs/RELEASE_NOTES.html) | `v0.2.0-pilot.1` controlled pilot contents, changes, known issues and legacy history |
 
@@ -326,7 +341,8 @@ The documentation site includes two self-contained interactive Archify diagrams:
 - Read [Security Model](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_MODEL.html), [Threat Model](https://rivicq.github.io/rivicq-protocol/docs/THREAT_MODEL.html), [Known Limitations](https://rivicq.github.io/rivicq-protocol/docs/KNOWN_LIMITATIONS.html) and [Go-live Checklist](https://rivicq.github.io/rivicq-protocol/docs/GO_LIVE_CHECKLIST.html) before integrating.
 - The internal review documents real fixes and real gaps: [Internal Security Review](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_REVIEW.html) and [Security Hardening Analysis](https://rivicq.github.io/rivicq-protocol/docs/SECURITY_HARDENING_ANALYSIS.html).
 - **Not independently audited.** Not production-ready for trust decisions. Demo credentials and demo issuer keys are public and confer no identity assurance.
-- No post-quantum security, no Groth16, no production issuer or key management, no revocation, and no persistence. Single-use verification challenges and confidential-envelope replay protection are per-instance memory caches; use a shared store before multi-replica reliance. Confidential compute is a local research simulation, not the Arcium network.
+- **Public core API only:** no post-quantum security, no Groth16, no production issuer or key management, no revocation, and no persistence. Public single-use verification challenges and confidential-envelope replay protection are per-instance memory caches; use a shared store before multi-replica reliance. Confidential compute is a local research simulation, not the Arcium network. The enterprise control plane adds persistent SQLite/D1 storage, credential revocation, RBAC and an append-only audit trail.
+- **Enterprise pilot scope:** the `/api/enterprise/v1` control plane persists to SQLite (Node) or D1 (Cloudflare, implemented but not live-verified here) and enforces RBAC, single-use challenges, issuer status lists, audit and quotas. Its compliance report is an automated self-assessment derived from stored state with explicit gaps — not an independent audit, certification or legal opinion. Issuer keys are software-sealed with an environment master key — no HSM/external KMS, SSO, tamper-evident audit or independent audit yet. Cloudflare staging/production deployment is not performed in this repository environment; see the Enterprise security and deployment documents.
 - External-route authentication is optional; core demo API endpoints are public. No HSTS/CSP claim overrides the need for proxy and platform hardening.
 
 ## Deployment and operations
@@ -345,7 +361,7 @@ The documentation site includes two self-contained interactive Archify diagrams:
 | [`CI`](.github/workflows/ci.yml) | Push/PR to `main`, manual | Install, typecheck, all workspace tests, lint, production build, docs-sync verification |
 | [`Security`](.github/workflows/security.yml) | Push/PR to `main`, weekly, manual | `npm audit --omit=dev`, CodeQL (security-extended), Gitleaks secret scan, container build/scan and SPDX SBOM |
 | [`OpenSSF Scorecard`](.github/workflows/scorecard.yml) | Push to `main`, branch protection changes, weekly, manual | Scorecard SARIF upload and artifact |
-| [`Deploy GitHub Pages`](.github/workflows/pages.yml) | Documentation/site/workflow changes on `main`, manual | Builds `_site` with 21 docs + 2 diagrams; publishes to `gh-pages` and requests Pages build |
+| [`Deploy GitHub Pages`](.github/workflows/pages.yml) | Documentation/site/workflow changes on `main`, manual | Builds `_site` with 25 docs + 2 diagrams; publishes to `gh-pages` and requests Pages build |
 | [`Deploy Cloudflare Worker`](.github/workflows/deploy-cloudflare.yml) | Version tag or manual | Builds and deploys the selected environment Worker (requires Cloudflare secrets) |
 | [`CD`](.github/workflows/cd.yml), [`Release`](.github/workflows/release.yml) | Manual / version tag | Image promotion and release supply-chain workflows; see the deployment guide |
 
@@ -369,9 +385,10 @@ apps/web/                 Next.js app, API routes and UI
 apps/web/src/app/docs/    In-app documentation routes
 packages/core/            Cryptographic protocol engine and tests
 packages/sdk/             Typed API client (source-only)
-docs/                     Source-of-truth documentation (21 Markdown files)
+enterprise/               @rivicq/enterprise control plane (source-available; own LICENSE)
+docs/                     Source-of-truth documentation (25 Markdown files)
 site/                     GitHub Pages stylesheet and hosted diagram copies
-scripts/                  GitHub Pages builder and Cloudflare audit script
+scripts/                  GitHub Pages builder, Cloudflare audit and enterprise API/UI smoke scripts
 benchmarks/               Core and browser benchmark harnesses, cases and committed reports
 .github/workflows/        CI, security, Pages, Cloudflare deploy and release workflows
 Dockerfile                New platform web image (multi-stage)
@@ -396,11 +413,12 @@ Do **not** deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterpri
 
 | Component | License |
 | --- | --- |
-| New platform (`apps/`, `packages/`, root docs and configuration) | MIT — see [`LICENSE`](LICENSE) |
+| Platform (`apps/`, `packages/`, root docs and configuration) | MIT — see [`LICENSE`](LICENSE) |
+| Enterprise control plane (`enterprise/`, `@rivicq/enterprise`) | Source-available evaluation licence — commercial use in production or as a hosted service requires an agreement; see [`enterprise/LICENSE`](enterprise/LICENSE) |
 | Legacy prototype (`crosschain-hub/`) | Proprietary — see [`LICENSE-ENTERPRISE`](LICENSE-ENTERPRISE) |
 | Third-party dependencies | See [`LICENSE-NOTICE`](LICENSE-NOTICE) |
 
-The root MIT license does not apply to `crosschain-hub/`. The RivicQ name and logo are trademarks of RivicQ Inc.; no trademark license is granted.
+The root MIT license does not apply to `enterprise/` or `crosschain-hub/`. The RivicQ name and logo are trademarks of RivicQ Inc.; no trademark license is granted.
 
 ## Versioning and contacts
 
@@ -412,4 +430,4 @@ The root MIT license does not apply to `crosschain-hub/`. The RivicQ name and lo
 
 ---
 
-Copyright © 2026 RivicQ Inc. Platform code is MIT-licensed. Legacy prototype remains proprietary.
+Copyright © 2026 RivicQ Inc. Platform code is MIT-licensed. The enterprise package is source-available under `enterprise/LICENSE`; legacy prototype remains proprietary.

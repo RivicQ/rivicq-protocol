@@ -1,6 +1,6 @@
 {
   "schema": "rivicq.benchmark-report.v1",
-  "generatedAt": "2026-12-15T15:40:22.640Z",
+  "generatedAt": "2026-12-22T12:06:16.741Z",
   "environment": {
     "node": "v26.7.0",
     "platform": "darwin",
@@ -8,7 +8,7 @@
     "cpuModel": "Apple M1",
     "cpuCount": 8,
     "totalMemoryBytes": 17179869184,
-    "gitCommit": "bdf69da539f482e10f1ee98c13db4394be7a844e",
+    "gitCommit": "3b0eb067450ed7b8d6d5948171b18b7963d531f8",
     "packageCoreVersion": "0.2.0-pilot.1"
   },
   "methodology": {
@@ -36,13 +36,13 @@
       "notes": "secp256k1 + SHA-256 proof of knowledge for a fixed message.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 0.3688,
-      "medianMs": 0.3913,
-      "meanMs": 0.4068,
-      "p95Ms": 0.4538,
-      "p99Ms": 0.6318,
-      "maxMs": 0.8763,
-      "opsPerSec": 2458.38
+      "minMs": 0.3863,
+      "medianMs": 0.4147,
+      "meanMs": 0.4287,
+      "p95Ms": 0.523,
+      "p99Ms": 0.6503,
+      "maxMs": 0.7303,
+      "opsPerSec": 2332.53
     },
     {
       "id": "knowledge.verify",
@@ -52,13 +52,13 @@
       "notes": "Verification of a precomputed proof against the fixed statement.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 2.2872,
-      "medianMs": 2.3719,
-      "meanMs": 2.4077,
-      "p95Ms": 2.5837,
-      "p99Ms": 2.7306,
-      "maxMs": 2.7708,
-      "opsPerSec": 415.33
+      "minMs": 2.466,
+      "medianMs": 3.1336,
+      "meanMs": 3.4024,
+      "p95Ms": 4.7288,
+      "p99Ms": 5.7109,
+      "maxMs": 6.3078,
+      "opsPerSec": 293.91
     },
     {
       "id": "poseidon.hash",
@@ -68,13 +68,13 @@
       "notes": "Single BN254 Poseidon hash over two field elements.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 0.1338,
-      "medianMs": 0.139,
-      "meanMs": 0.1425,
-      "p95Ms": 0.1571,
-      "p99Ms": 0.2102,
-      "maxMs": 0.272,
-      "opsPerSec": 7016.29
+      "minMs": 0.1444,
+      "medianMs": 0.1483,
+      "meanMs": 0.1773,
+      "p95Ms": 0.3293,
+      "p99Ms": 0.5813,
+      "maxMs": 0.6867,
+      "opsPerSec": 5640.57
     },
     {
       "id": "commitment.create",
@@ -84,13 +84,13 @@
       "notes": "Generating a fresh blind and commitment for value 42.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 2.1745,
-      "medianMs": 2.2437,
-      "meanMs": 2.2696,
-      "p95Ms": 2.4296,
-      "p99Ms": 2.4976,
-      "maxMs": 2.5514,
-      "opsPerSec": 440.6
+      "minMs": 2.2833,
+      "medianMs": 2.4427,
+      "meanMs": 2.6869,
+      "p95Ms": 3.8447,
+      "p99Ms": 4.3788,
+      "maxMs": 5.7249,
+      "opsPerSec": 372.18
     },
     {
       "id": "commitment.verify",
@@ -100,13 +100,13 @@
       "notes": "Verifying a precomputed commitment and opening.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 2.2092,
-      "medianMs": 2.2679,
-      "meanMs": 2.3,
-      "p95Ms": 2.432,
-      "p99Ms": 2.5213,
-      "maxMs": 2.5343,
-      "opsPerSec": 434.78
+      "minMs": 2.3056,
+      "medianMs": 2.4444,
+      "meanMs": 2.7913,
+      "p95Ms": 4.5411,
+      "p99Ms": 5.4636,
+      "maxMs": 5.9813,
+      "opsPerSec": 358.26
     },
     {
       "id": "merkle.build.64",
@@ -116,13 +116,13 @@
       "notes": "Full tree construction from 64 field leaves.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 8.5867,
-      "medianMs": 8.8105,
-      "meanMs": 8.8153,
-      "p95Ms": 9.0059,
-      "p99Ms": 9.0532,
-      "maxMs": 9.0585,
-      "opsPerSec": 113.44
+      "minMs": 9.2487,
+      "medianMs": 9.9851,
+      "meanMs": 11.1756,
+      "p95Ms": 17.4191,
+      "p99Ms": 20.3943,
+      "maxMs": 34.5419,
+      "opsPerSec": 89.48
     },
     {
       "id": "merkle.verify",
@@ -132,13 +132,13 @@
       "notes": "Inclusion proof at leaf index 37 of a 64-leaf tree.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 0.8033,
-      "medianMs": 0.8132,
-      "meanMs": 0.8337,
-      "p95Ms": 0.9282,
-      "p99Ms": 0.9703,
-      "maxMs": 0.9725,
-      "opsPerSec": 1199.48
+      "minMs": 0.8312,
+      "medianMs": 0.854,
+      "meanMs": 0.8761,
+      "p95Ms": 0.9739,
+      "p99Ms": 1.1093,
+      "maxMs": 1.4152,
+      "opsPerSec": 1141.43
     },
     {
       "id": "range.prove.8",
@@ -148,13 +148,13 @@
       "notes": "Bit-decomposition range proof for value 173 in an 8-bit range.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 82.546,
-      "medianMs": 83.1949,
-      "meanMs": 83.8472,
-      "p95Ms": 86.7028,
-      "p99Ms": 92.6718,
-      "maxMs": 103.5911,
-      "opsPerSec": 11.93
+      "minMs": 83.1554,
+      "medianMs": 83.6765,
+      "meanMs": 88.4356,
+      "p95Ms": 103.4028,
+      "p99Ms": 155.2635,
+      "maxMs": 177.6403,
+      "opsPerSec": 11.31
     },
     {
       "id": "range.verify.8",
@@ -164,12 +164,12 @@
       "notes": "Verification of a precomputed 8-bit range proof.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 82.7807,
-      "medianMs": 83.1744,
-      "meanMs": 83.4094,
-      "p95Ms": 84.6171,
-      "p99Ms": 85.6082,
-      "maxMs": 87.2393,
+      "minMs": 82.9325,
+      "medianMs": 83.3166,
+      "meanMs": 83.4124,
+      "p95Ms": 83.9037,
+      "p99Ms": 84.727,
+      "maxMs": 88.3341,
       "opsPerSec": 11.99
     },
     {
@@ -180,13 +180,13 @@
       "notes": "Demo issuer signs a Merkleized attribute set in-process.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 1.855,
-      "medianMs": 1.8868,
-      "meanMs": 1.9218,
-      "p95Ms": 2.1082,
-      "p99Ms": 2.2733,
-      "maxMs": 2.4315,
-      "opsPerSec": 520.36
+      "minMs": 1.8629,
+      "medianMs": 1.9029,
+      "meanMs": 1.9364,
+      "p95Ms": 2.1223,
+      "p99Ms": 2.2266,
+      "maxMs": 2.3451,
+      "opsPerSec": 516.43
     },
     {
       "id": "credential.present",
@@ -196,13 +196,13 @@
       "notes": "Disclose 2 of 3 claims with a fresh holder Schnorr proof over the nonce.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 0.555,
-      "medianMs": 0.5707,
-      "meanMs": 0.5857,
-      "p95Ms": 0.6345,
-      "p99Ms": 0.8057,
-      "maxMs": 1.0946,
-      "opsPerSec": 1707.3
+      "minMs": 0.5579,
+      "medianMs": 0.5663,
+      "meanMs": 0.5767,
+      "p95Ms": 0.6216,
+      "p99Ms": 0.6457,
+      "maxMs": 1.0538,
+      "opsPerSec": 1734.04
     },
     {
       "id": "credential.verify",
@@ -212,13 +212,13 @@
       "notes": "Issuer signature, Merkle openings and holder proof with allowlisted demo issuer.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 4.9806,
-      "medianMs": 5.0529,
-      "meanMs": 5.0862,
-      "p95Ms": 5.372,
-      "p99Ms": 5.488,
-      "maxMs": 5.548,
-      "opsPerSec": 196.61
+      "minMs": 4.9892,
+      "medianMs": 5.0854,
+      "meanMs": 5.1076,
+      "p95Ms": 5.3062,
+      "p99Ms": 5.4454,
+      "maxMs": 5.5116,
+      "opsPerSec": 195.79
     },
     {
       "id": "passport.issue.l2",
@@ -228,13 +228,13 @@
       "notes": "One demo issuer attestation plus two predicate commitments for a fixed shape.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 6.6239,
-      "medianMs": 6.7415,
-      "meanMs": 6.7863,
-      "p95Ms": 7.0879,
-      "p99Ms": 7.136,
-      "maxMs": 7.1472,
-      "opsPerSec": 147.36
+      "minMs": 6.642,
+      "medianMs": 6.7479,
+      "meanMs": 6.7925,
+      "p95Ms": 7.0396,
+      "p99Ms": 7.0766,
+      "maxMs": 7.2475,
+      "opsPerSec": 147.22
     },
     {
       "id": "passport.present.l2",
@@ -244,12 +244,12 @@
       "notes": "Disclose country and prove age ≥ 18 without revealing age, with nonce binding.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 82.9649,
-      "medianMs": 83.4388,
-      "meanMs": 83.585,
-      "p95Ms": 84.8555,
-      "p99Ms": 85.7954,
-      "maxMs": 87.6493,
+      "minMs": 83.1778,
+      "medianMs": 83.5456,
+      "meanMs": 83.6376,
+      "p95Ms": 84.2373,
+      "p99Ms": 85.0783,
+      "maxMs": 85.7247,
       "opsPerSec": 11.96
     },
     {
@@ -260,13 +260,13 @@
       "notes": "Attestation signature, Merkle opening, range proof binding and holder proof.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 88.2606,
-      "medianMs": 88.6225,
-      "meanMs": 88.6954,
-      "p95Ms": 89.2072,
-      "p99Ms": 89.8947,
-      "maxMs": 90.99,
-      "opsPerSec": 11.27
+      "minMs": 88.2758,
+      "medianMs": 88.6144,
+      "meanMs": 88.6796,
+      "p95Ms": 89.0867,
+      "p99Ms": 89.7215,
+      "maxMs": 90.4261,
+      "opsPerSec": 11.28
     },
     {
       "id": "ecies.encrypt",
@@ -276,13 +276,13 @@
       "notes": "Ephemeral ECDH + HKDF-SHA-256 + AES-256-GCM with AAD.",
       "iterations": 100,
       "warmup": 15,
-      "minMs": 0.2118,
-      "medianMs": 0.2422,
-      "meanMs": 0.2546,
-      "p95Ms": 0.289,
-      "p99Ms": 0.332,
-      "maxMs": 0.8246,
-      "opsPerSec": 3927.82
+      "minMs": 0.2316,
+      "medianMs": 0.249,
+      "meanMs": 0.2562,
+      "p95Ms": 0.2914,
+      "p99Ms": 0.3178,
+      "maxMs": 0.3255,
+      "opsPerSec": 3903.77
     },
     {
       "id": "ecies.decrypt",
@@ -293,12 +293,12 @@
       "iterations": 100,
       "warmup": 15,
       "minMs": 0.2318,
-      "medianMs": 0.2511,
-      "meanMs": 0.2553,
-      "p95Ms": 0.2958,
-      "p99Ms": 0.3224,
-      "maxMs": 0.3267,
-      "opsPerSec": 3917.44
+      "medianMs": 0.2456,
+      "meanMs": 0.2517,
+      "p95Ms": 0.2822,
+      "p99Ms": 0.3144,
+      "maxMs": 0.3205,
+      "opsPerSec": 3973.76
     }
   ]
 }

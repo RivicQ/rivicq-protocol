@@ -17,6 +17,8 @@ trivy-results.sarif
 /tmp/
 
 # Cloudflare / OpenNext
+.data/
+.data
 .open-next/
 .wrangler/
 .dev.vars
@@ -40,3 +42,6 @@ _site/
 
 # Benchmark temporary bundle
 benchmarks/.build/
+
+# Legacy Rust prototype build output
+/crosschain-hub/target/

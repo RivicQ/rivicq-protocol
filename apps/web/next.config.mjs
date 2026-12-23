@@ -37,7 +37,7 @@ const nextConfig = {
   serverExternalPackages: ['ioredis'],
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@rivicq/protocol-core', '@rivicq/protocol-sdk'],
+  transpilePackages: ['@rivicq/protocol-core', '@rivicq/protocol-sdk', '@rivicq/enterprise'],
   async headers() {
     return [
       {

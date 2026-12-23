@@ -1,6 +1,7 @@
 # Go-Live Checklist
 
 **Applies to:** v0.2.0-pilot.1
+**Last updated:** 2026-12-23 (enterprise compliance pass)
 **Rule:** A checked box requires evidence. Do not check boxes based on intent.
 
 ## 1. Controlled-pilot gate
@@ -8,29 +9,31 @@
 | Item | Status | Evidence required |
 | --- | --- | --- |
 | Core cryptography implemented (no mocks) | ✅ Done | `packages/core/src/*`, `SECURITY_REVIEW.md` |
-| Negative/tamper tests | ✅ Done | 71 Vitest tests (50 core + 21 web) |
-| Web typecheck | ✅ Done | `npx tsc -p apps/web --noEmit` |
+| Negative/tamper tests | ✅ Done | 106 Vitest tests (50 core + 35 enterprise + 21 web) |
+| Web typecheck | ✅ Done | `npm run typecheck` passes (all workspaces) |
 | Full workspace typecheck | ✅ Done | `npm run typecheck` passes |
-| Full test run | ✅ Done | `npm run test:all`, 71 passing |
+| Full test run | ✅ Done | `npm run test:all`, 106 passing |
 | ESLint | ✅ Done | `npm run lint` passes (ESLint 10 flat config) |
-| Production build | ✅ Done | Next.js 16.5.1, 19 API routes |
+| Production build | ✅ Done | Next.js 16.5.1, 26 enterprise API routes + public API + console |
+| Enterprise API/console verification | ✅ Done | 43/43 HTTP smoke checks; 26/26 headless Chromium UI checks; 0 page errors |
+| Enterprise compliance report | ✅ Done | `GET /api/enterprise/v1/compliance` + `/enterprise/compliance`: 13 controls, 6 framework mappings, `audit.read` RBAC, self-assessment disclaimer, explicit gaps, no PII; 7 unit/integration + 12 HTTP + 3 UI checks |
 | Container build | ⏳ Pending | Docker daemon unavailable; UBI Dockerfile and manifests unbuilt |
 | Cloudflare Workers build | ✅ Done | `npm run cf:build --workspace @rivicq/web`, OpenNext 1.20.20 |
-| Cloudflare deployment | ⚠️ Preview | Development, staging and production Workers deployed to a temporary preview account and smoke-verified 24/24 each; operator account still needs credentials |
+| Cloudflare deployment | ⚠️ Not current | Preview Workers deployment on a temporary account was smoke-verified 24/24 (2026-12-14); current build, operator staging and production deployment are unverified here (no Cloudflare credentials; D1 adapter tested only through SQLite-shaped fake) |
 | DID and holder binding tests | ✅ Done | did:key positive/tamper and credential binding tests |
 | eIDAS unconfigured behaviour | ✅ Done | API returns 503 `EIDAS_NOT_CONFIGURED` |
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
-| Docs completeness | ✅ Done | 21 docs synced into `public/docs` during build |
-| Benchmarks | ✅ Done | `bench:core` and `bench:browser` reports with methodology and limits |
-| README and licensing | ✅ Done | Files present; legacy split documented |
+| Docs completeness | ✅ Done | 25 docs synced into `public/docs` during build |
+| Benchmarks | ✅ Done | `bench:core`, `bench:browser`, `bench:enterprise` reports with methodology and limits |
+| README and licensing | ✅ Done | Files present; legacy split and enterprise source-available terms documented |
 | CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
-| Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled |
+| Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled; compliance report labelled self-assessment |
 | Container signing/SBOM/provenance | ⚠️ Wired | Release workflow updated; not executed because no tag can be pushed |
 | OpenShift manifests | ✅ Verified | `kubectl kustomize` succeeds for production and staging overlays; not applied |
 | Cloudflare edge hardening | ⚠️ Dry-run | Script prints plan; zone settings/WAF not applied |
-| Commit and push | ⚠️ Blocked | Local commits pending push; SSH key belongs to an account with unverified email and supplied PAT lacks Contents write permission |
+| Commit and push | ✅ Done | Branch `feat/v0.2-controlled-pilot` pushed via SSH to `git@github.com:RivicQ/rivicq-protocol.git` (base `3b0eb06` + v0.2/compliance commits); see `project/FINAL_REPORT.md` §9 and GitHub compare URL (PR not opened: no GitHub API token) |
 
 ## 2. Honesty and content review
 
@@ -54,6 +57,8 @@
 - [x] Security headers including CSP, HSTS, nosniff, frame denial, referrer, permissions, COOP/CORP.
 - [x] API-key/OIDC gate for external-service routes; fail-closed when required and unconfigured.
 - [x] Auth, rate-limit and challenge lifecycle tests added (21 web tests).
+- [x] Enterprise RBAC, tenant isolation, last-owner guard, API-key scopes/expiry, CSRF and single-use challenge tests added (35 enterprise tests).
+- [x] Compliance report requires `audit.read`, returns aggregates/evidence only (no emails, attribute names/values, vaults, holder keys or API tokens), fails closed on unknown frameworks (`422`) and is labelled a self-assessment with explicit gaps.
 - [x] Issuer allowlist with demo default.
 - [x] Nonce binding for credential and passport presentations.
 - [x] Optional single-use server challenges; per-instance store limitation documented.
@@ -86,6 +91,7 @@ Do not describe the product as production-ready until all items are complete:
 - [ ] Load testing at expected concurrency and body sizes.
 - [ ] Browser matrix and accessibility review.
 - [ ] Legal review of licensing, privacy notice and claims.
+- [ ] Legal review of compliance-report framework mappings and disclaimer before customer-facing compliance claims (not a certification or audit opinion).
 - [ ] Staging deployment and rollback rehearsal.
 - [ ] Demo issuance disabled in production.
 - [ ] `RIVICQ_TRUSTED_ISSUER_KEYS` set to production issuers only.
@@ -126,6 +132,8 @@ Do not describe the product as production-ready until all items are complete:
 
 Smoke evidence (2026-12-14): 24/24 checks passed against the local production server and against the deployed development, staging and production Workers on the temporary Cloudflare preview account. Covered: health, protocol, standards, eIDAS 503, malformed JSON, 413, 422 details, 405 with `allow`, tampered presentation `valid: false`, demo issuance warning header, CSP/HSTS/nosniff/frame headers, docs rendering and TON bad-address rejection. The 429 with `retry-after` path was verified on the local server with `RIVICQ_RATE_LIMIT_PER_MINUTE=10`. External-route 401 enforcement, live TON observation, shared Redis limiter, TLS/custom domain and rollback were not re-run in this pass.
 
+Enterprise smoke evidence (2026-12-23, local production build with fresh SQLite): `scripts/enterprise-smoke.mjs` **43/43** checks and `scripts/enterprise-ui-smoke.mjs` **26/26** checks with 0 uncaught page errors. Covered: signup/login/logout, session/CSRF headers, issuer registration and signed status-list token, policy/verifier lifecycle, issuance, valid selective-disclosure verification without DOB echo, replay/nonce/tamper rejection, scoped/revoked API keys, credential revocation (`credential_revoked`), audit contents without attribute values, compliance report (auth/RBAC, framework filters/aliases, unknown-framework 422, method 405, evidence accuracy, no email/attribute/key leakage), auditor read-only UI, compliance dashboard rendering, and raw SQLite-file canary scan. Cloudflare staging/production and live D1 were **not** exercised in this pass.
+
 ## 6. Commands to run
 
 ```bash
@@ -150,16 +158,18 @@ Inspect every hit. Negations are fine; unsupported positive claims are not.
 
 | Blocker | Impact | Owner |
 | --- | --- | --- |
-| No third-party audit | Cannot claim audited or production trust | Security |
-| No RBAC/tenant isolation | External routes can be gated; core demo API is public | Platform |
-| No revocation | Stale credentials and passports remain valid | Protocol |
-| No persistence | No audit trail or shared replay store | Platform |
-| Per-instance envelope replay cache | Replay protection not consistent across replicas | Platform |
-| Confidential compute is a local simulation | No hardware enclave, MPC cluster or attestation | Protocol |
-| GitHub account email unverified (SSH key rejected on push) | Release not yet published | Account owner |
-| No staging/prod credentials supplied in this session | Deployment not executed | Operations |
-| No production issuer | Only demo credentials exist | Identity |
-| OIDC/Keycloak/OpenShift/Cloudflare not live-tested | Edge and cluster controls unverified | Platform |
+| No third-party audit | Cannot claim audited or production trust; compliance report remains self-assessment | Security |
+| No live Cloudflare staging/production verification in this environment (no credentials) | Workers/D1 path is tested only through a SQLite-shaped D1 adapter | Operations |
+| No external KMS/HSM or master-key rotation tooling | Issuer keys are software-sealed under an environment master key; host + key compromise exposes them | Platform |
+| No MFA/SSO, login lockout, password reset, email delivery or session inventory | Password-only accounts; invites delivered manually; brute-force bounded mainly by PBKDF2 cost and rate limit | Platform |
+| No tamper-evident audit log, hash chain, WORM storage or SIEM export | DB administrators or a compromised app can alter/delete audit rows | Platform |
+| SQLite single writer / no HA or tested backup restore | Availability and scale bounded; D1 or managed Postgres with restore drills required | Platform |
+| Public core API limits remain | Per-instance challenge/envelope replay caches, local-simulation enclave, demo issuers, no privacy-passport revocation or production key management | Protocol |
+| Legal/commercial drafts | Pricing is a proposal; Impressum, DPA, terms and compliance-report framework mappings need counsel review | Legal |
+| No GitHub API token / `gh` in this environment | Branch pushed over SSH; pull request must be opened manually via compare URL | Account owner |
+| No production issuer / customer evidence | Only synthetic demo credentials and local benchmarks exist | Product |
+
+(Resolved since the previous revision: enterprise RBAC/tenant isolation, credential revocation, persistent SQLite/D1-backed storage, audit trail, compliance report and SSH branch push are implemented and verified locally; the legacy `crosschain-hub` remains unsupported and out of scope.)
 
 ## 8. Sign-off
 

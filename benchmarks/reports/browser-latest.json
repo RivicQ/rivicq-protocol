@@ -1,13 +1,13 @@
 {
   "schema": "rivicq.browser-benchmark-report.v1",
-  "generatedAt": "2026-12-15T15:40:34.939Z",
+  "generatedAt": "2026-12-22T12:06:27.802Z",
   "environment": {
     "node": "v26.7.0",
     "platform": "darwin",
     "arch": "arm64",
     "cpuModel": "Apple M1",
     "cpuCount": 8,
-    "gitCommit": "bdf69da539f482e10f1ee98c13db4394be7a844e",
+    "gitCommit": "3b0eb067450ed7b8d6d5948171b18b7963d531f8",
     "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
     "hardwareConcurrency": 8,
     "deviceMemoryGb": 16,
@@ -37,9 +37,9 @@
       "category": "browser-core",
       "iterations": 10,
       "medianMs": 0.2,
-      "meanMs": 0.19,
-      "p95Ms": 0.3,
-      "opsPerSec": 5263.16
+      "meanMs": 0.17,
+      "p95Ms": 0.2,
+      "opsPerSec": 5882.35
     },
     {
       "id": "knowledge.verify",
@@ -47,9 +47,9 @@
       "category": "browser-core",
       "iterations": 10,
       "medianMs": 0.7,
-      "meanMs": 0.78,
-      "p95Ms": 1,
-      "opsPerSec": 1282.05
+      "meanMs": 0.75,
+      "p95Ms": 0.9,
+      "opsPerSec": 1333.33
     },
     {
       "id": "poseidon.hash",
@@ -57,19 +57,19 @@
       "category": "browser-core",
       "iterations": 10,
       "medianMs": 0.1,
-      "meanMs": 0.08,
-      "p95Ms": 0.2,
-      "opsPerSec": 12500
+      "meanMs": 0.06,
+      "p95Ms": 0.1,
+      "opsPerSec": 16666.67
     },
     {
       "id": "merkle.build.64",
       "name": "Poseidon Merkle build (64 leaves)",
       "category": "browser-core",
       "iterations": 10,
-      "medianMs": 5,
-      "meanMs": 5.06,
-      "p95Ms": 5.5,
-      "opsPerSec": 197.63
+      "medianMs": 4.9,
+      "meanMs": 4.9,
+      "p95Ms": 5.3,
+      "opsPerSec": 204.08
     },
     {
       "id": "merkle.verify",
@@ -77,29 +77,29 @@
       "category": "browser-core",
       "iterations": 10,
       "medianMs": 0.4,
-      "meanMs": 0.46,
-      "p95Ms": 0.6,
-      "opsPerSec": 2173.91
+      "meanMs": 0.41,
+      "p95Ms": 0.5,
+      "opsPerSec": 2439.02
     },
     {
       "id": "range.prove.8",
       "name": "CDS94 range proof generation (8-bit)",
       "category": "browser-core",
       "iterations": 10,
-      "medianMs": 20,
-      "meanMs": 19.96,
-      "p95Ms": 20.5,
-      "opsPerSec": 50.1
+      "medianMs": 20.4,
+      "meanMs": 20.4,
+      "p95Ms": 21.2,
+      "opsPerSec": 49.02
     },
     {
       "id": "range.verify.8",
       "name": "CDS94 range proof verification (8-bit)",
       "category": "browser-core",
       "iterations": 10,
-      "medianMs": 18.9,
-      "meanMs": 19.08,
-      "p95Ms": 19.7,
-      "opsPerSec": 52.41
+      "medianMs": 19,
+      "meanMs": 19.1,
+      "p95Ms": 19.9,
+      "opsPerSec": 52.36
     }
   ]
 }

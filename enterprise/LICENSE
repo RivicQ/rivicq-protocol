@@ -1,0 +1,37 @@
+RIVICQ ENTERPRISE SOURCE LICENSE
+
+Copyright (c) 2026 RivicQ GmbH i.G. All rights reserved.
+
+This license governs the RivicQ Privacy Protocol Enterprise control plane in
+this directory (the "Enterprise Software"). It does not govern the
+MIT-licensed community platform in apps/, packages/ or the repository root
+documentation.
+
+1. EVALUATION GRANT
+
+You may read, compile and run the Enterprise Software for internal
+evaluation, development and security review, provided that you do not offer
+it to third parties as a hosted or managed service.
+
+2. PRODUCTION AND COMMERCIAL USE
+
+Production use, commercial use, redistribution, sublicensing, hosted service
+provision, or inclusion in a product offered to third parties requires a
+separate written commercial agreement with RivicQ.
+
+3. NO WARRANTY
+
+THE ENTERPRISE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND
+NON-INFRINGEMENT. IN NO EVENT SHALL RIVICQ BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE ENTERPRISE SOFTWARE.
+
+4. THIRD-PARTY COMPONENTS
+
+Third-party components remain governed by their own licenses. The Enterprise
+Software depends on the MIT-licensed @rivicq/protocol-core package.
+
+5. CONTACT
+
+Commercial licensing: enterprise@rivicq.com

@@ -1,7 +1,7 @@
 # RivicQ Protocol — browser benchmark report
 
-Generated: 2026-12-15T15:40:34.939Z
-Git commit: bdf69da539f482e10f1ee98c13db4394be7a844e
+Generated: 2026-12-22T12:06:27.802Z
+Git commit: 3b0eb067450ed7b8d6d5948171b18b7963d531f8
 Headless Chrome: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
 Host CPU: Apple M1 (8 logical CPUs)
 Node: v26.7.0 on darwin/arm64
@@ -9,13 +9,13 @@ Method: 10 measured iterations + 2 warm-up per case in a production build via CD
 
 | Case | Median ms | p95 ms | Mean ms | Ops/s | n |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Schnorr proof generation (`knowledge.prove`) | 0.200 | 0.300 | 0.190 | 5263.2 | 10 |
-| Schnorr proof verification (`knowledge.verify`) | 0.700 | 1.000 | 0.780 | 1282.0 | 10 |
-| Poseidon hash (2 inputs) (`poseidon.hash`) | 0.100 | 0.200 | 0.080 | 12500.0 | 10 |
-| Poseidon Merkle build (64 leaves) (`merkle.build.64`) | 5.000 | 5.500 | 5.060 | 197.6 | 10 |
-| Poseidon Merkle inclusion verify (`merkle.verify`) | 0.400 | 0.600 | 0.460 | 2173.9 | 10 |
-| CDS94 range proof generation (8-bit) (`range.prove.8`) | 20.000 | 20.500 | 19.960 | 50.1 | 10 |
-| CDS94 range proof verification (8-bit) (`range.verify.8`) | 18.900 | 19.700 | 19.080 | 52.4 | 10 |
+| Schnorr proof generation (`knowledge.prove`) | 0.200 | 0.200 | 0.170 | 5882.4 | 10 |
+| Schnorr proof verification (`knowledge.verify`) | 0.700 | 0.900 | 0.750 | 1333.3 | 10 |
+| Poseidon hash (2 inputs) (`poseidon.hash`) | 0.100 | 0.100 | 0.060 | 16666.7 | 10 |
+| Poseidon Merkle build (64 leaves) (`merkle.build.64`) | 4.900 | 5.300 | 4.900 | 204.1 | 10 |
+| Poseidon Merkle inclusion verify (`merkle.verify`) | 0.400 | 0.500 | 0.410 | 2439.0 | 10 |
+| CDS94 range proof generation (8-bit) (`range.prove.8`) | 20.400 | 21.200 | 20.400 | 49.0 | 10 |
+| CDS94 range proof verification (8-bit) (`range.verify.8`) | 19.000 | 19.900 | 19.100 | 52.4 | 10 |
 
 ## Limitations
 

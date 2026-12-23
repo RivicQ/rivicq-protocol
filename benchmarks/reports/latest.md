@@ -1,29 +1,29 @@
 # RivicQ Protocol benchmark report
 
-Generated: 2026-12-15T15:40:22.640Z
-Commit: `bdf69da539f482e10f1ee98c13db4394be7a844e`
+Generated: 2026-12-22T12:06:16.741Z
+Commit: `3b0eb067450ed7b8d6d5948171b18b7963d531f8`
 Runtime: Node v26.7.0 · darwin/arm64 · Apple M1 (8 logical CPUs)
 Method: 15 warm-up runs and 100 measured sequential runs per case using `process.hrtime.bigint()`; timings include only the measured case body.
 
 | Case | Category | Median ms | p95 ms | p99 ms | Mean ms | Ops/s | Iterations |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Schnorr proof generation | Proof systems | 0.3913 | 0.4538 | 0.6318 | 0.4068 | 2458.38 | 100 |
-| Schnorr proof verification | Proof systems | 2.3719 | 2.5837 | 2.7306 | 2.4077 | 415.33 | 100 |
-| Poseidon hash (2 inputs) | Commitments & trees | 0.1390 | 0.1571 | 0.2102 | 0.1425 | 7016.29 | 100 |
-| Pedersen commitment creation | Commitments & trees | 2.2437 | 2.4296 | 2.4976 | 2.2696 | 440.60 | 100 |
-| Pedersen commitment verification | Commitments & trees | 2.2679 | 2.4320 | 2.5213 | 2.3000 | 434.78 | 100 |
-| Poseidon Merkle build (64 leaves) | Commitments & trees | 8.8105 | 9.0059 | 9.0532 | 8.8153 | 113.44 | 100 |
-| Poseidon Merkle inclusion verify | Commitments & trees | 0.8132 | 0.9282 | 0.9703 | 0.8337 | 1199.48 | 100 |
-| CDS94 range proof generation (8-bit) | Proof systems | 83.1949 | 86.7028 | 92.6718 | 83.8472 | 11.93 | 100 |
-| CDS94 range proof verification (8-bit) | Proof systems | 83.1744 | 84.6171 | 85.6082 | 83.4094 | 11.99 | 100 |
-| Demo credential issuance (3 claims) | Credentials | 1.8868 | 2.1082 | 2.2733 | 1.9218 | 520.36 | 100 |
-| Selective credential presentation | Credentials | 0.5707 | 0.6345 | 0.8057 | 0.5857 | 1707.30 | 100 |
-| Selective credential verification | Credentials | 5.0529 | 5.3720 | 5.4880 | 5.0862 | 196.61 | 100 |
-| Privacy Passport L2 issuance | Privacy Passport | 6.7415 | 7.0879 | 7.1360 | 6.7863 | 147.36 | 100 |
-| Privacy Passport L2 presentation | Privacy Passport | 83.4388 | 84.8555 | 85.7954 | 83.5850 | 11.96 | 100 |
-| Privacy Passport L2 verification | Privacy Passport | 88.6225 | 89.2072 | 89.8947 | 88.6954 | 11.27 | 100 |
-| ECIES P-256 encrypt | Confidential payloads | 0.2422 | 0.2890 | 0.3320 | 0.2546 | 3927.82 | 100 |
-| ECIES P-256 decrypt | Confidential payloads | 0.2511 | 0.2958 | 0.3224 | 0.2553 | 3917.44 | 100 |
+| Schnorr proof generation | Proof systems | 0.4147 | 0.5230 | 0.6503 | 0.4287 | 2332.53 | 100 |
+| Schnorr proof verification | Proof systems | 3.1336 | 4.7288 | 5.7109 | 3.4024 | 293.91 | 100 |
+| Poseidon hash (2 inputs) | Commitments & trees | 0.1483 | 0.3293 | 0.5813 | 0.1773 | 5640.57 | 100 |
+| Pedersen commitment creation | Commitments & trees | 2.4427 | 3.8447 | 4.3788 | 2.6869 | 372.18 | 100 |
+| Pedersen commitment verification | Commitments & trees | 2.4444 | 4.5411 | 5.4636 | 2.7913 | 358.26 | 100 |
+| Poseidon Merkle build (64 leaves) | Commitments & trees | 9.9851 | 17.4191 | 20.3943 | 11.1756 | 89.48 | 100 |
+| Poseidon Merkle inclusion verify | Commitments & trees | 0.8540 | 0.9739 | 1.1093 | 0.8761 | 1141.43 | 100 |
+| CDS94 range proof generation (8-bit) | Proof systems | 83.6765 | 103.4028 | 155.2635 | 88.4356 | 11.31 | 100 |
+| CDS94 range proof verification (8-bit) | Proof systems | 83.3166 | 83.9037 | 84.7270 | 83.4124 | 11.99 | 100 |
+| Demo credential issuance (3 claims) | Credentials | 1.9029 | 2.1223 | 2.2266 | 1.9364 | 516.43 | 100 |
+| Selective credential presentation | Credentials | 0.5663 | 0.6216 | 0.6457 | 0.5767 | 1734.04 | 100 |
+| Selective credential verification | Credentials | 5.0854 | 5.3062 | 5.4454 | 5.1076 | 195.79 | 100 |
+| Privacy Passport L2 issuance | Privacy Passport | 6.7479 | 7.0396 | 7.0766 | 6.7925 | 147.22 | 100 |
+| Privacy Passport L2 presentation | Privacy Passport | 83.5456 | 84.2373 | 85.0783 | 83.6376 | 11.96 | 100 |
+| Privacy Passport L2 verification | Privacy Passport | 88.6144 | 89.0867 | 89.7215 | 88.6796 | 11.28 | 100 |
+| ECIES P-256 encrypt | Confidential payloads | 0.2490 | 0.2914 | 0.3178 | 0.2562 | 3903.77 | 100 |
+| ECIES P-256 decrypt | Confidential payloads | 0.2456 | 0.2822 | 0.3144 | 0.2517 | 3973.76 | 100 |
 
 ## Interpretation limits
 

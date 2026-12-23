@@ -50,6 +50,14 @@
       ]
     }
   }
+  // Enterprise control plane (D1): NOT bound yet — routes fail closed (503 ENTERPRISE_STORE_UNAVAILABLE) without it.
+  // After creating the database for an environment (npx wrangler d1 create rivicq-enterprise-staging), add inside that env:
+  //   "d1_databases": [{ "binding": "ENTERPRISE_DB", "database_name": "rivicq-enterprise-staging", "database_id": "<uuid>" }],
+  //   "vars": { "RIVICQ_ENTERPRISE_STORE": "d1", "RIVICQ_ENTERPRISE_SIGNUP": "disabled", "RIVICQ_RATE_LIMIT_PER_MINUTE": "600" }
+  // Provide secrets out-of-band (never here):
+  //   npx wrangler secret put RIVICQ_ENTERPRISE_SESSION_SECRET --env staging
+  //   npx wrangler secret put RIVICQ_ENTERPRISE_MASTER_KEY --env staging
+  // The schema is initialised on first use. See docs/ENTERPRISE_DEPLOYMENT.md and complete the approval gates first.
   // Attach protocol.rivicq.com only to the production Worker after the zone is active:
   // "routes": [{ "pattern": "protocol.rivicq.com", "custom_domain": true }]
 }

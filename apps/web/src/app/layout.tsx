@@ -3,6 +3,8 @@ import { Figtree, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/shell/AppShell';
 import { Footer } from '@/components/shell/Footer';
+import { MarketingNav } from '@/components/marketing/MarketingNav';
+import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
@@ -35,7 +37,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${sans.variable} ${mono.variable} min-h-screen antialiased`}>
         <a href="#main" className="skip-link">Skip to content</a>
         <div className="page-glow" aria-hidden="true" />
-        <AppShell footer={<Footer />}>{children}</AppShell>
+        <AppShell footer={<Footer />} homeNav={<MarketingNav />} homeFooter={<MarketingFooter />}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

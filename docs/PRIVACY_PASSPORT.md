@@ -255,6 +255,8 @@ Local verification is also available: `verifyPrivacyPassportPresentation(present
 - Predicate proofs require non-negative integer claims within 16 bits.
 - Sealed-claims references are not decrypted during passport verification.
 
+These limitations apply to the public Privacy Passport flow described here. The separate enterprise control plane (`docs/ENTERPRISE_PLATFORM.md`) adds organisation-scoped RBAC, persistent SQLite/D1 storage, issuer key sealing/rotation, credential revocation via signed status lists, an append-only application audit trail and an evidence-backed **self-assessment** compliance report. It does not change the cryptographic properties or the non-goals above, and its compliance report is not a certification or independent audit.
+
 ## 11. Related documents
 
 - `ARCIUM_CONFIDENTIAL_COMPUTE.md`

@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowUpRight,
   BadgeCheck,
+  Building2,
   BookOpen,
   CircleUserRound,
   Code2,
@@ -23,6 +24,7 @@ import {
   PlayCircle,
   ShieldCheck,
   SlidersHorizontal,
+  Tag,
   Workflow,
   X,
 } from 'lucide-react';
@@ -62,6 +64,8 @@ const moreNav: NavItem[] = [
   { href: '/architecture', label: 'Architecture', icon: Layers, title: 'Architecture Explorer' },
   { href: '/account', label: 'Account Centre', icon: CircleUserRound, title: 'Account & Privacy' },
   { href: '/api', label: 'API Reference', icon: Code2, title: 'API Reference' },
+  { href: '/enterprise', label: 'Enterprise Console', icon: Building2, title: 'Enterprise Console' },
+  { href: '/pricing', label: 'Enterprise Pricing', icon: Tag, title: 'Enterprise Pricing' },
 ];
 
 const allNav = [...coreNav, ...moreNav];
@@ -150,7 +154,17 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
   );
 }
 
-export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function AppShell({
+  children,
+  footer,
+  homeNav,
+  homeFooter,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  homeNav?: ReactNode;
+  homeFooter?: ReactNode;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const current = activeItem(pathname);
@@ -167,6 +181,24 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
+
+  if (pathname.startsWith('/enterprise')) {
+    return <div className="relative z-10 min-h-screen">{children}</div>;
+  }
+
+  if (pathname === '/' && homeNav && homeFooter) {
+    return (
+      <WalletProvider>
+        <div className="relative z-10 min-h-screen">
+          {homeNav}
+          <main id="main" className="relative z-10">
+            {children}
+          </main>
+          {homeFooter}
+        </div>
+      </WalletProvider>
+    );
+  }
 
   return (
     <WalletProvider>

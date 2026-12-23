@@ -6,6 +6,14 @@ This project depends on third-party open-source software. This notice is a
 summary, not a replacement for the authoritative license texts distributed
 with each package (for example in node_modules/<package>/LICENSE).
 
+ENTERPRISE SOFTWARE (NOT OPEN SOURCE)
+
+- enterprise/ (@rivicq/enterprise): source-available evaluation license,
+  see enterprise/LICENSE. Not MIT. Production, commercial or hosted-service
+  use requires a separate written commercial agreement. It depends on the
+  same third-party packages listed below (notably @noble/curves,
+  @noble/hashes, poseidon-lite, zod) under their own licenses.
+
 DIRECT RUNTIME DEPENDENCIES (NEW PLATFORM)
 
 - next (MIT)
@@ -53,7 +61,8 @@ respective owners.
 
 SPDX SUMMARY
 
-- Platform code: MIT
+- Platform code (apps/, packages/, root docs): MIT
+- Enterprise package (enterprise/): Source-available evaluation (see enterprise/LICENSE)
 - Legacy prototype: Proprietary (see LICENSE-ENTERPRISE)
 - Third-party packages: as declared by each package
 

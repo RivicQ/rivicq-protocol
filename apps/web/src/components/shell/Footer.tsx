@@ -33,6 +33,7 @@ const columns = [
       { href: '/docs/ARCIUM_CONFIDENTIAL_COMPUTE', label: 'Confidential Compute' },
       { href: '/docs/PROTOCOL_DEPLOYMENT', label: 'Deployment' },
       { href: '/docs/RELEASE_NOTES', label: 'Release Notes' },
+      { href: 'https://rivicq.github.io/rivicq-protocol/', label: 'Hosted docs (GitHub Pages)' },
     ],
   },
   {
@@ -54,6 +55,7 @@ const columns = [
       { href: '/docs/FEATURE_IMPLEMENTATION_MATRIX', label: 'Feature Matrix' },
       { href: '/docs/PRODUCT_ROADMAP', label: 'Roadmap' },
       { href: '/legal', label: 'Licensing & Legal' },
+      { href: 'https://rivicq.github.io/RivicQ_CSPM_EaaS/', label: 'CSPM & EaaS (separate product)' },
       { href: 'https://github.com/RivicQ/rivicq-protocol', label: 'GitHub' },
     ],
   },
@@ -109,9 +111,10 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-2xs text-faint sm:flex-row sm:items-center sm:justify-between">
-          <div>© 2024–2026 RivicQ Inc. Protocol core and platform are MIT licensed. Legacy enterprise modules are proprietary.</div>
+          <div>© 2024–2026 RivicQ GmbH i.G. Protocol core and platform are MIT licensed. Legacy enterprise modules are proprietary.</div>
           <div className="flex gap-4">
             <Link href="/legal" className="hover:text-muted">Licensing</Link>
+            <Link href="/imprint" className="hover:text-muted">Imprint</Link>
             <a href="mailto:security@rivicq.com" className="hover:text-muted">security@rivicq.com</a>
             <a href="https://rivicq.com" className="hover:text-muted">rivicq.com</a>
           </div>

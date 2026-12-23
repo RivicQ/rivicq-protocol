@@ -123,6 +123,30 @@ export const docs: DocMeta[] = [
     category: 'Operations',
   },
   {
+    slug: 'ENTERPRISE_PLATFORM',
+    title: 'Enterprise platform',
+    description: 'Commercial control plane, API and console: architecture, organisations, RBAC, issuers, policies, selective disclosure, verification, audit and quotas.',
+    category: 'Overview',
+  },
+  {
+    slug: 'ENTERPRISE_PRICING',
+    title: 'Enterprise pricing & packaging',
+    description: 'Proposed editions, pilot terms, usage allowances, add-ons, licensing and unit-economics assumptions. Not an offer.',
+    category: 'Overview',
+  },
+  {
+    slug: 'ENTERPRISE_SECURITY',
+    title: 'Enterprise security & threat model',
+    description: 'Assets, trust boundaries, STRIDE threats, implemented controls, verification evidence, gaps and audit-readiness plan.',
+    category: 'Security',
+  },
+  {
+    slug: 'ENTERPRISE_DEPLOYMENT',
+    title: 'Enterprise deployment & operations',
+    description: 'Self-hosted Node and Cloudflare Workers/D1 configuration, secrets, backup, monitoring, approval gates and rollback.',
+    category: 'Operations',
+  },
+  {
     slug: 'PRODUCT_ROADMAP',
     title: 'Product roadmap',
     description: 'Sequenced plan: audit, production hardening, accounts, Groth16, revocation and post-quantum migration research.',

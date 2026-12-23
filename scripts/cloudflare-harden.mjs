@@ -30,6 +30,8 @@ const wafChecklist = [
   'Rate limit /api/v1/* to 120 requests/minute per IP, action block for 60s.',
   'Rate limit /api/v1/standards/eidas/validate to 10 requests/minute per IP.',
   'Rate limit /api/v1/web3/ton/account to 30 requests/minute per IP.',
+  'Rate limit /api/enterprise/v1/auth/* to 20 requests/minute per IP and /api/enterprise/v1/* to 240 requests/minute per IP.',
+  'Challenge or block automated signup on /api/enterprise/v1/auth/signup if self-service signup is enabled; prefer invitations.',
   'Bypass cache for /api/* and enable immutable caching for /_next/static/*.',
   'Enable Bot Fight Mode/Super Bot Fight Mode for HTML paths only.',
   'Enable Cloudflare Access service tokens for staging.protocol.rivicq.com.',

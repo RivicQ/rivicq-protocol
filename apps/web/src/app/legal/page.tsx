@@ -91,10 +91,26 @@ export default function LegalPage() {
 
         <Section title="Trademarks & attribution">
           <p className="text-xs leading-relaxed text-muted">
-            “RivicQ” and the RivicQ logo are trademarks of RivicQ Inc. Use of the name or logo does not imply endorsement. The
+            “RivicQ” and the RivicQ logo are trademarks of RivicQ GmbH i.G. Use of the name or logo does not imply endorsement. The
             official logo in this repository may be used to refer to the project in documentation and integration materials; do
             not alter the mark. Third-party product names remain the property of their respective owners.
           </p>
+        </Section>
+
+        <Section title="Provider & legal notice">
+          <div className="rounded-xl border border-line bg-surface/60 p-4">
+            <div className="text-sm font-semibold text-ink">RivicQ GmbH i.G.</div>
+            <div className="mt-1 text-xs leading-relaxed text-muted">
+              Berlin, Germany
+              <br />
+              <span className="mono text-[10.5px] text-faint">In Gründung — full postal address and register details pending.</span>
+            </div>
+            <div className="mt-2 text-2xs">
+              <Link href="/imprint" className="text-primary-strong underline underline-offset-2">
+                Impressum (legal notice)
+              </Link>
+            </div>
+          </div>
         </Section>
 
         <Section title="Export, compliance & data">
@@ -114,6 +130,7 @@ export default function LegalPage() {
             <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE" className="text-primary-strong underline underline-offset-2">LICENSE (MIT)</a>
             <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE-ENTERPRISE" className="text-primary-strong underline underline-offset-2">LICENSE-ENTERPRISE</a>
             <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE-NOTICE" className="text-primary-strong underline underline-offset-2">LICENSE-NOTICE</a>
+            <Link href="/imprint" className="text-primary-strong underline underline-offset-2">Impressum</Link>
             <Link href="/docs/PRODUCT_OVERVIEW" className="text-primary-strong underline underline-offset-2">Product overview</Link>
             <a href="mailto:legal@rivicq.com" className="text-primary-strong underline underline-offset-2">legal@rivicq.com</a>
           </div>

@@ -8,6 +8,7 @@ const docsDir = path.join(root, 'docs');
 const siteSource = path.join(root, 'site');
 const repoUrl = 'https://github.com/RivicQ/rivicq-protocol';
 const siteUrl = 'https://rivicq.github.io/rivicq-protocol';
+const cspmUrl = 'https://rivicq.github.io/RivicQ_CSPM_EaaS/';
 const categories = ['Overview', 'Protocol', 'Security', 'Developers', 'Operations', 'Release'];
 
 marked.setOptions({ gfm: true });
@@ -81,6 +82,7 @@ function renderMarkdown(markdown, options) {
 
 function footerNav(prefix) {
   const links = [
+    [`${prefix}about.html`, 'About & legal'],
     [`${prefix}docs/index.html`, `All ${docs.length} documents`],
     [`${prefix}docs/ZKP_CORE_IDEA.html`, 'Zero-knowledge core idea'],
     [`${prefix}docs/PRIVACY_PASSPORT.html`, 'Privacy Passport'],
@@ -89,9 +91,11 @@ function footerNav(prefix) {
     [`${prefix}architecture/privacy-passport.html`, 'Privacy Passport diagram'],
     [`${prefix}architecture/zkp-core-idea.html`, 'ZKP diagram'],
     [repoUrl, 'GitHub source'],
+    [siteUrl, 'GitHub Pages'],
+    [cspmUrl, 'CSPM & EaaS'],
     ['https://rivicq.com', 'RivicQ'],
   ];
-  const external = new Set([repoUrl, 'https://rivicq.com']);
+  const external = new Set([repoUrl, siteUrl, cspmUrl, 'https://rivicq.com']);
   return `<nav class="footer-nav" aria-label="Documentation and project links">
     ${links
       .map(([href, label]) =>
@@ -125,6 +129,7 @@ function shell({ title, description, prefix = '', active = '', content }) {
     <nav aria-label="Primary">
       ${navLink('home', `${prefix}index.html`, 'Home')}
       ${navLink('docs', `${prefix}docs/index.html`, 'Docs')}
+      ${navLink('about', `${prefix}about.html`, 'About & legal')}
       ${navLink('passport', `${prefix}architecture/privacy-passport.html`, 'Privacy Passport')}
       ${navLink('zkp', `${prefix}architecture/zkp-core-idea.html`, 'ZKP core idea')}
       <a href="${repoUrl}" target="_blank" rel="noreferrer">GitHub</a>
@@ -377,6 +382,115 @@ for (const [index, doc] of docs.entries()) {
   );
 }
 
+const aboutContent = `<main class="page">
+  <div class="page-head">
+    <p class="eyebrow">About · Legal</p>
+    <h1>Verifiable trust, built in Berlin.</h1>
+    <p class="lede">RivicQ Protocol is privacy-preserving verification infrastructure: zero-knowledge proof workflows, cryptographic commitments, Poseidon Merkle proofs, selective-disclosure credentials and a versioned verification API. This page describes the project, the provider behind it and the licensing status of every part of the repository.</p>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>About the project</h2>
+      <a href="docs/PRODUCT_OVERVIEW.html">Product overview →</a>
+    </div>
+    <div class="prose">
+      <p>RivicQ Protocol lets organisations and developers prove statements about data without revealing the underlying data. The current release, <strong>v0.2.0-pilot.1</strong>, is a controlled pilot with real Schnorr, Pedersen, range and Merkle cryptography behind the guided demos and the versioned HTTP API.</p>
+      <p>RivicQ is a Berlin-based deep-tech company working on quantum-safe cybersecurity, cryptographic risk management and encryption infrastructure. The protocol platform is developed as a separate product from the RivicQ CSPM and Encryption-as-a-Service offerings.</p>
+      <p><strong>Honest status:</strong> this release has not undergone an independent third-party audit, makes no post-quantum security claims, and uses public demo issuers. Verification results are bounded by stated assumptions. Read the <a href="docs/KNOWN_LIMITATIONS.html">known limitations</a> and the <a href="docs/GO_LIVE_CHECKLIST.html">go-live checklist</a> before relying on any workflow in production.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Provider &amp; legal notice</h2>
+      <span class="muted">Information pursuant to § 5 DDG</span>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <span class="eyebrow">Provider</span>
+        <strong>RivicQ GmbH i.G.</strong>
+        <span>Berlin, Germany</span>
+        <span>In Gründung (in formation). The full postal address, managing director(s), register court and HRB number, and VAT ID are completed before commercial launch.</span>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Contact</span>
+        <strong>Email</strong>
+        <span><a href="mailto:legal@rivicq.com">legal@rivicq.com</a> · <a href="mailto:contact@rivicq.com">contact@rivicq.com</a> · <a href="mailto:security@rivicq.com">security@rivicq.com</a></span>
+        <span>Company site: <a href="https://rivicq.com" target="_blank" rel="noreferrer">rivicq.com</a></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Licensing</h2>
+      <span class="muted">MIT platform · proprietary legacy</span>
+    </div>
+    <div class="prose">
+      <p>The RivicQ Protocol platform (<code>apps/</code>, <code>packages/</code>, <code>docs/</code> and root configuration) is released under the <a href="${repoUrl}/blob/main/LICENSE">MIT License</a>. Third-party dependencies keep their own permissive licenses; see the <a href="${repoUrl}/blob/main/LICENSE-NOTICE">LICENSE-NOTICE</a>.</p>
+      <p>“RivicQ” and the RivicQ logo are trademarks of RivicQ GmbH i.G. Demo credentials are signed with public keys and confer no identity assurance.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Legacy enterprise status</h2>
+      <span class="muted">Quarantined — not part of the product</span>
+    </div>
+    <div class="hero-note">
+      <strong>Do not deploy</strong>
+      <p>The legacy <code>crosschain-hub</code> prototype, <code>Dockerfile.enterprise</code>, Helm, Terraform and the older infrastructure files are proprietary, unsupported, unaudited and not built or deployed by the main pipeline. They are retained for provenance and audit history only and must not be represented or deployed as the RivicQ protocol. The only legacy CI is a manual, non-blocking inspection workflow.</p>
+      <a href="${repoUrl}/blob/main/LICENSE-ENTERPRISE">Read LICENSE-ENTERPRISE →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Project links</h2>
+      <span class="muted">All public entry points</span>
+    </div>
+    <div class="grid cards">
+      <a class="card" href="${repoUrl}" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Source</span>
+        <strong>GitHub repository</strong>
+        <span>Code, issues, releases and the licence files.</span>
+      </a>
+      <a class="card" href="${siteUrl}" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Documentation</span>
+        <strong>GitHub Pages site</strong>
+        <span>All ${docs.length} documents and the interactive diagrams.</span>
+      </a>
+      <a class="card" href="${cspmUrl}" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Company</span>
+        <strong>RivicQ CSPM &amp; EaaS</strong>
+        <span>Cryptographic security posture management and encryption-as-a-service, a separate RivicQ product.</span>
+      </a>
+      <a class="card" href="docs/API_REFERENCE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>API reference</strong>
+        <span>Versioned HTTP surface, schemas and error taxonomy.</span>
+      </a>
+      <a class="card" href="https://rivicq.com" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Company</span>
+        <strong>rivicq.com</strong>
+        <span>RivicQ company, products and contact channels.</span>
+      </a>
+    </div>
+  </section>
+</main>`;
+
+await writeFile(
+  path.join(outDir, 'about.html'),
+  shell({
+    title: 'About & legal · RivicQ Protocol',
+    description:
+      'About RivicQ Protocol, the RivicQ GmbH i.G. provider notice, licensing and the status of the legacy enterprise modules.',
+    active: 'about',
+    content: aboutContent,
+  }),
+);
+
 const notFound = `<main class="page narrow">
   <p class="eyebrow">404</p>
   <h1>Page not found</h1>
@@ -395,4 +509,4 @@ await writeFile(
   }),
 );
 
-console.log(`[github-pages] built ${docs.length} docs, landing, 404 and 2 diagrams into _site/`);
+console.log(`[github-pages] built ${docs.length} docs, landing, about, 404 and 2 diagrams into _site/`);
