@@ -20,7 +20,7 @@
 - Manual code review of every module in `packages/core`.
 - Manual review of all `/api/v1` route handlers, shared wrapper, logger, rate limiter and issuer configuration.
 - Review of client components that handle witnesses.
-- Automated positive and negative tests via Vitest (71 tests in v0.2.0-pilot.1; the historical 57-test count is preserved in later sections).
+- Automated positive and negative tests via Vitest (106 tests across the workspaces in v0.2.0-pilot.1; historical 57- and 71-test counts are preserved in earlier sections).
 - TypeScript strict-mode type checking across the web app and core.
 - Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.
 - Build verification of the Next.js application.
@@ -278,5 +278,5 @@ Verification after these additions:
 - Added an in-memory session wallet for the guided credential/passport UI. It is never persisted to localStorage, cookies, IndexedDB or the server, but it is not secure memory and cannot be zeroized reliably.
 - Added structural passport preflight checks in the UI. These are explicitly not the authoritative verdict; cryptographic verification remains in protocol core and the API.
 - Added core and browser benchmark harnesses. Benchmark success is not a correctness or security test, and timings are not an SLA.
-- Current local verification: 71 tests pass (50 core + 21 web), typecheck passes, lint passes, production build passes, and benchmark reports are generated with documented limitations.
-- Remaining critical gaps are unchanged: independent audit, shared challenge/replay store, production issuer lifecycle/revocation, RBAC/tenant isolation, CSP nonce hardening and live deployment validation.
+- Current local verification: 106 tests pass (50 core + 35 enterprise + 21 web), typecheck passes, lint passes, production build passes (45 API route handlers: 19 public + 26 enterprise), the GitHub Pages docs build passes, and benchmark reports are generated with documented limitations.
+- Remaining critical gaps are unchanged for the public core: independent audit, shared challenge/replay store for `/api/v1`, production issuer lifecycle/revocation, CSP nonce hardening and live deployment validation. The enterprise control plane adds persistent RBAC, tenant isolation, credential revocation and audit, with its own documented limitations in `ENTERPRISE_SECURITY.md`.

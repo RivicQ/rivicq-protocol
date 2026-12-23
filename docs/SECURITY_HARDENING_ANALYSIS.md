@@ -1,7 +1,7 @@
 # Security Hardening and Cloud Deployment Analysis
 
 **Applies to:** v0.2.0-pilot.1
-**Date:** 2026-12-10
+**Date:** 2026-12-10 (counts refreshed 2026-12-23)
 **Status:** Code and manifests implemented and verified locally. No live OpenShift
 or Cloudflare deployment has been performed from this repository.
 **Scope:** OpenShift/Red Hat stack, Keycloak OIDC, Valkey/Redis rate limiting,
@@ -11,9 +11,11 @@ edge controls, and the application security headers/auth gates.
 > **Controlled-pilot note (v0.2.0-pilot.1):** The deployment and edge-control
 > evidence below was gathered during the v0.1.0-rc.1 platform review and remains
 > workflow/manifest verification only. The v0.2 controlled pilot does not deploy
-> that infrastructure. New application-level evidence for this release is the
-> 71-test suite (50 core, 21 web), 19 versioned API routes, local challenge
-> issue/consume/replay HTTP smoke, and local core/browser benchmark harness runs.
+> that infrastructure. Application-level evidence for this release is the
+> 106-test suite (50 core, 35 enterprise, 21 web), 45 API route handlers
+> (19 public `/api/v1` + 26 enterprise `/api/enterprise/v1`), the enterprise
+> HTTP/UI smoke runs, local challenge issue/consume/replay checks, and local
+> core/browser/enterprise benchmark harness runs.
 
 ## 1. Executive summary
 
@@ -125,9 +127,10 @@ Release workflow now:
 
 Promotion workflow verifies the cosign signature and SPDX attestation before
 retagging. Weekly OpenSSF Scorecard, Dependabot groups, Gitleaks, CodeQL and the
-existing Trivy SARIF job remain in place. The workflow has not been executed
-because no tag/release can be pushed while the GitHub account email is
-unverified.
+existing Trivy SARIF job remain in place. The release workflow has not been
+executed here; no version tag has been pushed and no GitHub Actions run evidence
+is available from this environment. Workflow files are in place, and workflow
+secrets are documented in `.github/SECRETS.md`.
 
 ## 6. OpenShift / Red Hat bundle
 
@@ -164,9 +167,10 @@ unverified.
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | Pass |
-| `npm run test:all` | 71 tests pass (50 core + 21 web) |
+| `npm run test:all` | 106 tests pass (50 core + 35 enterprise + 21 web) |
 | `npm run lint` | Pass |
-| `npm run build` | Pass, Next.js 16.5.1, 19 API routes |
+| `npm run build` | Pass, Next.js 16.5.1, 45 API route handlers (19 public + 26 enterprise) |
+| `node scripts/build-github-pages.mjs` | Pass, 27 docs + landing/about/404 + 2 diagrams |
 | `npm run cf:build --workspace @rivicq/web` | Pass, OpenNext 1.20.20 |
 | `kubectl kustomize` production/staging | Pass |
 | Header smoke test | CSP, HSTS, COOP/CORP and frame denial present |
@@ -195,15 +199,18 @@ unverified.
    store are required for a global limit.
 8. **No WAF, Access or Logpush applied.** The script and checklist are ready but
    require account credentials.
-9. **GitHub push is still blocked by an unverified account email.** Release
-   signing and deployment workflows cannot run until resolved.
+9. **Release and deployment workflows have not been executed in GitHub.** Branch
+   push works over SSH and the workflow files are wired, but keyless signing,
+   provenance, image promotion and live deployment need a tagged/authorized run.
 10. **No independent eIDAS QTSP contract or TON ownership proof.** Those remain
     external/config-gated capabilities, not claims of this bundle.
 
 ## 10. Deployment sequence
 
-1. Verify the GitHub account email, push `main`, and create a signed tag so the
-   hardened release workflow can run.
+1. Merge the reviewed branch into `main`, apply the repository settings in
+   `.github/GITHUB_SETUP.md` (branch protection, environments, Pages source and
+   security features), and create a signed version tag so the hardened release
+   workflow can run.
 2. Build/push the UBI image to Quay, record the digest, and sign it.
 3. Create the OpenShift namespace and `rivicq-app-secrets` (Vault/ESO or CLI);
    deploy optional Valkey and Keycloak; apply the production overlay.

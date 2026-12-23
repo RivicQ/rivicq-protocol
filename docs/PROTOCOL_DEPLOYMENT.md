@@ -276,6 +276,8 @@ See `deploy/openshift/README.md` and `docs/SECURITY_HARDENING_ANALYSIS.md`. The 
 
 ## 18. Related documents
 
+- `REPOSITORY_STRUCTURE.md`
+- `INTEGRATIONS.md`
 - `SECURITY_HARDENING_ANALYSIS.md`
 - `STANDARDS_INTEGRATION.md`
 - `PROTOCOL_ARCHITECTURE.md`
@@ -283,3 +285,4 @@ See `deploy/openshift/README.md` and `docs/SECURITY_HARDENING_ANALYSIS.md`. The 
 - `THREAT_MODEL.md`
 - `GO_LIVE_CHECKLIST.md`
 - `KNOWN_LIMITATIONS.md`
+- `.github/SECRETS.md` and `.github/GITHUB_SETUP.md` (repository workflow secrets and GitHub environment settings)

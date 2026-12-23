@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and guides
+    url: https://rivicq.github.io/rivicq-protocol/
+    about: Product overview, API reference, deployment guides, limitations and integration status.
+  - name: Report a security vulnerability
+    url: https://github.com/RivicQ/rivicq-protocol/security/advisories/new
+    about: Report suspected vulnerabilities privately. Do not open a public issue.

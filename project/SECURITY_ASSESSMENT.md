@@ -95,7 +95,7 @@ Severity reflects practical risk in the current pilot posture (pre-production, s
 | `scripts/enterprise-smoke.mjs` (prod build, fresh SQLite) | 43/43 PASS including compliance auth/RBAC/filter/privacy checks and DB canary |
 | `scripts/enterprise-ui-smoke.mjs` (headless Chromium) | 26/26 PASS (incl. compliance dashboard and auditor read-only), 0 page errors |
 | Concurrency test (`issuer-verification.test.ts`) and benchmark | Exactly one winner under concurrent replay; all others `CHALLENGE_CONSUMED`; 0 unexpected |
-| Static checks | `typecheck`, `lint`, `build`, Pages build (25 docs) PASS |
+| Static checks | `typecheck`, `lint`, `build`, Pages build (27 docs) PASS |
 | Benchmarks | core 17 cases, browser 7 cases, enterprise 8 cases + concurrency; see reports |
 
 ---

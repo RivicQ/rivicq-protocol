@@ -1,7 +1,7 @@
 # Go-Live Checklist
 
 **Applies to:** v0.2.0-pilot.1
-**Last updated:** 2026-12-23 (enterprise compliance pass)
+**Last updated:** 2026-12-23 (enterprise compliance, repository structure and GitHub setup pass)
 **Rule:** A checked box requires evidence. Do not check boxes based on intent.
 
 ## 1. Controlled-pilot gate
@@ -25,15 +25,17 @@
 | TON address validation | ✅ Done | CRC16/base64url/workchain positive and negative tests |
 | TON live observation | ✅ Tested | Public Toncenter smoke request returned observed account state |
 | Notcoin observation | ⏳ Config-gated | Requires `RIVICQ_NOTCOIN_JETTON_MASTER` |
-| Docs completeness | ✅ Done | 25 docs synced into `public/docs` during build |
+| Docs completeness | ✅ Done | 27 docs synced into `public/docs` during build; Pages build validates registry/file parity |
 | Benchmarks | ✅ Done | `bench:core`, `bench:browser`, `bench:enterprise` reports with methodology and limits |
 | README and licensing | ✅ Done | Files present; legacy split and enterprise source-available terms documented |
-| CI workflows for Node | ✅ Done | Node CI, release, promotion, security, manual legacy workflow |
+| CI workflows for Node | ✅ Done | Node CI (typecheck, 106 tests, lint, build, docs/Pages registry validation), release, promotion, security and manual legacy workflow; see `.github/workflows` |
+| Repository structure and integration map | ✅ Done | `docs/REPOSITORY_STRUCTURE.md` (frontend/backend boundaries, 19 public + 26 enterprise handlers), `docs/INTEGRATIONS.md` (existing/config-gated/wired/planned/absent integrations), `CONTRIBUTING.md`, `.env.example` |
+| GitHub repository configuration | Manual | Files present: templates, CODEOWNERS, Dependabot, `SECRETS.md`, `GITHUB_SETUP.md`; remote branch protection, environments, Pages source and security features must be applied by the owner — see `.github/GITHUB_SETUP.md` |
 | Honesty sweep (no audit/PQ/Groth16 claims) | ✅ Done | Manual sweep; all hits negative, planned or legacy-labelled; compliance report labelled self-assessment |
 | Container signing/SBOM/provenance | ⚠️ Wired | Release workflow updated; not executed because no tag can be pushed |
 | OpenShift manifests | ✅ Verified | `kubectl kustomize` succeeds for production and staging overlays; not applied |
 | Cloudflare edge hardening | ⚠️ Dry-run | Script prints plan; zone settings/WAF not applied |
-| Commit and push | ✅ Done | Commit `a2b5f60` pushed via SSH to `feat/v0.2-controlled-pilot` (base `3b0eb06` + v0.2/compliance/docs work); follow-up docs commit records this hash. PR not opened (no `gh`/API token): https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1 |
+| Commit and push | ✅ Done | Commit `a2b5f60` pushed via SSH to `feat/v0.2-controlled-pilot` (base `3b0eb06` + v0.2/compliance/docs work) and follow-up docs commit `f07779a`; subsequent repository-structure/GitHub-setup pass is committed and pushed to `feat/v0.2-controlled-pilot`, and the rebuilt Pages site is pushed to `gh-pages`. PR not opened (no `gh`/API token): https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1 |
 
 ## 2. Honesty and content review
 
@@ -166,7 +168,8 @@ Inspect every hit. Negations are fine; unsupported positive claims are not.
 | SQLite single writer / no HA or tested backup restore | Availability and scale bounded; D1 or managed Postgres with restore drills required | Platform |
 | Public core API limits remain | Per-instance challenge/envelope replay caches, local-simulation enclave, demo issuers, no privacy-passport revocation or production key management | Protocol |
 | Legal/commercial drafts | Pricing is a proposal; Impressum, DPA, terms and compliance-report framework mappings need counsel review | Legal |
-| No GitHub API token / `gh` in this environment | Branch pushed over SSH; pull request must be opened manually via compare URL | Account owner |
+| No GitHub API token / `gh` in this environment | Branch pushed over SSH and compare URL provided; pull request, Dependabot PRs and remote repository settings must be handled by the account owner | Account owner |
+| GitHub remote settings not applied/verified here | Branch protection, environment approval gates, Pages source (`gh-pages`), Actions permissions and security features need owner action; checklist is in `.github/GITHUB_SETUP.md` | Account owner |
 | No production issuer / customer evidence | Only synthetic demo credentials and local benchmarks exist | Product |
 
 (Resolved since the previous revision: enterprise RBAC/tenant isolation, credential revocation, persistent SQLite/D1-backed storage, audit trail, compliance report and SSH branch push are implemented and verified locally; the legacy `crosschain-hub` remains unsupported and out of scope.)

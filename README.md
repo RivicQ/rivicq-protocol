@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://rivicq.github.io/rivicq-protocol/"><strong>Documentation site</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 25 documents</strong></a>
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 27 documents</strong></a>
   &nbsp;·&nbsp;
   <a href="https://rivicq.github.io/rivicq-protocol/architecture/privacy-passport.html"><strong>Privacy Passport diagram</strong></a>
   &nbsp;·&nbsp;
@@ -63,7 +63,7 @@ It is **not** a blockchain, a token, a compliance certification, an identity pro
 | Cryptography | Implemented in TypeScript for scoped statements; not independently audited |
 | API | Stateless `/api/v1`; core demo endpoints public, external-service routes optionally gated |
 | Persistence | None for artifacts; only transient in-memory verification challenges and per-instance envelope replay cache |
-| Documentation | 25 documents + 2 interactive diagrams on [GitHub Pages](https://rivicq.github.io/rivicq-protocol/) |
+| Documentation | 27 documents + 2 interactive diagrams on [GitHub Pages](https://rivicq.github.io/rivicq-protocol/) |
 | Runtime | Node.js `>=20.9`, Next.js 16, React 19, TypeScript 5 |
 | License | MIT for the platform; `enterprise/` is source-available under `enterprise/LICENSE`; legacy `crosschain-hub/` remains proprietary |
 
@@ -175,6 +175,8 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `RIVICQ_EIDAS_*`, `RIVICQ_TON_*`, `RIVICQ_NOTCOIN_JETTON_MASTER` | External eIDAS/QTSP and read-only TON observation settings |
 | `RIVICQ_ENCLAVE_PRIVATE_JWK`, `RIVICQ_ENCLAVE_SIGNING_KEY` | Experimental confidential-compute enclave key overrides |
 
+The annotated reference for every runtime setting (including the enterprise control plane) is [`.env.example`](.env.example). Copy values into `apps/web/.env.local` for local Next.js development or inject them as process/host secrets; all application variables are server-side and there are no `NEXT_PUBLIC_*` variables. Never commit `.env`, `.env.local` or `.env.*` files. GitHub Actions secrets are separate and listed in [`.github/SECRETS.md`](.github/SECRETS.md).
+
 ### Scripts
 
 | Command | Purpose |
@@ -218,7 +220,7 @@ The local demo requires no environment variables. For configurable issuer trust,
 | `/pricing` | Proposed enterprise editions, pilot terms, add-ons and licensing |
 | `/demo` | Guided demo workflows |
 | `/playground` | Live API console with sample requests |
-| `/docs` | All 25 documents rendered from this repository |
+| `/docs` | All 27 documents rendered from this repository |
 | `/security` | Security model, threat model, limitations and disclosure |
 | `/account` | Local-only inventory and activity |
 | `/api` | API route reference |
@@ -296,14 +298,16 @@ See [SDK Guide](https://rivicq.github.io/rivicq-protocol/docs/SDK_GUIDE.html) fo
 
 The canonical documentation site is **<https://rivicq.github.io/rivicq-protocol/>**, generated at build time from the Markdown files in [`docs/`](docs). Every hosted page links back to the site index, the repository and the interactive diagrams.
 
-### Complete document index (25 documents)
+### Complete document index (27 documents)
 
 | Area | Document | What it covers |
 | --- | --- | --- |
 | Overview | [Product overview](https://rivicq.github.io/rivicq-protocol/docs/PRODUCT_OVERVIEW.html) | Scope, personas, non-goals, core principles and release posture |
+| Overview | [Repository structure & frontend/backend split](https://rivicq.github.io/rivicq-protocol/docs/REPOSITORY_STRUCTURE.html) | Top-level layout, frontend/backend layers and boundaries, route inventory, data boundaries, change map and legacy quarantine |
 | Overview | [Zero-knowledge, explained simply](https://rivicq.github.io/rivicq-protocol/docs/ZKP_CORE_IDEA.html) | Commit–challenge–respond in plain language, with the real Schnorr, range, Merkle and passport mappings |
 | Protocol | [Protocol architecture](https://rivicq.github.io/rivicq-protocol/docs/PROTOCOL_ARCHITECTURE.html) | Layers, witness boundary, generation and verification paths, deployment topology |
 | Protocol | [Standards & Web3 integration](https://rivicq.github.io/rivicq-protocol/docs/STANDARDS_INTEGRATION.html) | DID support, eIDAS QTSP connector, BSI TR-02102 mapping, read-only TON/Notcoin checks |
+| Protocol | [Integrations overview](https://rivicq.github.io/rivicq-protocol/docs/INTEGRATIONS.html) | Existing, config-gated, wired, planned and explicitly absent integrations, env summary and integration rules |
 | Protocol | [Proof lifecycle](https://rivicq.github.io/rivicq-protocol/docs/PROOF_LIFECYCLE.html) | Statement selection, witness handling, artifact assembly, verification and tamper rejection |
 | Protocol | [Feature implementation matrix](https://rivicq.github.io/rivicq-protocol/docs/FEATURE_IMPLEMENTATION_MATRIX.html) | Every claimed capability mapped to code, API, tests and status |
 | Protocol | [Privacy passport](https://rivicq.github.io/rivicq-protocol/docs/PRIVACY_PASSPORT.html) | Levels 0–3, issuer attestations, selective disclosure, issuer-bound predicates, quorum |
@@ -327,6 +331,8 @@ The canonical documentation site is **<https://rivicq.github.io/rivicq-protocol/
 | Release | [Release notes](https://rivicq.github.io/rivicq-protocol/docs/RELEASE_NOTES.html) | `v0.2.0-pilot.1` controlled pilot contents, changes, known issues and legacy history |
 
 The source of truth for every page is the matching Markdown file in [`docs/`](docs). When adding a document, register it in [`apps/web/src/content/docs.ts`](apps/web/src/content/docs.ts) and add the Markdown file to `docs/`; the GitHub Pages build validates that the registry and files match.
+
+Start with [Repository structure & frontend/backend split](https://rivicq.github.io/rivicq-protocol/docs/REPOSITORY_STRUCTURE.html) for where UI, API routes, server adapters, domain packages and deployment assets live, and [Integrations overview](https://rivicq.github.io/rivicq-protocol/docs/INTEGRATIONS.html) for what is integrated today versus planned or explicitly absent.
 
 ### Architecture diagrams
 
@@ -358,10 +364,10 @@ The documentation site includes two self-contained interactive Archify diagrams:
 
 | Workflow | Trigger | Checks / output |
 | --- | --- | --- |
-| [`CI`](.github/workflows/ci.yml) | Push/PR to `main`, manual | Install, typecheck, all workspace tests, lint, production build, docs-sync verification |
+| [`CI`](.github/workflows/ci.yml) | Push/PR to `main`, manual | Install, typecheck, all workspace tests, lint, production build, docs-sync verification, GitHub Pages registry validation/build |
 | [`Security`](.github/workflows/security.yml) | Push/PR to `main`, weekly, manual | `npm audit --omit=dev`, CodeQL (security-extended), Gitleaks secret scan, container build/scan and SPDX SBOM |
 | [`OpenSSF Scorecard`](.github/workflows/scorecard.yml) | Push to `main`, branch protection changes, weekly, manual | Scorecard SARIF upload and artifact |
-| [`Deploy GitHub Pages`](.github/workflows/pages.yml) | Documentation/site/workflow changes on `main`, manual | Builds `_site` with 25 docs + 2 diagrams; publishes to `gh-pages` and requests Pages build |
+| [`Deploy GitHub Pages`](.github/workflows/pages.yml) | Documentation/site/workflow changes on `main`, manual | Builds `_site` with 27 docs + 2 diagrams; publishes to `gh-pages` and requests Pages build |
 | [`Deploy Cloudflare Worker`](.github/workflows/deploy-cloudflare.yml) | Version tag or manual | Builds and deploys the selected environment Worker (requires Cloudflare secrets) |
 | [`CD`](.github/workflows/cd.yml), [`Release`](.github/workflows/release.yml) | Manual / version tag | Image promotion and release supply-chain workflows; see the deployment guide |
 
@@ -378,24 +384,32 @@ node scripts/build-github-pages.mjs
 
 The documentation-site build validates that every registry entry in `apps/web/src/content/docs.ts` has a matching `docs/<slug>.md` file and that the counts agree. Unit tests cover the core cryptographic and negative paths, web auth/rate-limit/challenge behavior, passport preflight checks and documentation link rewriting for the in-app docs renderer. Benchmark reports are reproducible evidence, not pass/fail tests.
 
+Repository-side workflow, template, Dependabot, CODEOWNERS and secret-reference files are in place. Remote GitHub settings that cannot be changed from this repository (branch protection, environment protection/approval gates, Pages source, Actions permissions and security features) are listed in [`.github/GITHUB_SETUP.md`](.github/GITHUB_SETUP.md); workflow secrets are documented in [`.github/SECRETS.md`](.github/SECRETS.md). `.github/environments.yml` was a legacy pseudo-configuration not recognized by GitHub and has been removed.
+
 ## Repository layout
 
-```
-apps/web/                 Next.js app, API routes and UI
+```text
+apps/web/                 Next.js frontend pages/components + backend API route handlers
+apps/web/src/app/         Public UI pages and /enterprise console (frontend)
+apps/web/src/app/api/     Backend routes: 19 public /api/v1 + 26 enterprise /api/enterprise/v1
+apps/web/src/lib/         Browser helpers (client/) and server-only adapters (server/)
 apps/web/src/app/docs/    In-app documentation routes
 packages/core/            Cryptographic protocol engine and tests
 packages/sdk/             Typed API client (source-only)
 enterprise/               @rivicq/enterprise control plane (source-available; own LICENSE)
-docs/                     Source-of-truth documentation (25 Markdown files)
+docs/                     Source-of-truth documentation (27 Markdown files)
 site/                     GitHub Pages stylesheet and hosted diagram copies
 scripts/                  GitHub Pages builder, Cloudflare audit and enterprise API/UI smoke scripts
-benchmarks/               Core and browser benchmark harnesses, cases and committed reports
-.github/workflows/        CI, security, Pages, Cloudflare deploy and release workflows
-Dockerfile                New platform web image (multi-stage)
+benchmarks/               Core/browser/enterprise benchmark harnesses, cases and committed reports
+deploy/                   Experimental Cloudflare notes, OpenShift/UBI manifests, Kyverno policy
+.github/                  Workflows, issue/PR templates, CODEOWNERS, Dependabot, setup and secrets docs
+Dockerfile, Dockerfile.ubi Current web images (Node and UBI/OpenShift; UBI experimental)
 Dockerfile.legacy         Legacy Rust prototype image — do not use
 crosschain-hub/           Legacy prototype — unsupported, proprietary terms
 helm/, terraform/         Legacy infrastructure — not part of this product
 ```
+
+See [Repository structure & frontend/backend split](https://rivicq.github.io/rivicq-protocol/docs/REPOSITORY_STRUCTURE.html) for the detailed layer and boundary rules, and [Integrations overview](https://rivicq.github.io/rivicq-protocol/docs/INTEGRATIONS.html) for the integration status matrix.
 
 ## Legacy prototype warning
 
@@ -403,11 +417,10 @@ Do **not** deploy `crosschain-hub/`, `helm/`, `terraform/`, `Dockerfile.enterpri
 
 ## Contributing
 
-- Bug reports and integration questions: use GitHub issues with the relevant document or endpoint and reproduction steps.
-- Security reports: follow [`SECURITY.md`](SECURITY.md); do not disclose vulnerabilities publicly.
-- Code and documentation changes: keep claims tied to implementation evidence, label status honestly (`implemented`, `experimental`, `planned`, `legacy`), and update the relevant document when behavior changes.
-- Adding or renaming a document: add the Markdown file under `docs/`, register its metadata in [`apps/web/src/content/docs.ts`](apps/web/src/content/docs.ts), then run the checks above. The GitHub Pages build will fail on registry/file mismatches.
-- Do not add secrets, real credentials, witness material or private keys to the repository, tests, examples or issues.
+- Full guide: [`CONTRIBUTING.md`](CONTRIBUTING.md) — setup, frontend/backend boundaries, integration rules, verification checklist and documentation workflow.
+- Bug reports, feature requests and integration requests: use the GitHub issue templates. Security reports: follow [`SECURITY.md`](SECURITY.md); do not disclose vulnerabilities publicly.
+- Keep claims tied to implementation evidence, label status honestly (`implemented`, `experimental`, `planned`, `legacy`), update the relevant document and registry entry when behavior changes, and never commit secrets, real credentials or witness material.
+- Repository setup and maintainer actions: [`.github/GITHUB_SETUP.md`](.github/GITHUB_SETUP.md) and [`.github/SECRETS.md`](.github/SECRETS.md).
 
 ## Licensing
 

@@ -102,14 +102,21 @@ For the research confidential-compute flow, the witness is encrypted to the encl
 ## Repository layout
 
 ```
-apps/web                 Next.js product, API routes, documentation UI
-packages/core            protocol engine and tests
-packages/sdk             typed API client (source-only)
-docs/                    audit, architecture, security, API, deployment
-benchmarks/              core and browser benchmark harnesses and reports
+apps/web/                Next.js frontend pages/components and backend API route handlers
+packages/core/           protocol engine and tests
+packages/sdk/            typed API client (source-only)
+enterprise/              source-available control plane (domain, RBAC, persistence, compliance)
+docs/                    architecture, security, API, deployment, integration and repository docs
+scripts/                 docs-site builder, Cloudflare audit, enterprise API/UI smoke scripts
+benchmarks/              core, browser and enterprise benchmark harnesses and reports
+deploy/                  experimental Cloudflare notes, OpenShift/UBI manifests, Kyverno policy
+site/                    GitHub Pages stylesheet and hosted diagrams
+.github/                 workflows, templates, CODEOWNERS, Dependabot, setup and secrets references
 crosschain-hub/          legacy prototype — do not deploy
 helm/, terraform/        legacy infrastructure — not part of this product
 ```
+
+See [Repository structure & frontend/backend split](REPOSITORY_STRUCTURE.md) for layer boundaries, route inventory, data boundaries and where to add code; see [Integrations overview](INTEGRATIONS.md) for existing, config-gated, planned and absent integrations. Runtime settings are documented in the root `.env.example`; workflow secrets are listed in `.github/SECRETS.md`.
 
 ## Getting started
 

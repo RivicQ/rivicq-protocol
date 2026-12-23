@@ -21,7 +21,7 @@ RivicQ now has a working **enterprise control plane** (`@rivicq/enterprise`), a 
 | Typecheck / lint / build | `npm run typecheck`, `npm run lint`, `npm run build` | **PASS** |
 | Enterprise API HTTP smoke | `scripts/enterprise-smoke.mjs` against `next start` production build | **PASS** — 43/43 checks |
 | Enterprise console browser smoke | `scripts/enterprise-ui-smoke.mjs` in headless Chromium | **PASS** — 26/26 checks, 0 page errors |
-| Static docs site | `node scripts/build-github-pages.mjs` | **PASS** — 25 docs, landing, about, 404, 2 diagrams |
+| Static docs site | `node scripts/build-github-pages.mjs` | **PASS** — 27 docs, landing, about, 404, 2 diagrams |
 | Benchmarks | `bench:core`, `bench:browser`, `bench:enterprise` | **PASS** — reports regenerated |
 | Cloudflare staging/production deployment | live Workers + D1 deploy | **BLOCKED** — no Cloudflare credentials/account access |
 | Live D1 data path | only fake-D1-backed-by-SQLite adapter test | **NOT TESTED** against real D1 |
@@ -68,12 +68,12 @@ RivicQ now has a working **enterprise control plane** (`@rivicq/enterprise`), a 
 
 ### 2.5 Documentation, licensing and configuration
 
-- New docs registered in `apps/web/src/content/docs.ts` and built into Pages (**25 docs total, up from 21**):
+- New docs registered in `apps/web/src/content/docs.ts` and built into Pages (**27 docs total**, up from 21: the 4 enterprise docs below plus 2 repository-structure/integration docs added in the follow-up pass):
   - `docs/ENTERPRISE_PLATFORM.md` — architecture, data model, auth/RBAC, issuer key management, policies, lifecycle, API table, console, local dev, limitations.
   - `docs/ENTERPRISE_SECURITY.md` — assets/trust boundaries, threat table, controls mapped to code, verification evidence, gaps and audit-readiness plan.
   - `docs/ENTERPRISE_DEPLOYMENT.md` — env matrix, self-hosted Node + Cloudflare Workers/D1 setup, smoke verification, rate limiting, monitoring, backups, approval gates, rollback.
   - `docs/ENTERPRISE_PRICING.md` — proposed editions, daily quota suggestions, add-ons, discounts, licensing and unit-economics assumptions.
-- README updated: "All 25 documents", product surface rows (`/enterprise`, `/pricing`), enterprise capability row, enterprise API section, scripts, repo layout, enterprise limitations, licensing table; `LICENSE-NOTICE` and `enterprise/LICENSE` aligned (enterprise is source-available; MIT does not cover it).
+- README updated: document count/index (27 docs), product surface rows (`/enterprise`, `/pricing`), enterprise capability row, enterprise API section, scripts, repo layout, enterprise limitations, licensing table; `LICENSE-NOTICE` and `enterprise/LICENSE` aligned (enterprise is source-available; MIT does not cover it).
 - `apps/web/next.config.mjs` transpiles `@rivicq/enterprise`; `.gitignore` ignores `.data/` and `/crosschain-hub/target/` (legacy Rust build output).
 - `apps/web/wrangler.jsonc`: commented, per-environment D1 binding and secrets instructions added; production route remains commented. `scripts/cloudflare-harden.mjs` WAF checklist now covers `/api/enterprise/v1/*` limits and signup abuse controls.
 
@@ -110,7 +110,7 @@ A read-only, evidence-backed compliance report was added end to end so operators
 | 7 | SQLite persistence and privacy canary (no attrs/vault/keys stored) | **PASS** | security.test canary; HTTP smoke raw DB scan; vault is browser-only |
 | 8 | Cloudflare D1 adapter + schema init | **PARTIAL** | Adapter test and `ensureSchema` call added; **live D1 NOT TESTED** |
 | 9 | Cloudflare staging/production deployment | **BLOCKED** | No Cloudflare API token/account; `wrangler.jsonc` intentionally has no D1 binding or custom-domain route |
-| 10 | Docs site parity | **PASS** | Pages build: 25 docs; README/License notice updated |
+| 10 | Docs site parity | **PASS** | Pages build: 27 docs; README/License notice updated |
 | 11 | Pricing page and legal Imprint draft | **PASS** | Page 200 in prod build; legal completeness still a draft (PLANNED for counsel) |
 | 12 | Benchmarks (core/browser/enterprise) | **PASS** | Reports regenerated 2026-12-22 |
 | 13 | Enterprise security controls documented and tested | **PARTIAL** | Controls + tests exist; independent audit, external KMS/HSM, SSO, MFA, tamper-evident audit, email delivery, password reset are missing |
@@ -134,7 +134,7 @@ npm run typecheck   # all workspaces: PASS
 npm run lint        # @rivicq/web eslint: PASS
 npm run test:all    # protocol-core 50 + enterprise 35 + web 21 = 106 tests PASS (2026-12-23)
 npm run build       # production build PASS; /pricing and /enterprise listed in routes
-node scripts/build-github-pages.mjs   # "built 25 docs, landing, about, 404 and 2 diagrams into _site/"
+node scripts/build-github-pages.mjs   # "built 27 docs, landing, about, 404 and 2 diagrams into _site/"
 npm run cloudflare:audit             # dry-run output includes enterprise WAF checklist entries
 ```
 
@@ -204,7 +204,9 @@ Detailed in `docs/ENTERPRISE_SECURITY.md` and `project/SECURITY_ASSESSMENT.md`. 
 | Default 60 req/min rate limit throttled rapid UI/API flows | Documented; smoke/UI runs use `RIVICQ_RATE_LIMIT_PER_MINUTE=600`; production tuning highlighted |
 | D1-on-Workers requires `node:sqlite`-free path | SQLite driver only chosen for non-Edge/Node; D1 selected via `RIVICQ_ENTERPRISE_STORE=d1`; documented |
 | Enterprise evaluation license vs MIT ambiguity | `enterprise/LICENSE` source-available; `LICENSE-NOTICE`, README and legal page updated; root `LICENSE-ENTERPRISE` retained for legacy only |
-| README/Pages docs count mismatch risk | Registry updated to 25 docs and Pages build verified |
+| README/Pages docs count mismatch risk | Registry updated to 27 docs (25 at compliance pass, 2 structure/integration docs added in follow-up) and Pages build verified |
+| Stale legacy `.github` files (`SECRETS.md` Crosschain Hub/AWS/Slack list; invalid `environments.yml`) and missing GitHub templates | Rewrote `.github/SECRETS.md`, removed `.github/environments.yml`, added `.github/GITHUB_SETUP.md`, PR/issue templates, CODEOWNERS, `CONTRIBUTING.md` and `.env.example` (see §10) |
+| No clear frontend/backend boundary or integration inventory; stale 71-test / 19-route counts | Added `docs/REPOSITORY_STRUCTURE.md` and `docs/INTEGRATIONS.md`; refreshed counts to 106 tests and 45 API route handlers across README, docs and architecture content |
 | Compliance report `AUD-01` evaluated `not_met` because the service passed raw audit totals (`{ total, byAction }`) instead of `{ totalEvents, byAction }`; typecheck also rejected optional `undefined` evidence fields in `not_applicable` control branches | Service maps `{ totalEvents: audit.total, byAction }`; n/a branches provide concrete evidence values; caught by typecheck/unit tests and verified with fresh HTTP/UI smoke |
 | Compliance console summary did not show verification rejection reasons (e.g. `credential_revoked`) | Added a rejection-reasons line to the verification outcomes card; UI smoke asserts its presence |
 | `crosschain-hub/target/` build artifacts untracked in working tree | Added `/crosschain-hub/target/` to `.gitignore`; excluded from commits |
@@ -220,7 +222,7 @@ Detailed in `docs/ENTERPRISE_SECURITY.md` and `project/SECURITY_ASSESSMENT.md`. 
 5. **Audit immutability:** audit rows are application-append-only; no hash chain/WORM/SIEM streaming.
 6. **Availability/scaling:** SQLite is single-writer; in-memory rate limiting unless `RIVICQ_REDIS_URL`; no SLA or live availability measurement.
 7. **Legal/commercial:** pricing is a proposal; no customers/LOIs/revenue; DPA, terms and Impressum are drafts requiring counsel and company details.
-8. **GitHub PR automation:** no `gh`/API token; push over SSH and provide compare URL.
+8. **GitHub PR automation and remote settings:** no `gh`/API token; push over SSH and provide compare URL. Branch protection, environment approval gates, Pages source, Actions permissions and security features must be applied manually using `.github/GITHUB_SETUP.md`.
 9. **Compliance report scope:** the report is an automated self-assessment from stored configuration, entity records and audit aggregates; it cannot independently verify the truth of those records. Framework mappings are indicative and require legal review before customer-facing compliance claims; the pilot report intentionally shows `gaps_identified`.
 
 ---
@@ -257,9 +259,10 @@ npm run bench:core && npm run bench:enterprise && npm run bench:browser
 ## 9. Repository status and handoff
 
 - Branch: `feat/v0.2-controlled-pilot`; base `3b0eb06`; remote branch at `https://github.com/RivicQ/rivicq-protocol` (SSH remote `git@github.com:RivicQ/rivicq-protocol.git`).
-- **Pushed:** `a2b5f60` — `feat(enterprise): add evidence-backed compliance report and finalize v0.2 pilot docs` (129 files; all uncommitted v0.2 pilot work, compliance integration, tests, smokes, docs and project artifacts). A follow-up docs-only commit records this pushed hash/status in `project/FINAL_REPORT.md` and `docs/GO_LIVE_CHECKLIST.md`; push it the same way. HTTPS push requires credentials; SSH push works.
+- **Pushed:** `a2b5f60` — `feat(enterprise): add evidence-backed compliance report and finalize v0.2 pilot docs` (129 files; all uncommitted v0.2 pilot work, compliance integration, tests, smokes, docs and project artifacts). Follow-up `f07779a` records that pushed hash/status in `project/FINAL_REPORT.md` and `docs/GO_LIVE_CHECKLIST.md` and adds the enterprise docs pass; HTTPS push requires credentials, SSH push works.
 - **Pull request:** none opened automatically because `gh` and a GitHub API token are unavailable in this environment. Open the PR (or review the diff) at: https://github.com/RivicQ/rivicq-protocol/compare/main...feat/v0.2-controlled-pilot?expand=1
 - **Dependabot PRs #8–#12** are open on the remote repository; they cannot be updated/merged via API here (no token). Owner action: review/rebase/merge them in GitHub after the branch PR, or run `gh pr list` locally once authenticated.
+- **Committed follow-up pass (§10):** repository-structure, integration inventory and GitHub-setup files (`.env.example`, `.github/{GITHUB_SETUP.md,CODEOWNERS,PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*}`, `CONTRIBUTING.md`, `docs/{REPOSITORY_STRUCTURE,INTEGRATIONS}.md`, README/docs/count refreshes, CI Pages validation, Trivy pin alignment) are committed on `feat/v0.2-controlled-pilot`, pushed to `origin`, and the rebuilt 27-doc Pages site is pushed to `gh-pages`.
 - **Not committed:** `crosschain-hub/target/` (now ignored via `.gitignore`), local `.data/`, temp `/tmp/rivicq-smoke` artifacts and `node_modules`/build outputs.
 - **Changed areas in `a2b5f60`:** enterprise package (`enterprise/src/compliance.ts`, `compliance.test.ts`, `service.ts`, `store.ts`, `index.ts`), enterprise API routes (26 total, incl. `compliance/route.ts`), web server config, console (`ComplianceSection.tsx`, shell/nav/console wiring), smoke scripts (43 HTTP / 26 UI checks), `README.md`, `.gitignore`, `docs/` (platform, security, deployment, go-live, privacy passport, pricing), `project/` (final report, security assessment, runbook, pilot plan, pricing model, binary exports), pricing/imprint/legal/marketing UI, benchmarks reports.
 - Artifacts: `project/FINAL_REPORT.md`, `project/BUSINESS_MODEL_AND_PRICING.md`, `project/ENTERPRISE_PILOT_PLAN.md`, `project/SECURITY_ASSESSMENT.md`, `project/DEPLOYMENT_RUNBOOK.md`; binary deliverables in `project/`:
@@ -267,4 +270,32 @@ npm run bench:core && npm run bench:enterprise && npm run bench:browser
   - `RivicQ_Enterprise_Pilot_Proposal.docx`
   - `RivicQ_Enterprise_Overview.pptx`
   - `RivicQ_Enterprise_Final_Report.pdf`
-- Next actions for the owner: (1) open/merge the branch PR from the compare URL (or run `gh` locally); (2) review/rebase/merge Dependabot PRs #8–#12; (3) provide Cloudflare credentials/account and approve staging D1 to convert the D1 + deployment items from BLOCKED/PARTIAL to verified; (4) commission an independent security review; (5) decide KMS/HSM and SSO/MFA scope; (6) legal review of Impressum/terms/DPA and compliance-report framework mappings; (7) validate pricing through pilot conversations.
+- Next actions for the owner: (1) open/merge the branch PR from the compare URL (or run `gh` locally); (2) apply the remote GitHub settings checklist in `.github/GITHUB_SETUP.md` (branch protection, environments/approval gates, Pages source, Actions/security features, confirm CODEOWNERS write access) and commit/push the §10 working-tree changes; (3) review/rebase/merge Dependabot PRs #8–#12; (4) provide Cloudflare credentials/account and approve staging D1 to convert the D1 + deployment items from BLOCKED/PARTIAL to verified; (5) commission an independent security review; (6) decide KMS/HSM and SSO/MFA scope; (7) legal review of Impressum/terms/DPA and compliance-report framework mappings; (8) validate pricing through pilot conversations.
+
+---
+
+## 10. Follow-up pass — repository structure, integrations and GitHub setup (2026-12-23)
+
+**Scope:** audit whether the repository has a complete GitHub project setup, a clear frontend/backend split, and an explicit inventory of existing vs. future/absent integrations; fix concrete gaps and validate locally. Changes are committed on `feat/v0.2-controlled-pilot` and pushed to `origin`; the rebuilt site is pushed to `gh-pages`.
+
+**Findings fixed:**
+- `.github/SECRETS.md` was a legacy Crosschain Hub list (AWS/ECS, Docker Hub, Slack/Discord, crates.io, kubeconfig, Codecov) that did not match active workflows; rewritten to document only the actual Cloudflare workflow secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`) plus automatic `GITHUB_TOKEN`, and to point runtime configuration to `.env.example`.
+- `.github/environments.yml` was not a GitHub-recognized configuration file and referenced legacy teams/branches; deleted and replaced with `.github/GITHUB_SETUP.md` covering branch protection, GitHub environments/approval gates (`development`, `staging`, `production`), Pages source (`gh-pages`), Actions permissions and security features. Remote settings still require owner action because no `gh`/API token is available here.
+- Added `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/{config.yml,feature_request.md,integration_request.md}`, refreshed `bug_report.md`, added `.github/CODEOWNERS` (`* @rivic-q`; user exists, write access to confirm), `CONTRIBUTING.md` and `.env.example`; tightened `.gitignore` to ignore `.env`/`.env.*` except `.env.example`.
+- Added `docs/REPOSITORY_STRUCTURE.md` (single Next.js app with frontend/backend layers, 25 public pages + enterprise console, 19 public + 26 enterprise API route handlers, data boundaries, change map, legacy quarantine) and `docs/INTEGRATIONS.md` (implemented / config-gated / wired-unverified / planned / absent integrations, env summary, integration rules). Registered both in `apps/web/src/content/docs.ts` (27 docs total) and updated README, GO_LIVE_CHECKLIST, FINAL_REPORT and SECURITY_ASSESSMENT doc counts.
+- Refreshed stale `71 tests` / `19 API routes` statements in `apps/web/src/content/architecture.ts`, `docs/SECURITY_HARDENING_ANALYSIS.md`, `docs/FEATURE_IMPLEMENTATION_MATRIX.md` and `docs/SECURITY_REVIEW.md` to 106 tests (50 core + 35 enterprise + 21 web) and 45 API route handlers; replaced stale "GitHub push blocked / unverified email" statements with accurate release-workflow/owner-settings wording.
+- `.github/workflows/ci.yml` now checks the two new docs and runs `node scripts/build-github-pages.mjs`; `.github/workflows/release.yml` Trivy action aligned to `aquasecurity/trivy-action@v0.36.0` (matching security workflow).
+- README now documents `CONTRIBUTING.md`, `.env.example` (runtime env loading from `apps/web/.env.local`), `.github/GITHUB_SETUP.md`/`SECRETS.md`, frontend/backend repository layout, and docs counts (27).
+
+**Verified after changes (2026-12-23):**
+- `npm run typecheck` — PASS (core, sdk, enterprise, web).
+- `npm run test:all` — 106 PASS (50 core + 35 enterprise + 21 web).
+- `npm run lint` — PASS.
+- `npm run build` — PASS (Next.js 16.5.1; prebuild synced 27 docs; 19 public + 26 enterprise API handlers present in route table).
+- `node scripts/build-github-pages.mjs` — PASS (`built 27 docs, landing, about, 404 and 2 diagrams into _site/`; `_site/docs/REPOSITORY_STRUCTURE.html` and `INTEGRATIONS.html` present).
+- `npm run cloudflare:audit` — dry-run JSON generated; all workflow YAML + Dependabot + issue-template config parsed cleanly (Ruby YAML); `git diff --check` clean.
+- Not run in this pass: Docker/image build/signing, live Cloudflare/D1/OpenShift deployment, browser/HTTP smokes (unchanged application runtime; prior pass results 43/43 and 26/26 remain the latest smoke evidence).
+
+**Owner actions / remaining limits:**
+- Apply remote GitHub settings from `.github/GITHUB_SETUP.md`; open/merge the branch PR; resolve Dependabot PRs #8–#12. Confirm or replace `@rivic-q` in CODEOWNERS with an org team.
+- Integration status is documented honestly: TON read-only unless configured, eIDAS/QTSP config-gated proxy, enclave confidential compute is an Arcium-style simulation, DID `did:web` construction only, Cloudflare/OpenShift assets not live-deployed; billing/email/SSO/KMS/HA/webhooks/mobile/PQ/audits remain absent or planned.

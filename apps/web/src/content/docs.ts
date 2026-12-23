@@ -15,6 +15,12 @@ export const docs: DocMeta[] = [
     category: 'Overview',
   },
   {
+    slug: 'REPOSITORY_STRUCTURE',
+    title: 'Repository structure & frontend/backend split',
+    description: 'Where the frontend, backend API, protocol core, enterprise control plane, scripts, deployment assets and legacy quarantine live, plus boundaries and change map.',
+    category: 'Overview',
+  },
+  {
     slug: 'ZKP_CORE_IDEA',
     title: 'Zero-knowledge, explained simply',
     description: 'The commit–challenge–respond idea in plain language, with the real Schnorr, range, Merkle and passport mappings.',
@@ -30,6 +36,12 @@ export const docs: DocMeta[] = [
     slug: 'STANDARDS_INTEGRATION',
     title: 'Standards & Web3 integration',
     description: 'DID support, eIDAS QTSP connector, BSI TR-02102 mapping, read-only TON/Notcoin checks and Cloudflare deployment.',
+    category: 'Protocol',
+  },
+  {
+    slug: 'INTEGRATIONS',
+    title: 'Integrations overview',
+    description: 'Existing, config-gated, wired, planned and explicitly absent integrations across identity, Web3, confidential compute, infrastructure and delivery.',
     category: 'Protocol',
   },
   {

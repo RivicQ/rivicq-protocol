@@ -52,3 +52,8 @@ jobs:
           test -f apps/web/public/docs/API_REFERENCE.md
           test -f apps/web/public/docs/PROTOCOL_AUDIT.md
           test -f apps/web/public/docs/RELEASE_NOTES.md
+          test -f apps/web/public/docs/REPOSITORY_STRUCTURE.md
+          test -f apps/web/public/docs/INTEGRATIONS.md
+
+      - name: Validate documentation registry and build GitHub Pages site
+        run: node scripts/build-github-pages.mjs

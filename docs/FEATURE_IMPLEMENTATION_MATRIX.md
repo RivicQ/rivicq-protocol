@@ -142,10 +142,10 @@ The SDK is source-only in this release; it is not published to npm. `apiKey` is 
 | Browser end-to-end tests | None in CI; benchmark harness drives headless Chrome locally |
 | Property-based/fuzz tests | None |
 | Lint | Passing (ESLint 10, flat config) |
-| Production build | Passing (Next.js 16.5.1, 19 API routes) |
+| Production build | Passing (Next.js 16.5.1, 45 API route handlers: 19 public + 26 enterprise) |
 | Cloudflare Workers build | Passing via OpenNext 1.20.20; deploy not executed (no credentials) |
 | Container image | New Dockerfile provided; not built (Docker unavailable in release environment) |
-| CI | Node typecheck/test/lint/build pipeline configured; legacy Rust workflow isolated to manual dispatch |
+| CI | Node typecheck/test/lint/build plus documentation sync and Pages registry/site validation; legacy Rust workflow isolated to manual dispatch |
 | Dependency scanning | `npm audit --omit=dev`: 0 vulnerabilities; CodeQL, Gitleaks, Trivy and SBOM configured in CI |
 | External audit | None |
 | Accessibility audit | None |
