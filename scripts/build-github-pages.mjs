@@ -249,12 +249,73 @@ const landingContent = `<main>
           <a class="button ghost" href="${repoUrl}" target="_blank" rel="noreferrer">GitHub repository</a>
         </div>
       </div>
-      <div class="hero-note">
-        <strong>Honest status</strong>
-        <p>Controlled pilot. No independent third-party audit. No production issuer lifecycle. Public demo keys and local confidential-compute simulation only.</p>
-        <a href="docs/KNOWN_LIMITATIONS.html">Read known limitations →</a>
+      <div class="hero-aside">
+        <div class="hero-note">
+          <strong>Honest status</strong>
+          <p>Controlled pilot. No independent third-party audit. No production issuer lifecycle. Public demo keys and local confidential-compute simulation only.</p>
+          <a href="docs/KNOWN_LIMITATIONS.html">Read known limitations →</a>
+        </div>
+        <nav class="hero-links" aria-label="Project overview links">
+          <span class="eyebrow">Project overview</span>
+          <a href="docs/PRODUCT_OVERVIEW.html"><span><strong>Product overview</strong><small>Scope, architecture and boundaries</small></span></a>
+          <a href="docs/REPOSITORY_STRUCTURE.html"><span><strong>Repository structure</strong><small>Folders, docs and workflows</small></span></a>
+          <a href="docs/INTEGRATIONS.html"><span><strong>Integrations map</strong><small>Wired, optional and blocked</small></span></a>
+          <a href="docs/GO_LIVE_CHECKLIST.html"><span><strong>Go-live checklist</strong><small>Production readiness gaps</small></span></a>
+        </nav>
       </div>
     </div>
+  </section>
+
+  <section class="section validation-section" aria-labelledby="validation-flow-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Animated validation flow</p>
+        <h2 id="validation-flow-title">How a proof is validated</h2>
+      </div>
+      <span class="validation-tag">Illustrative walkthrough</span>
+    </div>
+    <div class="validation-flow">
+      <div class="validation-rail" aria-hidden="true">
+        <span class="validation-rail-track"></span>
+        <span class="validation-packet"></span>
+        <span class="validation-node" style="--step:0">1</span>
+        <span class="validation-node" style="--step:1">2</span>
+        <span class="validation-node" style="--step:2">3</span>
+        <span class="validation-node" style="--step:3">4</span>
+      </div>
+      <ol class="validation-steps">
+        <li class="validation-step" style="--step:0">
+          <span class="validation-kicker">01 · Issuer</span>
+          <strong>Signs the credential</strong>
+          <p>The issuer attests to the attributes and signs the credential root. The holder receives it as private material.</p>
+          <div class="validation-chips"><span>signed root</span><span>attributes</span></div>
+        </li>
+        <li class="validation-step" style="--step:1">
+          <span class="validation-kicker">02 · Holder browser</span>
+          <strong>Builds a selective-disclosure proof</strong>
+          <p>The holder proves only the requested statement, binds it to the verifier's fresh nonce and keeps the rest of the witness local.</p>
+          <div class="validation-chips"><span>proof</span><span>nonce</span><span class="private">witness stays local</span></div>
+        </li>
+        <li class="validation-step" style="--step:2">
+          <span class="validation-kicker">03 · Verifier</span>
+          <strong>Checks before trusting</strong>
+          <p>The verifier checks the proof, issuer signature, nonce freshness, revocation or status and policy. Replays and tampered proofs are rejected.</p>
+          <div class="validation-chips"><span>proof</span><span>signature</span><span>nonce</span><span>status</span></div>
+        </li>
+        <li class="validation-step" data-outcome="valid" style="--step:3">
+          <span class="validation-kicker">04 · Result</span>
+          <strong>Valid learns only what was proven</strong>
+          <p>A valid presentation reveals the selected fact, not the private witness. An invalid or replayed proof is rejected without opening any attributes.</p>
+          <div class="validation-chips"><span class="public">age_over_18: true</span><span>withheld attributes stay private</span><span class="rejected">invalid → rejected</span></div>
+        </li>
+      </ol>
+      <div class="validation-legend">
+        <span><i class="validation-swatch private"></i>Never leaves the holder</span>
+        <span><i class="validation-swatch public"></i>Shared with the verifier</span>
+        <span><i class="validation-swatch rejected"></i>Rejected without disclosure</span>
+      </div>
+    </div>
+    <p class="validation-note">Conceptual walkthrough of the credential presentation flow. The public demo flow proves knowledge directly with Schnorr, while verifier-challenged flows use a fresh single-use nonce. This animation is illustrative, not a live verification result or an audit.</p>
   </section>
 
   <section class="section">

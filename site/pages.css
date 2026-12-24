@@ -216,11 +216,66 @@ main {
   background: transparent;
 }
 
+.hero-aside {
+  display: grid;
+  gap: 12px;
+}
+
 .hero-note {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
+}
+
+.hero-links {
+  padding: 16px 20px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+
+.hero-links .eyebrow {
+  margin-bottom: 4px;
+}
+
+.hero-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.hero-links a > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hero-links strong {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.hero-links small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.hero-links a::after {
+  content: '→';
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-links a:hover strong {
+  color: var(--primary-strong);
 }
 
 .hero-note strong {
@@ -243,6 +298,334 @@ main {
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.validation-section {
+  padding-top: 4px;
+}
+
+.validation-section .section-head {
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.validation-section .section-head .eyebrow {
+  margin-bottom: 5px;
+}
+
+.validation-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.validation-flow {
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 36%),
+    radial-gradient(circle at 88% 100%, color-mix(in srgb, var(--success) 10%, transparent), transparent 32%),
+    var(--surface);
+}
+
+.validation-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  height: 28px;
+  margin-bottom: 12px;
+}
+
+.validation-rail-track {
+  position: absolute;
+  top: 50%;
+  right: 12.5%;
+  left: 12.5%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-strong), var(--primary-strong) 55%, var(--success));
+  opacity: 0.8;
+}
+
+.validation-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  animation: validationNode 8s ease-in-out infinite;
+  animation-delay: calc((var(--step) - 4) * 2s);
+}
+
+.validation-node:last-of-type {
+  animation-name: validationNodeSuccess;
+}
+
+.validation-packet {
+  position: absolute;
+  top: 50%;
+  left: 12.5%;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--primary-strong);
+  box-shadow:
+    0 0 0 4px var(--primary-soft),
+    0 0 18px color-mix(in srgb, var(--primary-strong) 65%, transparent);
+  animation: validationPacket 8s linear infinite;
+}
+
+.validation-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.validation-step {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  opacity: 0.6;
+  animation: validationStep 8s ease-in-out infinite;
+  animation-delay: calc((var(--step) - 4) * 2s);
+}
+
+.validation-step[data-outcome='valid'] {
+  animation-name: validationStepValid;
+}
+
+.validation-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--primary-strong);
+  font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.validation-step[data-outcome='valid'] .validation-kicker {
+  color: var(--success);
+}
+
+.validation-step strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.validation-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.validation-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.validation-chips span {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.validation-chips .private {
+  border-color: color-mix(in srgb, var(--primary-strong) 38%, var(--border));
+  color: var(--primary-strong);
+}
+
+.validation-chips .public {
+  border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+  color: var(--success);
+}
+
+.validation-chips .rejected {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--border));
+  color: var(--danger);
+}
+
+.validation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.validation-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.validation-swatch {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.validation-swatch.private {
+  background: var(--primary-strong);
+}
+
+.validation-swatch.public {
+  background: var(--success);
+}
+
+.validation-swatch.rejected {
+  background: var(--danger);
+}
+
+.validation-note {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+@keyframes validationPacket {
+  0% {
+    left: 12.5%;
+    opacity: 1;
+  }
+  25% {
+    left: 37.5%;
+    opacity: 1;
+  }
+  50% {
+    left: 62.5%;
+    opacity: 1;
+  }
+  75% {
+    left: 87.5%;
+    opacity: 1;
+  }
+  92% {
+    left: 87.5%;
+    opacity: 1;
+  }
+  100% {
+    left: 87.5%;
+    opacity: 0;
+  }
+}
+
+@keyframes validationNode {
+  0%,
+  20% {
+    border-color: var(--primary-strong);
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 0 0 5px var(--primary-soft);
+    transform: scale(1.08);
+  }
+  27%,
+  100% {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    box-shadow: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes validationNodeSuccess {
+  0%,
+  20% {
+    border-color: var(--success);
+    background: var(--success);
+    color: var(--bg);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 22%, transparent);
+    transform: scale(1.08);
+  }
+  27%,
+  100% {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    box-shadow: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes validationStep {
+  0%,
+  20% {
+    border-color: color-mix(in srgb, var(--primary-strong) 70%, var(--border));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--primary-soft) 72%, var(--bg-elevated)), var(--bg-elevated));
+    box-shadow: 0 20px 44px -32px var(--primary-strong);
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  27%,
+  100% {
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+    box-shadow: none;
+    opacity: 0.6;
+    transform: translateY(0);
+  }
+}
+
+@keyframes validationStepValid {
+  0%,
+  20% {
+    border-color: color-mix(in srgb, var(--success) 70%, var(--border));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--success) 12%, var(--bg-elevated)), var(--bg-elevated));
+    box-shadow: 0 20px 44px -32px var(--success);
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  27%,
+  100% {
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+    box-shadow: none;
+    opacity: 0.6;
+    transform: translateY(0);
+  }
 }
 
 .section {
@@ -663,9 +1046,18 @@ main {
   .sidebar section {
     margin-bottom: 0;
   }
+  .validation-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .validation-rail {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
+  .validation-steps {
+    grid-template-columns: 1fr;
+  }
   .topbar {
     align-items: flex-start;
     flex-direction: column;
@@ -703,12 +1095,49 @@ main {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .validation-step,
+  .validation-node {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .validation-step {
+    border-color: var(--border);
+  }
+  .validation-step[data-outcome='valid'] {
+    border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  }
+  .validation-packet {
+    display: none;
+  }
+  .validation-node {
+    border-color: var(--primary-strong);
+    background: var(--primary);
+    color: #fff;
+  }
+  .validation-node:last-of-type {
+    border-color: var(--success);
+    background: var(--success);
+    color: var(--bg);
+  }
+}
+
 @media print {
   .topbar,
   .sidebar,
   .pager,
-  .site-footer {
+  .site-footer,
+  .validation-packet {
     display: none;
+  }
+  .validation-step {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
   }
   body {
     background: #fff;

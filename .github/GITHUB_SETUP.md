@@ -22,7 +22,29 @@
 
 ## 2. Owner actions in GitHub Settings
 
-### 2.1 Branch protection / ruleset for `main`
+### 2.1 Repository overview and right-side About panel
+
+GitHub's repository landing page renders the README from the default branch, while the right-side **About** panel reads metadata that is not stored in Git. The last remote API check returned `"homepage": null` and the legacy placeholder description, so the website link is absent. Apply these in **Settings → General → Repository details** (or use `gh repo edit`):
+
+- **Description:** `Privacy-preserving verification with ZK proofs, selective-disclosure credentials and a versioned API. v0.2.0-pilot.1 controlled pilot.`
+- **Website:** `https://rivicq.github.io/rivicq-protocol/`
+- **Topics:** `zero-knowledge`, `privacy`, `verifiable-credentials`, `selective-disclosure`, `cryptography`, `merkle-tree`, `schnorr`, `typescript`, `nextjs`, `identity`, `compliance`
+- **Social preview:** optional; upload a repository preview image if desired.
+- Keep the default branch on `main` and merge the documentation/structure update into `main` so the repository overview shows the current README, `docs/REPOSITORY_STRUCTURE.md` and `docs/INTEGRATIONS.md` links.
+
+```bash
+gh repo edit RivicQ/rivicq-protocol \
+  --description "Privacy-preserving verification with ZK proofs, selective-disclosure credentials and a versioned API. v0.2.0-pilot.1 controlled pilot." \
+  --homepage "https://rivicq.github.io/rivicq-protocol/" \
+  --add-topic zero-knowledge --add-topic privacy --add-topic verifiable-credentials \
+  --add-topic selective-disclosure --add-topic cryptography --add-topic merkle-tree \
+  --add-topic schnorr --add-topic typescript --add-topic nextjs --add-topic identity \
+  --add-topic compliance
+```
+
+API equivalent: `PATCH /repos/RivicQ/rivicq-protocol` with JSON fields `homepage`, `description` and `topics` (array). Repository metadata cannot be changed over SSH.
+
+### 2.2 Branch protection / ruleset for `main`
 
 Create a ruleset (or classic branch protection rule) for `main` with:
 
@@ -42,7 +64,7 @@ Create a ruleset (or classic branch protection rule) for `main` with:
 - Restrict who can push to `main` to maintainers/release automation.
 - Optional: protect version tags `v*` against updates/deletions via a tag ruleset; the release workflow triggers on `v*`.
 
-### 2.2 Environments (required for approval gates)
+### 2.3 Environments (required for approval gates)
 
 The workflows `deploy-cloudflare.yml` and `cd.yml` reference GitHub environments. **If an environment does not exist in repository Settings → Environments, the job runs without reviewer or wait-timer protection.** Create:
 
@@ -59,14 +81,14 @@ Also create repository-level secrets used outside environments:
 
 Do **not** add legacy Crosschain Hub secrets (AWS, Docker Hub, Slack/Discord, crates.io, `KUBECONFIG_ENTERPRISE`, Codecov); they are unused. Full details are in `.github/SECRETS.md`.
 
-### 2.3 GitHub Pages
+### 2.4 GitHub Pages
 
 - Settings → Pages → Build and deployment → Source: **Deploy from a branch**.
 - Branch: `gh-pages`, folder: `/ (root)`.
 - The `pages.yml` workflow builds `_site` and force-pushes it to `gh-pages`, then requests a Pages build via the API. Enabling Actions-sourced Pages instead would conflict with this workflow.
 - Expected site: `https://rivicq.github.io/rivicq-protocol/`. Custom domain is optional and not configured here.
 
-### 2.4 Actions settings
+### 2.5 Actions settings
 
 - Enable GitHub Actions for the repository.
 - Allow the marketplace actions used by the workflows (`actions/*`, `docker/*`, `aquasecurity/*`, `anchore/*`, `sigstore/*`, `softprops/*`, `ossf/*`, `dtolnay/*`, `cloudflare/wrangler-action`).
@@ -74,7 +96,7 @@ Do **not** add legacy Crosschain Hub secrets (AWS, Docker Hub, Slack/Discord, cr
 - Require approval for first-time contributors' workflows (recommended).
 - Dependabot is configured for npm, GitHub Actions and Docker; review and merge its PRs manually.
 
-### 2.5 Security features
+### 2.6 Security features
 
 - Enable **Dependabot alerts** and **Dependabot security updates**.
 - Enable **Code scanning** (CodeQL/Trivy/Scorecard rely on SARIF uploads). Code scanning needs GitHub Advanced Security on private repositories; without it, SVGs/uploads may be unavailable.
@@ -83,7 +105,7 @@ Do **not** add legacy Crosschain Hub secrets (AWS, Docker Hub, Slack/Discord, cr
 - Enable branch/tag protections above; consider enabling "Require deployments to use environments" for workflows.
 - Optionally enable immutable releases if available for the account.
 
-### 2.6 Issue and PR workflow
+### 2.7 Issue and PR workflow
 
 - Create labels used by templates if they do not exist: `bug`, `enhancement`, `integration` (recommended extras: `docs`, `security`, `legacy`).
 - Confirm `.github/CODEOWNERS` owner (`@rivic-q`) has write access, or replace it with an organisation team such as `@RivicQ/maintainers` that does.
@@ -91,11 +113,12 @@ Do **not** add legacy Crosschain Hub secrets (AWS, Docker Hub, Slack/Discord, cr
 
 ## 3. Verification after applying settings
 
-1. Open a test PR and confirm CI, Security, CodeQL, secret scan and container scan report required checks.
-2. Confirm the Pages workflow publishes and the Pages build API succeeds.
-3. Run `cloudflare-security` with `apply=false` first; only an owner should approve `apply=true`.
-4. Confirm `deploy-cloudflare` and `cd` wait for environment approval before running.
-5. Verify branch protection blocks direct pushes to `main` and force pushes.
+1. Open the repository home page and confirm the right-side **About** panel shows the website link and topics, and the README overview shows the current documentation links.
+2. Open a test PR and confirm CI, Security, CodeQL, secret scan and container scan report required checks.
+3. Confirm the Pages workflow publishes and the Pages build API succeeds.
+4. Run `cloudflare-security` with `apply=false` first; only an owner should approve `apply=true`.
+5. Confirm `deploy-cloudflare` and `cd` wait for environment approval before running.
+6. Verify branch protection blocks direct pushes to `main` and force pushes.
 
 ## 4. What this repository environment can and cannot verify
 

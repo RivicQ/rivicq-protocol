@@ -12,8 +12,16 @@
 <p align="center">
   <a href="https://rivicq.github.io/rivicq-protocol/"><strong>Documentation site</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 27 documents</strong></a>
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/PRODUCT_OVERVIEW.html"><strong>Product overview</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/REPOSITORY_STRUCTURE.html"><strong>Repository structure</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/INTEGRATIONS.html"><strong>Integrations map</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://rivicq.github.io/rivicq-protocol/docs/index.html"><strong>All 27 documents</strong></a>
+</p>
+
+<p align="center">
   <a href="https://rivicq.github.io/rivicq-protocol/architecture/privacy-passport.html"><strong>Privacy Passport diagram</strong></a>
   &nbsp;·&nbsp;
   <a href="https://rivicq.github.io/rivicq-protocol/architecture/zkp-core-idea.html"><strong>ZKP diagram</strong></a>
