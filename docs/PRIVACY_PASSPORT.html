@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy passport · RivicQ Protocol</title>
+  <meta name="description" content="Leveled passport model: issuer attestations, selective disclosure, issuer-bound range predicates, quorum and sealed-claims references.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html" aria-current="page">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>PRIVACY_PASSPORT</span></nav>
+      <article class="prose"><h1>Privacy Passport</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Status:</strong> Experimental — local simulation with public demo issuers
+<strong>Route:</strong> <code>/passport</code>
+<strong>Guided UI:</strong> eight-step workbench with four scenarios, structural preflight checks and an optional single-use server challenge
+<strong>Core:</strong> <code>packages/core/src/passport.ts</code>
+<strong>API:</strong> <code>/api/v1/passport/*</code></p>
+<h2>1. What it is</h2>
+<p>A Privacy Passport is a leveled, holder-bound credential with three independent mechanisms:</p>
+<ol>
+<li><strong>Issuer attestations</strong> over a Merkleized claims root (ECDSA secp256k1).</li>
+<li><strong>Selective disclosure</strong> — holders reveal only chosen attribute openings.</li>
+<li><strong>Issuer-bound predicate proofs</strong> — threshold statements (<code>≥</code>/<code>≤</code>) proven in zero knowledge over Pedersen commitments created at issuance.</li>
+</ol>
+<p>Presentations are bound to the passport, disclosed set, predicate statements and a verifier nonce through a Schnorr holder proof. Level 3 additionally carries a sealed-claims reference produced by the confidential-compute module.</p>
+<blockquote>
+<p>Demo passports are signed by <strong>public deterministic demo issuer keys</strong>. Anyone can mint them. They demonstrate the mechanism, not real-world identity, KYC, eIDAS, government identity or revocation.</p>
+</blockquote>
+<h2>2. Levels</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Name</th>
+<th>Issuer attestations</th>
+<th>Predicate proofs</th>
+<th>Distinct claims</th>
+<th>Sealed claims</th>
+<th>Max validity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Pseudonymous</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>No</td>
+<td>365 days</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Verified</td>
+<td>≥ 1</td>
+<td>0</td>
+<td>0</td>
+<td>No</td>
+<td>365 days</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Advanced</td>
+<td>≥ 1</td>
+<td>≥ 1</td>
+<td>≥ 1</td>
+<td>No</td>
+<td>365 days</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sovereign</td>
+<td>≥ 2 distinct</td>
+<td>≥ 2</td>
+<td>≥ 2</td>
+<td>Required</td>
+<td>365 days</td>
+</tr>
+</tbody></table>
+<p>The policy is data, not UI copy: <code>PASSPORT_LEVEL_POLICIES</code> in core and <code>GET /api/v1/passport/issue-demo</code> responses return the policy used. Level 3 requires distinct issuer keys and distinct predicate claims.</p>
+<table>
+<thead>
+<tr>
+<th>Level 0</th>
+<th>Level 3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Holder DID, self-asserted claims, no issuer signature</td>
+<td>Two issuer attestations, two issuer-bound range proofs, sealed-claims reference</td>
+</tr>
+</tbody></table>
+<h2>3. Document model</h2>
+<h3>3.1 Public passport</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;RivicQPrivacyPassport&quot;,
+  &quot;version&quot;: 1,
+  &quot;id&quot;: &quot;pp_…&quot;,
+  &quot;level&quot;: 2,
+  &quot;holderDid&quot;: &quot;did:key:z…&quot;,
+  &quot;holderPublicKey&quot;: &quot;0x02…&quot;,
+  &quot;issuedAt&quot;: &quot;2026-12-10T00:00:00.000Z&quot;,
+  &quot;expiresAt&quot;: &quot;2026-12-17T00:00:00.000Z&quot;,
+  &quot;claimsRoot&quot;: &quot;0x…&quot;,
+  &quot;claimNames&quot;: [&quot;fullName&quot;, &quot;country&quot;, &quot;age&quot;, &quot;incomeK&quot;, &quot;membershipTier&quot;],
+  &quot;predicateCommitments&quot;: [
+    { &quot;name&quot;: &quot;age&quot;, &quot;commitment&quot;: &quot;0x02…&quot;, &quot;bits&quot;: 8 },
+    { &quot;name&quot;: &quot;incomeK&quot;, &quot;commitment&quot;: &quot;0x02…&quot;, &quot;bits&quot;: 8 }
+  ],
+  &quot;attestations&quot;: [
+    { &quot;issuer&quot;: &quot;did:demo:rivicq-demo-issuer&quot;, &quot;issuerPublicKey&quot;: &quot;0x02…&quot;, &quot;signature&quot;: &quot;0x…&quot; }
+  ],
+  &quot;schema&quot;: &quot;rivicq.privacy-passport.v1&quot;,
+  &quot;purpose&quot;: &quot;demo&quot;
+}
+</code></pre>
+<p><code>attestations</code> sign a canonical body that includes the level, claims root, claim names, predicate commitments, holder DID, schema, purpose and validity window. Changing any of those invalidates every issuer signature.</p>
+<h3>3.2 Holder vault (private)</h3>
+<pre><code class="language-json">{
+  &quot;attributes&quot;: [
+    {
+      &quot;name&quot;: &quot;age&quot;,
+      &quot;value&quot;: &quot;36&quot;,
+      &quot;salt&quot;: &quot;0x…&quot;,
+      &quot;pathElements&quot;: [&quot;0x…&quot;],
+      &quot;pathIndices&quot;: [0]
+    }
+  ],
+  &quot;predicates&quot;: [
+    { &quot;name&quot;: &quot;age&quot;, &quot;value&quot;: &quot;36&quot;, &quot;blinding&quot;: &quot;0x…&quot;, &quot;bits&quot;: 8 }
+  ],
+  &quot;warning&quot;: &quot;…&quot;
+}
+</code></pre>
+<p>The vault contains every attribute value, Merkle salt/path and predicate blinding. It must stay in the holder client and must never be uploaded wholesale.</p>
+<h3>3.3 Presentation</h3>
+<pre><code class="language-json">{
+  &quot;algorithm&quot;: &quot;rivicq-privacy-passport-v1&quot;,
+  &quot;version&quot;: 1,
+  &quot;passport&quot;: { &quot;…&quot;: &quot;…&quot; },
+  &quot;disclosed&quot;: [{ &quot;name&quot;: &quot;country&quot;, &quot;value&quot;: &quot;DE&quot;, &quot;salt&quot;: &quot;0x…&quot;, &quot;pathElements&quot;: [], &quot;pathIndices&quot;: [] }],
+  &quot;predicates&quot;: [
+    { &quot;claim&quot;: &quot;age&quot;, &quot;operator&quot;: &quot;gte&quot;, &quot;threshold&quot;: &quot;18&quot;, &quot;bits&quot;: 8, &quot;proof&quot;: { &quot;…&quot;: &quot;…&quot; } }
+  ],
+  &quot;nonce&quot;: &quot;verifier-challenge-…&quot;,
+  &quot;holderProof&quot;: { &quot;…&quot;: &quot;…&quot; }
+}
+</code></pre>
+<p>Undisclosed values, salts, blindings and predicate differences never leave the holder client.</p>
+<h2>3.4 Guided presentation and challenge binding</h2>
+<p>The workbench separates holder controls from verifier controls. Preflight checks cover structure, level, disclosure, predicate statements and nonce equality; they are not the authoritative verdict. The authoritative verdict comes from <code>verifyPrivacyPassportPresentation</code> locally or <code>/api/v1/passport/verify</code>.</p>
+<p>For a server-tracked verification, request <code>POST /api/v1/challenges</code>, create the presentation with the returned nonce, then send <code>challengeId</code> with the verification request. A challenge is consumed on the first attempt, including a failed attempt, and is scoped to one endpoint flow. Challenge records are per-instance memory and are not a shared replay service.</p>
+<h2>4. Predicate mechanism</h2>
+<p>At issuance, for each predicate attribute the issuer:</p>
+<ol>
+<li>Parses the non-negative integer value.</li>
+<li>Creates a Pedersen commitment <code>C = v·G + b·H</code> and stores <code>C</code> in the signed passport.</li>
+<li>Stores the opening <code>(v, b, bits)</code> only in the holder vault.</li>
+</ol>
+<p>At presentation, for a statement <code>v ≥ t</code> or <code>v ≤ t</code>:</p>
+<ol>
+<li>The holder computes <code>d = v − t</code> (or <code>t − v</code>), requiring <code>d ≥ 0</code>.</li>
+<li>The range proof is created over <code>d</code> with blinding <code>b</code> (or <code>−b</code>) and a context binding passport id, claim, operator, threshold, bits and nonce:
+<code>context = H(passportId‖claim‖operator‖threshold‖bits‖nonce)</code>.</li>
+<li>The verifier checks the CDS94 range proof and the commitment relation:<ul>
+<li><code>gte</code>: <code>C − proofCommitment == t·G</code></li>
+<li><code>lte</code>: <code>C + proofCommitment == t·G</code></li>
+</ul>
+</li>
+</ol>
+<p>The relation proves the proof is about the issuer-attested commitment, not a substituted one. The range proof bounds <code>d</code>; the relation converts that into a threshold statement. Because <code>b</code>/<code>−b</code> must fit the scalar field, <code>lte</code> uses the negated blinding.</p>
+<p>Limits: attributes must be non-negative integers, <code>bits</code> is 1–16, at most 8 predicate attributes, and the distance from the threshold must fit in <code>bits</code>.</p>
+<h2>5. Verification pipeline</h2>
+<p><code>verifyPrivacyPassportPresentation(presentation, options)</code> checks, in order:</p>
+<ol>
+<li>Presentation algorithm/version and passport type/version.</li>
+<li>Level-specific policy: validity window, attestation count, predicate commitment count.</li>
+<li>Holder DID binds <code>holderPublicKey</code>.</li>
+<li>Passport is not issued in the future (60 s clock skew) and not expired.</li>
+<li>Every issuer attestation has a distinct key and a valid ECDSA signature over the canonical passport body.</li>
+<li>Every attestation key is in the verifier&#39;s trusted set (when supplied).</li>
+<li>Required level is met (when supplied).</li>
+<li>Presentation nonce is well-formed and equals <code>expectedNonce</code> (when supplied).</li>
+<li>Each disclosed attribute recomputes its leaf and Merkle inclusion proof against the signed <code>claimsRoot</code>; duplicate/unknown names are rejected.</li>
+<li>Each predicate proof verifies under the nonce-bound context and is bound to the attested commitment; <code>bits</code> must match; each claim is presented once.</li>
+<li>Level 3 has ≥ 2 distinct predicate claims.</li>
+<li>The holder Schnorr proof verifies over the presentation message.</li>
+</ol>
+<p>Failure returns <code>valid: false</code> with a human-readable <code>reason</code>; it never throws through the API.</p>
+<h2>6. Sealed-claims reference (Level 3)</h2>
+<p>Level 3 passports must carry a <code>confidential</code> reference:</p>
+<pre><code class="language-json">{
+  &quot;algorithm&quot;: &quot;rivicq-arcium-sealed-envelope-v1&quot;,
+  &quot;sessionId&quot;: &quot;…&quot;,
+  &quot;digest&quot;: &quot;…&quot;,
+  &quot;envelope&quot;: { &quot;…&quot;: &quot;…&quot; }
+}
+</code></pre>
+<p><code>POST /api/v1/passport/issue-demo</code> seals claim names, holder public key and purpose to the local enclave and embeds the envelope. Verification checks the reference structure and that an envelope is present (<code>envelopeVerified: envelope !== undefined</code>); it does <strong>not</strong> decrypt the envelope or evaluate its expiry during passport verification. Opening requires the enclave private key and is a separate confidential-compute operation. This is a reference to sealed claims, not proof of their contents.</p>
+<h2>7. API</h2>
+<h3>7.1 <code>POST /api/v1/passport/issue-demo</code></h3>
+<p><strong>DEMO ONLY</strong>, <code>x-rivicq-demo: true</code>. Uses public deterministic issuer keys.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>level</code></td>
+<td>integer</td>
+<td>Yes</td>
+<td>0–3</td>
+</tr>
+<tr>
+<td><code>holderPublicKey</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>compressed secp256k1 point</td>
+</tr>
+<tr>
+<td><code>holderDid</code></td>
+<td>string</td>
+<td>No</td>
+<td>must match the derived did:key</td>
+</tr>
+<tr>
+<td><code>attributes</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>1–32 <code>{ name, value }</code>; unique names</td>
+</tr>
+<tr>
+<td><code>predicateAttributes</code></td>
+<td>array</td>
+<td>For L2/L3</td>
+<td>≤ 8 <code>{ name, bits }</code>; name must be a non-negative integer attribute; bits 1–16</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤ 128 chars</td>
+</tr>
+<tr>
+<td><code>expiresInDays</code></td>
+<td>integer</td>
+<td>No</td>
+<td>1–365; defaults to policy maximum</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤ 80 chars</td>
+</tr>
+</tbody></table>
+<p>Response: <code>passport</code>, <code>vault</code>, <code>levelPolicy</code>, <code>warning</code>, <code>requestId</code>, <code>engine</code>. The vault is private witness material.</p>
+<p>Level requirements enforced by core: L2/L3 need at least one predicate commitment; L3 needs two issuer attestations and a confidential reference. The demo route supplies two issuers for L3 and seals the claims reference.</p>
+<h3>7.2 <code>POST /api/v1/passport/verify</code></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>presentation</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>from <code>presentPrivacyPassport</code></td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>8–128 chars; must equal <code>presentation.nonce</code></td>
+</tr>
+<tr>
+<td><code>requiredLevel</code></td>
+<td>integer</td>
+<td>No</td>
+<td>0–3; verifier&#39;s minimum</td>
+</tr>
+</tbody></table>
+<p>Response: verification envelope plus <code>level</code>, <code>levelName</code>, <code>holderDid</code>, <code>disclosed</code>, <code>predicates[]</code>, <code>issuers[]</code> and <code>confidential</code> when present.</p>
+<p>The server trusts <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> when set; otherwise both public demo issuer keys. There is no issuer discovery, status check or revocation.</p>
+<h2>8. SDK</h2>
+<pre><code class="language-ts">const issuer = await client.issueDemoPassport({
+  level: 2,
+  holderPublicKey,
+  attributes: [
+    { name: &#39;country&#39;, value: &#39;DE&#39; },
+    { name: &#39;age&#39;, value: &#39;36&#39; },
+    { name: &#39;incomeK&#39;, value: &#39;72&#39; },
+  ],
+  predicateAttributes: [
+    { name: &#39;age&#39;, bits: 8 },
+    { name: &#39;incomeK&#39;, bits: 8 },
+  ],
+  purpose: &#39;age-gate&#39;,
+});
+
+const presentation = presentPrivacyPassport({
+  passport: issuer.passport,
+  vault: issuer.vault,
+  holderPrivateKey: holder.privateKey,
+  disclose: [&#39;country&#39;],
+  predicates: [{ claim: &#39;age&#39;, operator: &#39;gte&#39;, threshold: 18 }],
+  nonce,
+});
+
+const check = await client.verifyPassport(presentation, nonce, 2);
+</code></pre>
+<p>Local verification is also available: <code>verifyPrivacyPassportPresentation(presentation, { trustedIssuers, expectedNonce, requiredLevel })</code>.</p>
+<h2>9. Trust and privacy properties</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Holder cannot alter claims without invalidating issuer signatures</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Verifier learns only disclosed values and boolean predicate outcomes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Predicate proofs cannot be replayed across nonces or claims</td>
+<td>Yes (context binding)</td>
+</tr>
+<tr>
+<td>Predicate proofs cannot be moved between commitments</td>
+<td>Yes (commitment relation)</td>
+</tr>
+<tr>
+<td>Issuer set is explicit and allowlisted by the verifier</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Real identity assurance</td>
+<td><strong>No</strong> (demo issuers)</td>
+</tr>
+<tr>
+<td>Revocation / status list</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Issuer key rotation / lifecycle</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Protection against a compromised issuer key</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Sealed-claims contents verified during passport verification</td>
+<td><strong>No</strong> (reference only)</td>
+</tr>
+</tbody></table>
+<h2>10. Non-goals and limitations</h2>
+<ul>
+<li>Not a government identity, eIDAS notification, KYC provider or attribute authority.</li>
+<li>No revocation, expiry status endpoint, OCSP/CRL equivalent or trust-list resolution.</li>
+<li>No issuer onboarding, HSM/KMS custody, rotation or audit trail.</li>
+<li>The demo issuer algorithm and both quorum keys are public and deterministic.</li>
+<li>No unlinkability guarantee: presentations sharing a passport id are linkable; pairwise identifiers are roadmap work.</li>
+<li>Predicate proofs require non-negative integer claims within 16 bits.</li>
+<li>Sealed-claims references are not decrypted during passport verification.</li>
+</ul>
+<p>These limitations apply to the public Privacy Passport flow described here. The separate enterprise control plane (<code>docs/ENTERPRISE_PLATFORM.md</code>) adds organisation-scoped RBAC, persistent SQLite/D1 storage, issuer key sealing/rotation, credential revocation via signed status lists, an append-only application audit trail and an evidence-backed <strong>self-assessment</strong> compliance report. It does not change the cryptographic properties or the non-goals above, and its compliance report is not a certification or independent audit.</p>
+<h2>11. Related documents</h2>
+<ul>
+<li><code>ARCIUM_CONFIDENTIAL_COMPUTE.md</code></li>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>THREAT_MODEL.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+<li><code>API_REFERENCE.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="FEATURE_IMPLEMENTATION_MATRIX.html"><span>Previous</span><strong>Feature implementation matrix</strong></a>
+    <a class="next" href="ARCIUM_CONFIDENTIAL_COMPUTE.html"><span>Next</span><strong>Confidential compute (research)</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product roadmap · RivicQ Protocol</title>
+  <meta name="description" content="Sequenced plan: audit, production hardening, accounts, Groth16, revocation and post-quantum migration research.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html" aria-current="page">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>PRODUCT_ROADMAP</span></nav>
+      <article class="prose"><h1>Product Roadmap</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Status:</strong> Directional. No dates are commitments. Items may change after audit findings.</p>
+<h2>Guiding principles</h2>
+<ol>
+<li>Real cryptography or clearly labelled absence.</li>
+<li>Witness minimisation over feature breadth.</li>
+<li>Independent verification, not platform trust.</li>
+<li>Honest status labels and limitations.</li>
+<li>No mixing with CSPM/EaaS or legacy on-chain prototypes.</li>
+</ol>
+<h2>Now — v0.2.0-pilot.1 Controlled Pilot</h2>
+<p><strong>Goal:</strong> a credible, inspectable guided evaluation release with reproducible evidence.</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Real Schnorr, Pedersen range, Poseidon Merkle, ECIES and selective-disclosure primitives.</li>
+<li><input checked="" disabled="" type="checkbox"> Stateless v1 verification API with optional single-use challenges.</li>
+<li><input checked="" disabled="" type="checkbox"> Redesigned shell, themes, guided credential/disclosure/passport workflows and use cases.</li>
+<li><input checked="" disabled="" type="checkbox"> In-memory session wallet and local settings.</li>
+<li><input checked="" disabled="" type="checkbox"> Core and browser benchmark reports with methodology and limits.</li>
+<li><input checked="" disabled="" type="checkbox"> Internal security review, automated tests and honest limitations.</li>
+<li><input disabled="" type="checkbox"> Independent third-party audit.</li>
+<li><input disabled="" type="checkbox"> Shared challenge/replay store and trusted-proxy/edge rate limits.</li>
+</ul>
+<h2>Next — v0.3 Hardening</h2>
+<p><strong>Goal:</strong> safe for broader pilots with real integrators.</p>
+<ul>
+<li>Independent third-party audit of <code>packages/core</code> and API; publish findings.</li>
+<li>External-route API-key/OIDC auth is implemented; per-client quotas, RBAC and tenant isolation remain.</li>
+<li>Shared rate limiting (Redis/Valkey) is implemented; trusted-proxy and edge-authoritative limits remain deployment work.</li>
+<li>CSP/HSTS, dependency scanning, SBOM and signed-image workflows are implemented; release execution and WAF rules remain.</li>
+<li>Browser end-to-end suite plus parser fuzzing.</li>
+<li>Better error taxonomy and stable machine-readable reasons.</li>
+<li>SDK npm publication with built artifacts and typed declarations.</li>
+<li>Operator runbook: deployment, rollback, key compromise, incident response.</li>
+<li>Demo issuance disabled or gated outside demo deployments.</li>
+</ul>
+<h2>Later — v0.4 Identity and Issuers</h2>
+<p><strong>Goal:</strong> production credential trust.</p>
+<ul>
+<li>Production issuer onboarding with schema registry.</li>
+<li>KMS/HSM-backed issuer keys, rotation and separation of duties.</li>
+<li>Credential revocation and status lists.</li>
+<li>Expiry and policy enforcement.</li>
+<li>Shared, multi-replica verification challenge and replay service (the v0.2 challenge store is per-instance).</li>
+<li>Predicate credentials (for example “over 18” or “income above threshold”) using audited circuits or composition patterns.</li>
+<li>Optional issuer transparency log.</li>
+</ul>
+<h2>Later — v0.5 Operations and Scale</h2>
+<p><strong>Goal:</strong> multi-tenant operational maturity.</p>
+<ul>
+<li>Accounts, organisations, roles and tenant isolation.</li>
+<li>Persistent, privacy-reviewed verification records and export.</li>
+<li>Analytics that never ingest witness data.</li>
+<li>Load testing, capacity model and SLOs.</li>
+<li>Multi-region deployment guidance and data-residency options.</li>
+<li>Accessibility and localisation.</li>
+</ul>
+<h2>Research — not committed</h2>
+<ul>
+<li><strong>Post-quantum migration:</strong> evaluate ML-DSA/ML-KEM and hybrid signatures; publish a migration plan. Do not claim quantum safety before shipping and auditing it.</li>
+<li><strong>Groth16/PLONK:</strong> only with audited circuits, ceremony governance and a clear statement model. No rushed “zk-SNARK” label.</li>
+<li><strong>On-chain anchoring:</strong> evaluate whether a hash anchor adds real value. The legacy on-chain prototype is not a foundation.</li>
+<li><strong>Hardware-backed holder keys:</strong> passkeys/secure enclave for holder binding.</li>
+<li><strong>Formal verification:</strong> model parsers and algebraic relations; explore symbolic proofs.</li>
+<li><strong>Threshold issuance:</strong> split issuer authority to reduce single-key risk.</li>
+</ul>
+<h2>Explicit non-goals</h2>
+<ul>
+<li>General-purpose blockchain or token.</li>
+<li>“Compliance certification” marketing without an actual assessment.</li>
+<li>CSPM/EaaS feature absorption.</li>
+<li>Retrofitting the legacy <code>crosschain-hub</code> prototype.</li>
+<li>Untraceable anonymous payments.</li>
+<li>Claims of post-quantum security or audited status before evidence exists.</li>
+</ul>
+<h2>Dependencies and risks</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Audit findings require redesign</td>
+<td>Schedule audit before broad adoption; keep scope small</td>
+</tr>
+<tr>
+<td>Cryptographic misuse by integrators</td>
+<td>Strong docs, samples, warnings, stable APIs</td>
+</tr>
+<tr>
+<td>Demo issuer confusion</td>
+<td>Prominent labelling; production issuer programme</td>
+</tr>
+<tr>
+<td>Rate-limit/DoS exposure</td>
+<td>Shared limiter, gateway, quotas</td>
+</tr>
+<tr>
+<td>Regulatory ambiguity of credential claims</td>
+<td>Legal review; no compliance claims</td>
+</tr>
+<tr>
+<td>Scope creep into unrelated products</td>
+<td>Product boundary enforced in docs and deployment</td>
+</tr>
+<tr>
+<td>Browser performance on low-end devices</td>
+<td>Benchmark and cap proof sizes</td>
+</tr>
+</tbody></table>
+<h2>Success measures</h2>
+<p>For the Controlled Pilot:</p>
+<ul>
+<li>Every shipped algorithm verifies correctly and rejects tampering.</li>
+<li>No unsupported security claims anywhere in the repository.</li>
+<li>External reviewers can run the demo and inspect real artifacts.</li>
+<li>Licensing is unambiguous.</li>
+</ul>
+<p>For production:</p>
+<ul>
+<li>Completed audit with no unresolved critical/high findings.</li>
+<li>Auth, revocation and audit logging shipped.</li>
+<li>Operational SLOs measured in staging and production.</li>
+<li>Integrators use range proofs and selective disclosure rather than raw openings.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="ENTERPRISE_DEPLOYMENT.html"><span>Previous</span><strong>Enterprise deployment &amp; operations</strong></a>
+    <a class="next" href="RELEASE_NOTES.html"><span>Next</span><strong>Release notes</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

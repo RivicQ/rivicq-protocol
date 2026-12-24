@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repository structure &amp; frontend/backend split · RivicQ Protocol</title>
+  <meta name="description" content="Where the frontend, backend API, protocol core, enterprise control plane, scripts, deployment assets and legacy quarantine live, plus boundaries and change map.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html" aria-current="page">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>REPOSITORY_STRUCTURE</span></nav>
+      <article class="prose"><h1>Repository Structure &amp; Frontend/Backend Split</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Purpose:</strong> explain where the frontend, backend/API, protocol core, enterprise control plane, integrations, deployment assets and legacy files live, and which boundaries must not be crossed.
+<strong>Related:</strong> <a href="INTEGRATIONS.html">Integrations overview</a>, <a href="PRODUCT_OVERVIEW.html">Product overview</a>, <a href="API_REFERENCE.html">API reference</a>, <a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a>.</p>
+<h2>1. One app, two logical layers</h2>
+<p>RivicQ Protocol is a single Next.js 16 App Router application (<code>apps/web</code>, package <code>@rivicq/web</code>) plus TypeScript workspace packages. The frontend and backend are <strong>separate code and trust layers inside one deployable unit</strong>, not two independently deployed services:</p>
+<ul>
+<li>The frontend is static/React UI rendered in the browser and built by Next.js.</li>
+<li>The backend is the set of Next.js Route Handlers (<code>apps/web/src/app/api/**/route.ts</code>) and server-only libraries (<code>apps/web/src/lib/server/**</code>).</li>
+<li>The same web app can run with <code>next start</code> on Node.js or as a Cloudflare Worker built with OpenNext. On Workers, persistence for the enterprise control plane must use Cloudflare D1; on Node it uses SQLite.</li>
+</ul>
+<p>There is no separate backend server, database service or external API gateway in this repository.</p>
+<h2>2. Top-level map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Workspace / role</th>
+<th>Runtime use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apps/web/</code></td>
+<td><code>@rivicq/web</code> — Next.js UI pages, API route handlers, console, docs renderer</td>
+<td>Builds to the Node production server or OpenNext Worker</td>
+</tr>
+<tr>
+<td><code>packages/core/</code></td>
+<td><code>@rivicq/protocol-core</code> — MIT cryptographic protocol engine</td>
+<td>Imported by server handlers, UI local generation and SDK</td>
+</tr>
+<tr>
+<td><code>packages/sdk/</code></td>
+<td><code>@rivicq/protocol-sdk</code> — MIT source-only typed client for public <code>/api/v1</code></td>
+<td>Not published to npm in this release</td>
+</tr>
+<tr>
+<td><code>enterprise/</code></td>
+<td><code>@rivicq/enterprise</code> — source-available control plane (domain service, RBAC, SQLite/D1 store, crypto, compliance)</td>
+<td>Imported only by backend route handlers, tests and benchmarks</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Canonical Markdown documentation (27 files)</td>
+<td>Synced into <code>apps/web/public/docs</code> at web build; rendered in-app and on GitHub Pages</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>GitHub Pages builder, Cloudflare hardening script, enterprise HTTP/UI smoke scripts</td>
+<td>Local/CI tooling; not shipped in the app</td>
+</tr>
+<tr>
+<td><code>benchmarks/</code></td>
+<td>Core, browser and enterprise benchmark harnesses and committed reports</td>
+<td>Local benchmark runs and <code>/benchmarks</code> data</td>
+</tr>
+<tr>
+<td><code>deploy/</code></td>
+<td>Cloudflare hardening notes, OpenShift/UBI Kustomize manifests, optional Keycloak/Valkey/Vault/OSSM/Kyverno assets</td>
+<td>Experimental deployment assets; not applied by the app</td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td>Static stylesheet and hosted Archify diagrams for GitHub Pages</td>
+<td>GitHub Pages build input only</td>
+</tr>
+<tr>
+<td><code>project/</code></td>
+<td>Delivery reports, plans, pricing model and exported artifacts</td>
+<td>Internal project evidence; not part of the runtime</td>
+</tr>
+<tr>
+<td><code>.github/</code></td>
+<td>Workflows, Dependabot, issue/PR templates, CODEOWNERS, secrets and setup references</td>
+<td>GitHub automation and repository configuration</td>
+</tr>
+</tbody></table>
+<h3>Legacy quarantine — do not build or deploy</h3>
+<p><code>crosschain-hub/</code>, <code>helm/</code>, <code>terraform/</code>, <code>build.sh</code>, <code>INFRASTRUCTURE_README.md</code>, <code>Dockerfile.enterprise</code>, <code>Dockerfile.legacy</code> and <code>docker-compose.yml</code> belong to the earlier prototype. They use simulated cryptography, conflicting licensing and an unrelated AWS/Kubernetes/Docker Hub stack. The main CI pipeline does not build them; <code>.github/workflows/legacy-ci.yml</code> is manual-only and unsupported. New code must not import from <code>crosschain-hub/</code> and new documentation must not present it as part of the product.</p>
+<p><code>Dockerfile.ubi</code> <strong>is</strong> part of the current experimental OpenShift bundle described in <code>deploy/openshift/README.md</code>.</p>
+<h2>3. Frontend layer</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apps/web/src/app/**/page.tsx</code></td>
+<td>25 public pages (including <code>/docs/[slug]</code>, <code>/standards</code>, <code>/pricing</code>, <code>/legal</code>, <code>/imprint</code>) plus the <code>/enterprise</code> catch-all console route</td>
+</tr>
+<tr>
+<td><code>apps/web/src/app/layout.tsx</code>, <code>globals.css</code></td>
+<td>Root shell, theme bootstrap, global styling</td>
+</tr>
+<tr>
+<td><code>apps/web/src/components/**</code></td>
+<td>Feature-grouped React components: shell/home/marketing, studio, verifier flows, credentials, passport, merkle, confidentiality, benchmarks, standards, enterprise console sections and shared UI primitives</td>
+</tr>
+<tr>
+<td><code>apps/web/src/content/**</code></td>
+<td>Static content and metadata: docs registry (<code>docs.ts</code>), API samples and protocol/architecture/use-case content</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/client/**</code></td>
+<td>Browser helpers: fetch client, activity log, demo data, API samples, theme/motion preferences</td>
+</tr>
+<tr>
+<td><code>apps/web/public/**</code></td>
+<td>Brand assets, hosted manifest/docs copies and static files</td>
+</tr>
+</tbody></table>
+<p>Frontend boundaries:</p>
+<ul>
+<li>Holder private keys, credential vaults, passports, selections and other witness material live in browser memory and never leave the browser unencrypted. The only encrypted-witness path is the experimental confidential-compute envelope (ECIES to the enclave key), documented in <a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute</a>.</li>
+<li>The only client-side persisted values are non-sensitive preferences and the local activity log in <code>localStorage</code> (no keys, values, proofs or messages).</li>
+<li>Client components call same-origin <code>/api/v1/*</code> or <code>/api/enterprise/v1/*</code>; they never call third-party eIDAS/TON services directly.</li>
+<li>Server-only configuration that the UI needs is read in a Server Component and reduced to non-secret flags before being passed as props. For example, <code>/standards</code> receives booleans for &quot;configured&quot; and &quot;has API key&quot;, not the key. API keys, OIDC settings, Redis URLs, enterprise session/master keys and enclave keys are never exposed to client components.</li>
+<li>There are no <code>NEXT_PUBLIC_*</code> variables in the application. Every runtime setting is server-side (see <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/.env.example" target="_blank" rel="noreferrer"><code>.env.example</code></a> in the repository root).</li>
+</ul>
+<h2>4. Backend layer</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apps/web/src/app/api/v1/**/route.ts</code></td>
+<td>19 public HTTP route handlers (verification, demo issuance, standards, confidential research)</td>
+</tr>
+<tr>
+<td><code>apps/web/src/app/api/enterprise/v1/**/route.ts</code></td>
+<td>26 authenticated enterprise route handlers (control plane and verification)</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/http.ts</code></td>
+<td>Public API wrapper: request IDs, JSON parsing, 96 KiB body cap, error envelopes, no-store/noindex, rate limiting</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/auth.ts</code></td>
+<td>Optional API-key and OIDC bearer gate for external-service routes (eIDAS, TON)</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/challenges.ts</code>, <code>replay.ts</code></td>
+<td>Per-instance in-memory single-use challenge and confidential-envelope replay caches</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/rate-limit.ts</code></td>
+<td>In-memory token bucket with optional shared Redis/Valkey backend</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/config.ts</code>, <code>standards.ts</code>, <code>enclave.ts</code></td>
+<td>Trusted issuer keys, external-service configuration/proxies, research enclave key handling</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/logger.ts</code></td>
+<td>Structured request logs without bodies or witness data</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/enterprise.ts</code></td>
+<td>Enterprise config parsing, production fail-closed checks, SQLite/D1 driver selection and service singleton</td>
+</tr>
+<tr>
+<td><code>apps/web/src/lib/server/enterprise-http.ts</code></td>
+<td>Enterprise session/CSRF/API-key auth, permissions, quotas, request wrapper, validation errors</td>
+</tr>
+<tr>
+<td><code>packages/core/src/</code></td>
+<td>Framework-free protocol primitives and formats: Schnorr, Pedersen, range proofs, Poseidon/MiMC, Merkle, ECIES, Arcium-style simulation, DID, BSI, TON, credentials/passports</td>
+</tr>
+<tr>
+<td><code>enterprise/src/</code></td>
+<td>Control-plane domain logic and persistence: service, RBAC, crypto sealing, SQLite/D1 drivers, compliance evaluator</td>
+</tr>
+</tbody></table>
+<p>Backend boundaries:</p>
+<ul>
+<li>Route handlers are the only HTTP entry points. They parse and validate untrusted input, apply limits, call server libraries/domain packages and return consistent JSON envelopes.</li>
+<li><code>packages/core</code> performs no network, filesystem or environment access. External calls exist only in server adapters (<code>standards.ts</code>, <code>auth.ts</code> JWKS fetch) and enterprise routes.</li>
+<li>Public <code>/api/v1</code> is stateless for artifacts; its challenges, replay cache and default rate limiter are per-instance memory. The enterprise control plane persists organisation, issuer, policy, credential metadata, audit, API-key hashes and usage data in SQLite or D1.</li>
+<li>The witness boundary applies to the backend too: public verification accepts only public artifacts. The confidential-compute simulation decrypts the encrypted witness inside the server boundary for evaluation and does not log or return it.</li>
+</ul>
+<h3>Request flow</h3>
+<pre><code class="language-text">Browser UI / SDK / external verifier
+        │
+        ├── /api/v1/* ──────────► Route handler ─► lib/server/http ─► packages/core
+        │                          (rate limit, validation, stateless verdict; optional API-key/OIDC for eIDAS/TON)
+        │
+        └── /api/enterprise/v1/* ─► Route handler ─► enterprise-http ─► EnterpriseService ─► store
+                                   (session/CSRF or scoped API key, RBAC, quotas)                  ├─ SQLite file (Node)
+                                                                                                  └─ D1 binding (Workers)
+</code></pre>
+<h2>5. Route inventory</h2>
+<h3>Public API (<code>/api/v1</code>, 19 handlers)</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Endpoints</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Service</td>
+<td><code>GET /health</code>, <code>GET /protocol</code></td>
+<td>Liveness/version and algorithm status list</td>
+</tr>
+<tr>
+<td>Challenges</td>
+<td><code>POST /challenges</code></td>
+<td>Single-use nonce, per-instance memory, 5-minute TTL</td>
+</tr>
+<tr>
+<td>Proofs</td>
+<td><code>POST /verify/knowledge</code>, <code>POST /verify/range</code></td>
+<td>Public artifact verification</td>
+</tr>
+<tr>
+<td>Commitments</td>
+<td><code>POST /commitments/verify</code></td>
+<td>Pedersen opening verification</td>
+</tr>
+<tr>
+<td>Merkle</td>
+<td><code>POST /merkle/build</code>, <code>POST /merkle/verify</code></td>
+<td>Poseidon BN254 build and inclusion verification</td>
+</tr>
+<tr>
+<td>Credentials</td>
+<td><code>POST /credentials/issue-demo</code>, <code>POST /credentials/verify</code></td>
+<td>Demo issuer; selective-disclosure presentation verification</td>
+</tr>
+<tr>
+<td>Passports</td>
+<td><code>POST /passport/issue-demo</code>, <code>POST /passport/verify</code></td>
+<td>Experimental levels 0–3, predicates and quorum</td>
+</tr>
+<tr>
+<td>Confidential research</td>
+<td><code>GET /confidential/key</code>, <code>POST /confidential/verify</code>, <code>POST /confidential/receipt/verify</code></td>
+<td>Experimental Arcium-style local simulation</td>
+</tr>
+<tr>
+<td>Standards</td>
+<td><code>GET /standards</code>, <code>POST /standards/bsi/check</code>, <code>POST /standards/eidas/validate</code></td>
+<td>Config/status, BSI policy mapping, external QTSP proxy (optional auth gate)</td>
+</tr>
+<tr>
+<td>Web3</td>
+<td><code>GET /web3/ton/account</code></td>
+<td>Read-only TON/Notcoin observation (optional auth gate)</td>
+</tr>
+</tbody></table>
+<h3>Enterprise API (<code>/api/enterprise/v1</code>, 26 handlers)</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Endpoints</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Auth</td>
+<td><code>/auth/signup</code>, <code>/auth/login</code>, <code>/auth/logout</code>, <code>/auth/session</code>, <code>/auth/accept-invite</code></td>
+<td>Cookie session + CSRF for mutations</td>
+</tr>
+<tr>
+<td>Organisation</td>
+<td><code>/org</code></td>
+<td>Current organisation details/settings</td>
+</tr>
+<tr>
+<td>Members</td>
+<td><code>/members</code>, <code>/members/[id]</code></td>
+<td>Invite, role, enable/disable; last-owner guard</td>
+</tr>
+<tr>
+<td>Projects</td>
+<td><code>/projects</code></td>
+<td>Project records</td>
+</tr>
+<tr>
+<td>Issuers</td>
+<td><code>/issuers</code>, <code>/issuers/[id]</code>, <code>/issuers/[id]/status-list</code></td>
+<td>Sealed issuer keys, rotation, signed status list</td>
+</tr>
+<tr>
+<td>Policies</td>
+<td><code>/policies</code>, <code>/policies/[id]</code></td>
+<td>Draft/publish lifecycle</td>
+</tr>
+<tr>
+<td>Verifiers</td>
+<td><code>/verifiers</code>, <code>/verifiers/[id]</code></td>
+<td>Verifier registration and policy binding</td>
+</tr>
+<tr>
+<td>Credentials</td>
+<td><code>/credentials</code>, <code>/credentials/[id]</code></td>
+<td>Issue, list and revoke</td>
+</tr>
+<tr>
+<td>Challenges</td>
+<td><code>/challenges</code></td>
+<td>Persistent single-use enterprise challenges</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td><code>/verify</code></td>
+<td>Selective-disclosure presentation verification</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td><code>/audit</code></td>
+<td>Filtered, privacy-sanitised audit rows</td>
+</tr>
+<tr>
+<td>Compliance</td>
+<td><code>/compliance</code></td>
+<td>Evidence-backed self-assessment; <code>audit.read</code> permission</td>
+</tr>
+<tr>
+<td>API keys</td>
+<td><code>/api-keys</code>, <code>/api-keys/[id]</code></td>
+<td>Scoped, expiring keys shown once</td>
+</tr>
+<tr>
+<td>Usage / quotas</td>
+<td><code>/usage</code>, <code>/quotas</code></td>
+<td>Daily counters and quota configuration</td>
+</tr>
+</tbody></table>
+<h2>6. Data and persistence boundaries</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Location</th>
+<th>Lifetime / persistence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Holder private keys, credential vaults, passports, selections, witness</td>
+<td>Browser memory</td>
+<td>Cleared on refresh; never written to cookies or <code>localStorage</code></td>
+</tr>
+<tr>
+<td>Theme, reduced-motion preference, local activity log</td>
+<td>Browser <code>localStorage</code></td>
+<td>Local only; non-sensitive</td>
+</tr>
+<tr>
+<td>Verification artifacts and demo credential responses</td>
+<td>HTTP request/response</td>
+<td>Not persisted by public API; no-store responses</td>
+</tr>
+<tr>
+<td>Public challenges, envelope replay cache, default rate-limit buckets</td>
+<td>Process memory (per instance)</td>
+<td>TTL; shared Redis/Valkey only for rate limiting; no shared challenge/replay store</td>
+</tr>
+<tr>
+<td>Enterprise organisations, users, sessions, issuers (sealed keys), policies, verifiers, credentials metadata, audit, API-key hashes, usage, quotas</td>
+<td>SQLite file (<code>RIVICQ_ENTERPRISE_DB_PATH</code>) on Node, or D1 binding <code>ENTERPRISE_DB</code> on Workers</td>
+<td>Persistent; master key required for issuer keys; SQLite single-writer pilot scope</td>
+</tr>
+<tr>
+<td>Structured logs</td>
+<td>Process stdout/platform logs</td>
+<td>No request bodies, keys or witness data; platform retention controls</td>
+</tr>
+<tr>
+<td>Documentation and Pages site</td>
+<td><code>docs/</code>, generated <code>_site/</code>, <code>apps/web/public/docs/</code></td>
+<td>Source Markdown committed; generated outputs ignored</td>
+</tr>
+</tbody></table>
+<h2>7. Where to change what</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Primary files</th>
+<th>Also update</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Add or edit a UI page</td>
+<td><code>apps/web/src/app/&lt;route&gt;/page.tsx</code>, <code>apps/web/src/components/&lt;feature&gt;/*</code></td>
+<td>Navigation, docs/screenshots if user-facing, browser smoke when flows change</td>
+</tr>
+<tr>
+<td>Add a public API endpoint</td>
+<td><code>apps/web/src/app/api/v1/&lt;area&gt;/route.ts</code>, <code>apps/web/src/lib/server/http.ts</code>, <code>packages/core</code> if cryptographic</td>
+<td><code>packages/sdk/src/index.ts</code>, <code>docs/API_REFERENCE.md</code>, <code>docs/FEATURE_IMPLEMENTATION_MATRIX.md</code>, tests/smoke</td>
+</tr>
+<tr>
+<td>Add an enterprise capability</td>
+<td><code>enterprise/src/{types,service,store,rbac,compliance}.ts</code>, new route under <code>apps/web/src/app/api/enterprise/v1/</code>, <code>enterprise-http.ts</code> wrapper</td>
+<td>Console section under <code>components/enterprise/sections/</code>, RBAC/privilege tests, HTTP/UI smoke, enterprise security/compliance docs</td>
+</tr>
+<tr>
+<td>Add an external integration</td>
+<td>Offline logic in <code>packages/core</code>; network adapter in <code>apps/web/src/lib/server/</code>; route under <code>/api/v1/*</code></td>
+<td><code>.env.example</code>, deployment docs, <a href="INTEGRATIONS.html">Integrations overview</a>, auth/rate-limit gates, mocked/unconfigured tests</td>
+</tr>
+<tr>
+<td>Add or rename a document</td>
+<td><code>docs/&lt;SLUG&gt;.md</code> + metadata in <code>apps/web/src/content/docs.ts</code></td>
+<td>README doc index/count, related doc links, <code>node scripts/build-github-pages.mjs</code></td>
+</tr>
+<tr>
+<td>Add deployment asset</td>
+<td><code>deploy/</code>, <code>Dockerfile*</code>, <code>.github/workflows/</code></td>
+<td>Deployment runbook, <code>.github/GITHUB_SETUP.md</code>, <code>.github/SECRETS.md</code> for new GitHub secrets</td>
+</tr>
+</tbody></table>
+<h2>8. Guardrails</h2>
+<ul>
+<li>Never import <code>apps/web/src/lib/server/**</code> or <code>enterprise/src/**</code> from client components. Server code may be imported by Server Components only to derive non-secret props.</li>
+<li>Never add third-party network calls in browser code when they need credentials, and never log or return witness material.</li>
+<li>Never place secrets in <code>NEXT_PUBLIC_*</code>, client bundles, <code>wrangler.jsonc</code> vars, <code>deploy/</code> example files or tests.</li>
+<li>Keep the legacy directories quarantined; do not import or deploy them.</li>
+<li>Status labels (<code>implemented</code>, <code>experimental</code>, <code>planned</code>, <code>legacy</code>) must match code and tests. The canonical capability map is <a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a>; the integration map is <a href="INTEGRATIONS.html">Integrations overview</a>.</li>
+<li>Run <code>npm run typecheck</code>, <code>npm run test:all</code>, <code>npm run lint</code>, <code>npm run build</code> and <code>node scripts/build-github-pages.mjs</code> before proposing changes. Docker and live Cloudflare/OpenShift deployment are not exercised by this repository environment.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PRODUCT_OVERVIEW.html"><span>Previous</span><strong>Product overview</strong></a>
+    <a class="next" href="ZKP_CORE_IDEA.html"><span>Next</span><strong>Zero-knowledge, explained simply</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

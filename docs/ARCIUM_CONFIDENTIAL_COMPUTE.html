@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confidential compute (research) · RivicQ Protocol</title>
+  <meta name="description" content="Arcium-style research simulation: sealed envelopes, confidential predicate evaluation, execution receipts, threshold shares and limits.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html" aria-current="page">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ARCIUM_CONFIDENTIAL_COMPUTE</span></nav>
+      <article class="prose"><h1>Arcium-Style Confidential Compute (Research)</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Status:</strong> Experimental research simulation — <strong>not the Arcium network</strong>
+<strong>Route:</strong> <code>/confidential</code> (Arcium Lab)
+<strong>Core:</strong> <code>packages/core/src/arcium.ts</code>
+<strong>API:</strong> <code>/api/v1/confidential/*</code></p>
+<h2>1. What this is</h2>
+<p>This module models the confidentiality properties RivicQ expects from an encrypted-compute deployment:</p>
+<ol>
+<li><strong>Sealed envelopes</strong> — ECIES encryption to an enclave P-256 key, bound to a policy (context, purpose, expiry, single-use, size cap) and a SHA-256 digest.</li>
+<li><strong>Confidential predicate evaluation</strong> — the enclave opens the envelope, evaluates a threshold predicate in memory and returns a verdict and result, not the witness.</li>
+<li><strong>Signed execution receipts</strong> — the enclave signs the verdict, session, ciphertext digest and request digest with secp256k1 ECDSA.</li>
+<li><strong>Threshold secret sharing</strong> — Feldman VSS over the secp256k1 scalar field for research into MPC witness distribution.</li>
+<li><strong>Single-use replay protection</strong> — per-instance session tracking for the API path.</li>
+</ol>
+<p>It is a local, auditable implementation. It does not connect to Arcium, run an MPC cluster or on-chain programs, use a hardware enclave, or produce third-party attestations. Every response that describes these mechanisms carries a research disclaimer and the deployment warning.</p>
+<blockquote>
+<p>Demo mode derives the envelope key and receipt-signing key from <strong>public labels</strong>, so anyone can decrypt or sign. Confidentiality is real only when <code>RIVICQ_ENCLAVE_PRIVATE_JWK</code> and <code>RIVICQ_ENCLAVE_SIGNING_KEY</code> are configured and the keys are actually held outside the application process.</p>
+</blockquote>
+<h2>2. Sealed envelope</h2>
+<pre><code class="language-ts">const sealed = await sealConfidentialPayload({
+  payload: { operation: &#39;predicate&#39;, claim: &#39;age&#39;, value: &#39;36&#39;, threshold: &#39;18&#39;, operator: &#39;gte&#39; },
+  recipientPublicKeyJwk: enclave.publicKeyJwk,
+  context: ARCIUM_PREDICATE_CONTEXT,
+  purpose: &#39;age-gate&#39;,
+  ttlSeconds: 300,
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ARCIUM_SEAL_ALGORITHM</code></td>
+<td><code>rivicq-arcium-sealed-envelope-v1</code></td>
+</tr>
+<tr>
+<td><code>ARCIUM_PREDICATE_CONTEXT</code></td>
+<td><code>rivicq-protocol/confidential/predicate/v1</code></td>
+</tr>
+<tr>
+<td><code>MAX_SEALED_PLAINTEXT_BYTES</code></td>
+<td>65,536 (64 KiB)</td>
+</tr>
+<tr>
+<td>TTL range</td>
+<td>5–3,600 seconds</td>
+</tr>
+<tr>
+<td>Default TTL</td>
+<td>300 seconds</td>
+</tr>
+<tr>
+<td><code>singleUse</code></td>
+<td>defaults to <code>true</code></td>
+</tr>
+</tbody></table>
+<p>Policy fields: <code>sessionId</code> (<code>^[A-Za-z0-9_-]{16,128}$</code>), <code>context</code>, <code>purpose</code>, <code>createdAt</code>, <code>expiresAt</code>, <code>singleUse</code>, <code>maxPlaintextBytes</code>.</p>
+<p>The ECIES AAD is the canonical policy, the digest is SHA-256 over canonical <code>{ version, algorithm, policy, envelope }</code>, and <code>verifySealedEnvelope</code> recomputes both without decrypting. Opening (<code>openConfidentialEnvelope</code>) re-validates expiry, context and size before decrypting.</p>
+<h2>3. Confidential predicate evaluation</h2>
+<p><code>POST /api/v1/confidential/verify</code> accepts <code>{ &quot;sealed&quot;: { … } }</code>, opens it with the deployment enclave key and expects a JSON payload:</p>
+<pre><code class="language-json">{
+  &quot;operation&quot;: &quot;predicate&quot;,
+  &quot;claim&quot;: &quot;age&quot;,
+  &quot;value&quot;: &quot;36&quot;,
+  &quot;threshold&quot;: &quot;18&quot;,
+  &quot;operator&quot;: &quot;gte&quot;,
+  &quot;commitment&quot;: &quot;0x02…&quot;,
+  &quot;blinding&quot;: &quot;0x…&quot;
+}
+</code></pre>
+<ul>
+<li><code>value</code> and <code>threshold</code> are decimal digit strings that must fit in 64 bits.</li>
+<li><code>operator</code> is <code>gte</code> or <code>lte</code>.</li>
+<li><code>commitment</code> and <code>blinding</code> are optional but must be supplied together. When present, the enclave recomputes <code>C = v·G + b·H</code> and sets <code>commitmentBound</code>.</li>
+<li>The verdict is <code>satisfied</code> only when the threshold holds <strong>and</strong> the commitment check (if supplied) passes.</li>
+<li>The response contains <code>valid</code>, <code>verdict</code>, <code>result</code>, a signed <code>receipt</code>, <code>receiptValid</code>, <code>confidential</code> metadata and the deployment warnings. The witness is not returned.</li>
+<li>A reused <code>sessionId</code> on a single-use envelope returns <code>409 REPLAY_DETECTED</code>.</li>
+</ul>
+<p>The callback is an in-process evaluation, not a remote MPC or hardware-enclave execution. The process must decrypt to evaluate, so confidentiality depends on the process boundary and key custody.</p>
+<h2>4. Execution receipts</h2>
+<pre><code class="language-ts">const receipt = createExecutionReceipt({
+  signingPrivateKey: enclave.signingPrivateKey,
+  sessionId,
+  envelopeDigest,
+  requestDigest,
+  operation: &#39;passport-predicate&#39;,
+  verdict: &#39;satisfied&#39;,
+  result: { claim: &#39;age&#39;, operator: &#39;gte&#39;, threshold: &#39;18&#39;, satisfied: true },
+  enclaveId,
+  startedAt,
+  finishedAt,
+});
+</code></pre>
+<p>Receipt body fields: <code>type</code>, <code>version</code>, <code>algorithm</code>, <code>receiptId</code>, <code>sessionId</code>, <code>envelopeDigest</code>, <code>requestDigest</code>, <code>operation</code>, <code>verdict</code>, <code>result</code> (≤ 8 KiB canonical JSON), <code>enclaveId</code>, <code>policyVersion</code>, <code>startedAt</code>, <code>finishedAt</code>, <code>signerPublicKey</code>, plus <code>signature</code>.</p>
+<p>Verification (<code>verifyExecutionReceipt</code>, <code>POST /api/v1/confidential/receipt/verify</code>) recomputes the canonical body, checks the secp256k1 signature and can pin the expected signer. It proves the receipt was signed by that key; it does not prove how the enclave executed the computation.</p>
+<h2>5. Threshold secret sharing</h2>
+<p><code>splitConfidentialSecret(secret, threshold, shareCount)</code> implements Shamir secret sharing with Feldman VSS commitments over the secp256k1 scalar field:</p>
+<ul>
+<li>threshold 2–16, shareCount threshold–16, at most 16 shares.</li>
+<li>Each share carries the coefficient commitments, so a share can be checked without the secret.</li>
+<li><code>combineConfidentialShares</code> validates every share, rejects mixed splits and duplicate indices, and derives the threshold from the commitment count.</li>
+<li>Combining fewer than <code>threshold</code> shares fails.</li>
+</ul>
+<pre><code class="language-ts">const secret = generateKeyPair().privateKey;
+const split = splitConfidentialSecret(secret, 3, 5);
+const combined = combineConfidentialShares(split.shares.slice(0, 3));
+// combined.valid === true; combined.secret === secret
+const insufficient = combineConfidentialShares(split.shares.slice(0, 2));
+// insufficient.valid === false
+</code></pre>
+<p>This is a local research primitive for sharing a scalar witness. It is <strong>not</strong> a distributed key generation ceremony, MPC protocol or Arcium cluster, and shares are not attested.</p>
+<h2>6. API</h2>
+<h3>6.1 <code>GET /api/v1/confidential/key</code></h3>
+<p>Returns the enclave id, mode (<code>demo</code> or <code>configured</code>), P-256 public JWK, secp256k1 receipt signer, policy version, accepted context, caps, capabilities and warnings. No private key material is returned.</p>
+<h3>6.2 <code>POST /api/v1/confidential/verify</code></h3>
+<p>Body: <code>{ &quot;sealed&quot;: { … } }</code>. Opens the envelope, enforces single-use, evaluates the predicate, signs a receipt and returns:</p>
+<pre><code class="language-json">{
+  &quot;valid&quot;: true,
+  &quot;verdict&quot;: &quot;satisfied&quot;,
+  &quot;result&quot;: { &quot;claim&quot;: &quot;age&quot;, &quot;operator&quot;: &quot;gte&quot;, &quot;threshold&quot;: &quot;18&quot;, &quot;satisfied&quot;: true, &quot;commitmentBound&quot;: true },
+  &quot;receipt&quot;: { &quot;…&quot;: &quot;…&quot; },
+  &quot;receiptValid&quot;: true,
+  &quot;confidential&quot;: {
+    &quot;algorithm&quot;: &quot;rivicq-arcium-sealed-envelope-v1&quot;,
+    &quot;sessionId&quot;: &quot;…&quot;,
+    &quot;digest&quot;: &quot;…&quot;,
+    &quot;singleUse&quot;: true,
+    &quot;expiresAt&quot;: &quot;…&quot;,
+    &quot;mode&quot;: &quot;demo&quot;
+  },
+  &quot;warnings&quot;: [&quot;…&quot;],
+  &quot;requestId&quot;: &quot;…&quot;,
+  &quot;verificationMs&quot;: 1.42,
+  &quot;engine&quot;: { &quot;name&quot;: &quot;rivicq-protocol-core&quot;, &quot;version&quot;: &quot;0.2.0-pilot.1&quot;, &quot;algorithm&quot;: &quot;rivicq-arcium-sealed-envelope-v1&quot; }
+}
+</code></pre>
+<h3>6.3 <code>POST /api/v1/confidential/receipt/verify</code></h3>
+<p>Body: <code>{ &quot;receipt&quot;: { … } }</code>. Verifies the signature against the deployment enclave signer and returns <code>valid</code>, plus <code>receiptId</code>, <code>sessionId</code>, <code>verdict</code> and <code>enclaveId</code> on success.</p>
+<h2>7. SDK</h2>
+<pre><code class="language-ts">const key = await client.getConfidentialKey();
+const sealed = await sealConfidentialPayload({
+  payload: predicate,
+  recipientPublicKeyJwk: key.enclave.publicKeyJwk,
+  context: key.enclave.acceptedContext,
+  purpose: &#39;api-demo&#39;,
+  ttlSeconds: 300,
+});
+const result = await client.verifyConfidentialEnvelope(sealed);
+const receiptCheck = await client.verifyConfidentialReceipt(result.receipt);
+</code></pre>
+<h2>8. Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RIVICQ_ENCLAVE_PRIVATE_JWK</code></td>
+<td>P-256 EC private JWK for envelope decryption</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENCLAVE_SIGNING_KEY</code></td>
+<td>secp256k1 private key for receipt signatures</td>
+</tr>
+</tbody></table>
+<p>Both must be present to use <code>configured</code> mode. Invalid configuration falls back to the public demo enclave with a warning; it does not disable the route. The key cache is per process and does not rotate.</p>
+<h2>9. Threat model and limitations</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ciphertext confidentiality from the network and API logs</td>
+<td>Yes (ECIES, witness not logged)</td>
+</tr>
+<tr>
+<td>Envelope AAD/digest binding to policy</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Expiry enforcement</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Replay rejection (single deployment instance)</td>
+<td>Yes (in-memory map, 5,000 sessions)</td>
+</tr>
+<tr>
+<td>Replay rejection across replicas / restarts</td>
+<td><strong>No</strong> — shared store required</td>
+</tr>
+<tr>
+<td>Real enclave, hardware attestation or MPC</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Protection from the operator reading the witness</td>
+<td><strong>No</strong> (process must decrypt)</td>
+</tr>
+<tr>
+<td>Production key custody, rotation, revocation</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Receipt proves execution correctness or code identity</td>
+<td><strong>No</strong> — only signer authorship</td>
+</tr>
+<tr>
+<td>Threshold shares are distributed/attested</td>
+<td><strong>No</strong> — local primitive</td>
+</tr>
+<tr>
+<td>Post-quantum security</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody></table>
+<p>Additional limits: the API is unauthenticated like the core demo API; envelope sessions are only cached until expiry and up to a 5,000-entry cap; demo keys are public; a compromised enclave key breaks confidentiality and receipt trust; a receipt is not an attestation of the enclave binary or policy.</p>
+<h2>10. Tests</h2>
+<p>Core tests cover seal/open round trips, tampered ciphertext, expiry, context enforcement, single-use receipts, receipt tamper rejection, share validation, insufficient-share reconstruction and cross-split rejection. See <code>packages/core/src/arcium.test.ts</code> and <code>packages/core/src/passport.test.ts</code>.</p>
+<h2>11. Related documents</h2>
+<ul>
+<li><code>PRIVACY_PASSPORT.md</code></li>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>THREAT_MODEL.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+<li><code>API_REFERENCE.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PRIVACY_PASSPORT.html"><span>Previous</span><strong>Privacy passport</strong></a>
+    <a class="next" href="API_REFERENCE.html"><span>Next</span><strong>API reference</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

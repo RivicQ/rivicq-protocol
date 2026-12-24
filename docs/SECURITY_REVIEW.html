@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internal security review · RivicQ Protocol</title>
+  <meta name="description" content="Internal review scope, methodology, findings, fixes and remaining open items. Not a third-party audit.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html" aria-current="page">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>SECURITY_REVIEW</span></nav>
+      <article class="prose"><h1>Internal Security Review — v0.2.0-pilot.1</h1>
+<blockquote>
+<p>Historical sections below retain v0.1.0-rc.1 evidence and test counts. The v0.2 controlled pilot adds challenge lifecycle tests, guided-workflow preflight tests and benchmark harnesses; see the addendum at the end.</p>
+</blockquote>
+<p><strong>Date:</strong> 2026-12-10
+<strong>Reviewers:</strong> RivicQ internal engineering
+<strong>Status:</strong> Internal review only. <strong>This is not a third-party security audit.</strong>
+<strong>Scope:</strong> New platform code (<code>packages/core</code>, <code>packages/sdk</code>, <code>apps/web</code>). Legacy <code>crosschain-hub/</code> is covered separately by <code>PROTOCOL_AUDIT.md</code> and was not remediated.</p>
+<h2>1. Objectives</h2>
+<ol>
+<li>Confirm that shipped cryptography performs the stated operations and is not simulated.</li>
+<li>Review strict parsing and negative-path behaviour for each verifier.</li>
+<li>Check the witness boundary: no private key, range value, blinding or vault accepted by the API.</li>
+<li>Review API error handling, logging and rate limiting for accidental data exposure.</li>
+<li>Identify gaps that block production use and record them honestly.</li>
+</ol>
+<h2>2. Method</h2>
+<ul>
+<li>Manual code review of every module in <code>packages/core</code>.</li>
+<li>Manual review of all <code>/api/v1</code> route handlers, shared wrapper, logger, rate limiter and issuer configuration.</li>
+<li>Review of client components that handle witnesses.</li>
+<li>Automated positive and negative tests via Vitest (106 tests across the workspaces in v0.2.0-pilot.1; historical 57- and 71-test counts are preserved in earlier sections).</li>
+<li>TypeScript strict-mode type checking across the web app and core.</li>
+<li>Adversarial manual exercises: modified messages, keys, challenges, branch shares, commitments, leaves, roots, paths, nonces and credential values.</li>
+<li>Build verification of the Next.js application.</li>
+</ul>
+<p>The review did not include formal verification, fuzzing at scale, differential testing against another implementation, timing analysis or dependency source audit.</p>
+<h2>3. Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Real cryptography vs simulation</td>
+<td>Pass. All implemented algorithms execute real curve/field/hash operations.</td>
+</tr>
+<tr>
+<td>Strict parser behaviour</td>
+<td>Pass with notes. Negative paths tested.</td>
+</tr>
+<tr>
+<td>Witness boundary</td>
+<td>Pass for API. Demo issuance returns a vault by design; documented.</td>
+</tr>
+<tr>
+<td>Logging</td>
+<td>Pass. No bodies; sensitive-key redaction present.</td>
+</tr>
+<tr>
+<td>Error handling</td>
+<td>Pass with notes. Reasons are bounded and safe.</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>Implemented; per-instance by default, optional shared Redis/Valkey.</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>API-key/OIDC gate on eIDAS and TON routes; core demo API public.</td>
+</tr>
+<tr>
+<td>Auditability</td>
+<td>No external audit. Tests only.</td>
+</tr>
+</tbody></table>
+<p>No critical vulnerabilities were identified in the reviewed surface during this internal review. This statement is not a warranty and carries the limits of an internal, time-boxed process.</p>
+<h2>4. Findings and disposition</h2>
+<h3>F-01 — Zero-scalar multiplication threw instead of producing the identity</h3>
+<ul>
+<li><strong>Severity:</strong> Medium (correctness)</li>
+<li><strong>Location:</strong> <code>packages/core/src/pedersen.ts</code></li>
+<li><strong>Issue:</strong> The underlying secp256k1 library rejects multiplication by zero. Range proofs and commitment code legitimately multiply by zero in edge paths, causing thrown errors.</li>
+<li><strong>Fix:</strong> Central <code>mulPoint</code> helper maps scalar 0 (mod n) to the point at infinity and delegates otherwise.</li>
+<li><strong>Status:</strong> Fixed; covered by tests.</li>
+</ul>
+<h3>F-02 — ECDSA verification argument encoding</h3>
+<ul>
+<li><strong>Severity:</strong> Medium (correctness)</li>
+<li><strong>Location:</strong> <code>packages/core/src/credentials.ts</code></li>
+<li><strong>Issue:</strong> Credential signature verification initially passed a signature object rather than raw compact bytes to the curve implementation, producing unreliable verification.</li>
+<li><strong>Fix:</strong> Parse compact signature and pass <code>toCompactRawBytes()</code>; validate the 64-byte compact format before parsing.</li>
+<li><strong>Status:</strong> Fixed; valid and tampered credentials tested.</li>
+</ul>
+<h3>F-03 — WebCrypto <code>BufferSource</code> typing rejected by strict TypeScript</h3>
+<ul>
+<li><strong>Severity:</strong> Low (build correctness)</li>
+<li><strong>Location:</strong> <code>packages/core/src/encoding.ts</code>, <code>ecies.ts</code></li>
+<li><strong>Issue:</strong> <code>Uint8Array</code> values were not accepted directly by strict WebCrypto typings in the build environment.</li>
+<li><strong>Fix:</strong> <code>toArrayBuffer</code> helper creates a clean <code>ArrayBuffer</code> for IV, AAD, salt, info and plaintext.</li>
+<li><strong>Status:</strong> Fixed.</li>
+</ul>
+<h3>F-04 — Demo issuance route accepted a stray undefined issuer key</h3>
+<ul>
+<li><strong>Severity:</strong> Low (code hygiene; potential confusion)</li>
+<li><strong>Location:</strong> <code>apps/web/src/app/api/v1/credentials/issue-demo/route.ts</code></li>
+<li><strong>Issue:</strong> A leftover <code>issuerPublicKey: undefined as never</code> cast existed from an earlier signature shape.</li>
+<li><strong>Fix:</strong> Removed. Issuance uses the explicit demo issuer private key and derives the public key internally.</li>
+<li><strong>Status:</strong> Fixed.</li>
+</ul>
+<h3>F-05 — Credential nonce binding required two layers</h3>
+<ul>
+<li><strong>Severity:</strong> High if missing</li>
+<li><strong>Location:</strong> API credential verification</li>
+<li><strong>Issue:</strong> Core presentation verification binds the presentation’s own nonce into the holder proof, but a verifier must also ensure that nonce equals the challenge the verifier issued. Otherwise a presentation could be replayed with the holder’s chosen nonce.</li>
+<li><strong>Fix:</strong> The API requires a separate <code>nonce</code> field and checks <code>presentation.nonce === nonce</code> in addition to cryptographic verification. The UI generates a fresh nonce per presentation and demonstrates failure when a different nonce is used.</li>
+<li><strong>Status:</strong> Fixed; tested manually and in UI. Multi-use verifier nonce issuance is still not a stateful service.</li>
+</ul>
+<h3>F-06 — Issuer trust was implicit</h3>
+<ul>
+<li><strong>Severity:</strong> High if omitted</li>
+<li><strong>Location:</strong> <code>apps/web/src/lib/server/config.ts</code></li>
+<li><strong>Issue:</strong> Credential verification without an allowlist would accept any self-signed issuer key.</li>
+<li><strong>Fix:</strong> <code>trustedIssuerKeys()</code> reads <code>RIVICQ_TRUSTED_ISSUER_KEYS</code> and defaults to the demo issuer only. Verification passes the allowlist explicitly. The protocol metadata endpoint exposes the trust-policy source.</li>
+<li><strong>Status:</strong> Fixed by design. Production issuer lifecycle remains a gap.</li>
+</ul>
+<h3>F-07 — Diagnostic fields in range verifier could be undefined</h3>
+<ul>
+<li><strong>Severity:</strong> Low (response hygiene)</li>
+<li><strong>Location:</strong> <code>packages/core/src/range.ts</code></li>
+<li><strong>Issue:</strong> Some failure paths returned optional fields inconsistently.</li>
+<li><strong>Fix:</strong> Optional fields are only included when defined; failure reasons are bounded.</li>
+<li><strong>Status:</strong> Fixed.</li>
+</ul>
+<h3>F-08 — UI used a non-existent spacing utility</h3>
+<ul>
+<li><strong>Severity:</strong> Low (build/UX)</li>
+<li><strong>Location:</strong> UI components</li>
+<li><strong>Issue:</strong> <code>h-9.5</code> was not a valid Tailwind class.</li>
+<li><strong>Fix:</strong> Replaced with explicit <code>h-[38px]</code>.</li>
+<li><strong>Status:</strong> Fixed.</li>
+</ul>
+<h3>F-09 — Strict input bounds on Merkle and credentials</h3>
+<ul>
+<li><strong>Severity:</strong> Medium (DoS)</li>
+<li><strong>Location:</strong> Core and API schemas</li>
+<li><strong>Observation:</strong> Merkle depth is limited (1–16 core, API build caps 256 leaves), path lengths are bounded, attribute counts are bounded (1–32 core, 1–16 API issuance), and message/context lengths are capped.</li>
+<li><strong>Status:</strong> Implemented. Fuzzing and worst-case CPU profiling are still recommended.</li>
+</ul>
+<h3>F-10 — CSP and HSTS</h3>
+<ul>
+<li><strong>Severity:</strong> Medium (defence in depth)</li>
+<li><strong>Location:</strong> <code>apps/web/next.config.mjs</code></li>
+<li><strong>Observation:</strong> Production responses now include CSP, HSTS, nosniff, frame denial, referrer policy, permissions policy, COOP/CORP and related headers. A nonce-based CSP was tested first but blocked Next.js prerendered pages, so the shipped CSP allows inline scripts.</li>
+<li><strong>Status:</strong> Fixed with documented residual risk. Replace <code>&#39;unsafe-inline&#39;</code> with hashes/nonces if the rendering model changes; enforce edge WAF/DDoS controls in deployment.</li>
+</ul>
+<h3>F-11 — Rate limiter and proxy trust</h3>
+<ul>
+<li><strong>Severity:</strong> Medium (availability/abuse)</li>
+<li><strong>Location:</strong> <code>apps/web/src/lib/server/rate-limit.ts</code></li>
+<li><strong>Observation:</strong> A Redis/Valkey Lua token bucket is now available when <code>RIVICQ_REDIS_URL</code> is set; client identifiers are hashed before storage and failures fall back to bounded in-memory buckets. Client identity still depends on forwarding headers, which must be overwritten by a trusted proxy.</li>
+<li><strong>Status:</strong> Shared-limiter path fixed and verified against local Redis 8.12.2. Trusted-proxy configuration remains a deployment requirement; Cloudflare Workers remain per isolate.</li>
+</ul>
+<h3>F-12 — Authentication and authorisation</h3>
+<ul>
+<li><strong>Severity:</strong> High (deployment scope)</li>
+<li><strong>Location:</strong> External-service routes (<code>eidas/validate</code>, <code>web3/ton/account</code>)</li>
+<li><strong>Observation:</strong> API-key and OIDC bearer authentication now gate expensive external-service routes when <code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL=true</code> or auth is configured. API keys use constant-time digest comparison; OIDC validates issuer, audience, JWKS, expiry and scope. The core demo/verification API remains public and there is still no RBAC, tenant isolation or per-key quota.</li>
+<li><strong>Status:</strong> Partially fixed. Enable the gate in production; do not treat the demo API as an authorisation boundary.</li>
+</ul>
+<h2>5. Test coverage at review time</h2>
+<p>Core test files:</p>
+<ul>
+<li><code>packages/core/src/primitives.test.ts</code> — field canonicalisation, Poseidon/MiMC sanity, commitment openings, Merkle construction/inclusion/tamper.</li>
+<li><code>packages/core/src/protocol.test.ts</code> — knowledge proofs (valid, wrong message/key/response/challenge), range proofs (valid, tampered branch, wrong context), ECIES (round trip, wrong key, AAD tamper), credentials (issuance, selective disclosure, wrong holder, tampered value, nonce binding, issuer allowlist).</li>
+<li><code>packages/core/src/arcium.test.ts</code> — sealed envelope round trip, tamper, expiry, context, execution receipts, share validation and reconstruction.</li>
+<li><code>packages/core/src/passport.test.ts</code> — levels 0–3, policy enforcement, selective disclosure, predicate tamper, nonce, issuer trust, expiry and sealed-claims reference.</li>
+<li><code>packages/core/src/standards.test.ts</code> — DID, BSI policy and TON address cases.</li>
+</ul>
+<p>Web test files:</p>
+<ul>
+<li><code>apps/web/src/lib/server/auth.test.ts</code> — public/required auth modes, fail-closed configuration, API-key headers and bearer tokens, invalid credentials.</li>
+<li><code>apps/web/src/lib/server/rate-limit.test.ts</code> — burst/per-client buckets in the in-memory fallback.</li>
+</ul>
+<p>Result: <strong>57 tests passing</strong> (50 core + 7 web) after standards, hardening, passport and confidential-compute additions (26 at original review time). The suite is deliberately negative-path heavy, but it is not exhaustive. There is no property-based fuzzing, mutation testing or browser end-to-end automation in this release.</p>
+<h2>6. Manual tamper evidence</h2>
+<p>The following were exercised manually through the UI and API:</p>
+<table>
+<thead>
+<tr>
+<th>Tamper</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Edit proof message</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Edit embedded challenge</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Edit range branch share</td>
+<td>Rejected with branch reason</td>
+</tr>
+<tr>
+<td>Change Merkle leaf/root/sibling</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Change disclosed credential value</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Use a different verifier nonce</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Wrong ECIES recipient key</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>Malformed point/scalar</td>
+<td>Rejected with parse error</td>
+</tr>
+<tr>
+<td>Oversize body</td>
+<td>413</td>
+</tr>
+<tr>
+<td>Wrong method</td>
+<td>405</td>
+</tr>
+</tbody></table>
+<h2>7. Open items before production</h2>
+<ol>
+<li>Independent third-party audit of core and API.</li>
+<li>Replace CSP inline scripts with nonces/hashes; enforce WAF/DDoS controls.</li>
+<li>Authorisation, tenant isolation and per-key quotas; keep the external-route gate enabled.</li>
+<li>Trusted-proxy configuration and edge-authoritative rate limits (Redis is implemented).</li>
+<li>Production issuer key management, revocation and schema governance.</li>
+<li>Persistent, privacy-reviewed audit logging and retention policy.</li>
+<li>Browser end-to-end tests and fuzzing for parsers.</li>
+<li>Timing and side-channel assessment for high-assurance contexts.</li>
+<li>Removal or hard disablement of demo issuance in production builds.</li>
+<li>Incident response, key compromise and rollback runbooks.</li>
+</ol>
+<h2>8. Review conclusion</h2>
+<p>The v0.2.0-pilot.1 controlled pilot implements real cryptography for its scoped statements and enforces a witness boundary in the API. It is suitable for evaluation, demos and controlled integration pilots. It is <strong>not</strong> suitable for production trust decisions until the open items above — above all, an independent audit — are closed.</p>
+<h2>10. Post-review dependency remediation (release verification)</h2>
+<p>After the internal review, <code>npm audit --omit=dev</code> revealed critical and high advisories affecting the previous stack (Next.js 14.2.35, its nested PostCSS, and Zod 3.x). The following remediation was performed before release verification:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Next.js</td>
+<td>14.2.35</td>
+<td>16.5.1</td>
+</tr>
+<tr>
+<td>React / React DOM</td>
+<td>18.3.1</td>
+<td>19.3.1</td>
+</tr>
+<tr>
+<td>Zod</td>
+<td>3.24.x</td>
+<td>4.6.7</td>
+</tr>
+<tr>
+<td>ESLint</td>
+<td>8.x (<code>next lint</code>)</td>
+<td>10.16.0 (flat config)</td>
+</tr>
+</tbody></table>
+<p>Additional adjustments:</p>
+<ul>
+<li><code>z.record(z.unknown())</code> updated to <code>z.record(z.string(), z.unknown())</code> for Zod 4.</li>
+<li>Dynamic docs route <code>params</code> updated to the async Promise form required by Next.js 16.</li>
+<li>ESLint migrated to <code>eslint.config.mjs</code>; <code>next lint</code> was removed in Next.js 16.</li>
+<li>TypeScript <code>jsx</code> set to <code>react-jsx</code> by the Next.js 16 build; no behavior change.</li>
+</ul>
+<p>Verification after remediation:</p>
+<ul>
+<li><code>npm run typecheck</code> — passes across all workspaces.</li>
+<li><code>npm run test:all</code> — 57 tests passing (50 core + 7 web).</li>
+<li><code>npm run lint</code> — passes.</li>
+<li><code>npm run build</code> — passes (Next.js 16.5.1, 18 API routes); OpenNext Cloudflare build passes.</li>
+<li><code>npm audit --omit=dev --audit-level=high</code> — 0 vulnerabilities.</li>
+<li>Runtime smoke: health, docs and studio routes return 200; malformed proof returns <code>valid: false</code>.</li>
+<li>Container build and scan: <strong>not verified</strong> (Docker daemon unavailable in the release environment).</li>
+</ul>
+<p>Residual dependency caveats:</p>
+<ul>
+<li>Container scanning (Trivy) and SBOM generation are configured in CI but have not run on a published image.</li>
+<li>The dependency upgrade was not independently audited.</li>
+<li>CSP/HSTS are implemented; the CSP inline-script allowance remains a residual risk (F-10).</li>
+</ul>
+<h2>11. Post-review standards additions</h2>
+<p>The following surfaces were added after the original review:</p>
+<ul>
+<li><strong>DID (<code>did:key</code>).</strong> Strict base58btc/multicodec parsing, canonical point validation, DID document construction, did:web identifier construction, and credential <code>holderDid</code> binding. Added positive and tamper tests. Residual risk: no HTTP resolver, key rotation or DID hosting.</li>
+<li><strong>eIDAS connector.</strong> Bounded external proxy with timeout, response size cap and explicit 503 when unconfigured. Residual risk: upstream service trust and interpretation; RivicQ performs no local trust-list or qualified-signature validation.</li>
+<li><strong>BSI TR-02102 mapping.</strong> Pure policy function with explicit disclaimer. Residual risk: table completeness and drift with BSI revisions; it is not certification.</li>
+<li><strong>TON/Notcoin.</strong> Local address parsing with CRC16; read-only observation through a public API. Residual risk: public endpoint availability, no ownership proof, no TON Connect verification.</li>
+<li><strong>Cloudflare Workers.</strong> OpenNext build verified locally; deployment unverified. Residual risk: per-isolate rate limiting and outbound networking configuration.</li>
+</ul>
+<p>Verification after these additions:</p>
+<ul>
+<li><code>npm run typecheck</code> — passes.</li>
+<li><code>npm run test:all</code> — 57 tests passing (50 core + 7 web).</li>
+<li><code>npm run lint</code> — passes.</li>
+<li><code>npm run build</code> — 18 API routes.</li>
+<li><code>npm run cf:build --workspace @rivicq/web</code> — OpenNext build completes.</li>
+<li><code>GET /api/v1/standards</code> — 200 with unconfigured eIDAS and Notcoin.</li>
+<li><code>POST /api/v1/standards/bsi/check</code> — returns findings and disclaimer.</li>
+<li><code>POST /api/v1/standards/eidas/validate</code> — 503 <code>EIDAS_NOT_CONFIGURED</code>.</li>
+<li><code>GET /api/v1/web3/ton/account</code> — live public TON observation returns <code>ownershipProven: false</code>.</li>
+</ul>
+<h2>12. Post-review passport and confidential-compute additions</h2>
+<p>The following experimental surfaces were added after the original review:</p>
+<ul>
+<li><strong>Privacy Passport.</strong> Level 0–3 issuance, issuer attestations over a Merkleized claims root, nonce-bound selective disclosure, issuer-bound Pedersen range predicates, level policy enforcement and L3 multi-issuer quorum. Tests cover level policy, tampered disclosures, tampered predicates, untrusted issuers, wrong nonce, expiry and bound-blinding relations. Residual risk: public demo issuers, no revocation/status checks, no issuer lifecycle, and L3 sealed-claims references are checked for structure but not decrypted during passport verification.</li>
+<li><strong>Arcium-style confidential compute.</strong> ECIES sealed envelopes with AAD/digest policy binding, in-process predicate evaluation, signed execution receipts, Feldman VSS threshold shares and per-instance single-use replay tracking. Tests cover seal/open, ciphertext tamper, expiry/context, receipt tamper, share validation and insufficient-share rejection. Residual risk: demo enclave keys are public; the server process must decrypt; there is no hardware enclave, MPC cluster, third-party attestation or shared replay store; receipts attest signer authorship only.</li>
+<li><strong>Bound range proofs.</strong> <code>RangeProofInput.blinding</code> allows proofs over a pre-created Pedersen commitment; predicate verification checks the commitment relation for both <code>gte</code> and <code>lte</code>. Residual risk: verifier trust still depends on the issuer attestation over the commitment.</li>
+</ul>
+<p>Verification after these additions:</p>
+<ul>
+<li><code>npm run typecheck</code> — passes across all workspaces.</li>
+<li><code>npm run test:all</code> — 57 tests passing (50 core + 7 web).</li>
+<li><code>npm run lint</code> — passes.</li>
+<li><code>npm run build</code> — passes (Next.js 16.5.1, 18 API routes).</li>
+<li>UI routes <code>/passport</code> and <code>/confidential</code> render and exercise the API endpoints.</li>
+</ul>
+<h2>13. Related documents</h2>
+<ul>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>THREAT_MODEL.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+<li><code>PROTOCOL_AUDIT.md</code></li>
+<li><code>GO_LIVE_CHECKLIST.md</code></li>
+<li><code>STANDARDS_INTEGRATION.md</code></li>
+<li><code>PRIVACY_PASSPORT.md</code></li>
+<li><code>ARCIUM_CONFIDENTIAL_COMPUTE.md</code></li>
+</ul>
+<h2>12. v0.2.0-pilot.1 addendum</h2>
+<ul>
+<li>Added optional single-use server verification challenges (<code>POST /api/v1/challenges</code>) with five-minute TTL, endpoint-purpose scoping, timing-safe nonce comparison and consumption on first attempt.</li>
+<li>Challenge storage is per-process memory; the review does not treat it as a shared replay service or multi-replica control.</li>
+<li>Added an in-memory session wallet for the guided credential/passport UI. It is never persisted to localStorage, cookies, IndexedDB or the server, but it is not secure memory and cannot be zeroized reliably.</li>
+<li>Added structural passport preflight checks in the UI. These are explicitly not the authoritative verdict; cryptographic verification remains in protocol core and the API.</li>
+<li>Added core and browser benchmark harnesses. Benchmark success is not a correctness or security test, and timings are not an SLA.</li>
+<li>Current local verification: 106 tests pass (50 core + 35 enterprise + 21 web), typecheck passes, lint passes, production build passes (45 API route handlers: 19 public + 26 enterprise), the GitHub Pages docs build passes, and benchmark reports are generated with documented limitations.</li>
+<li>Remaining critical gaps are unchanged for the public core: independent audit, shared challenge/replay store for <code>/api/v1</code>, production issuer lifecycle/revocation, CSP nonce hardening and live deployment validation. The enterprise control plane adds persistent RBAC, tenant isolation, credential revocation and audit, with its own documented limitations in <code>ENTERPRISE_SECURITY.md</code>.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="THREAT_MODEL.html"><span>Previous</span><strong>Threat model</strong></a>
+    <a class="next" href="KNOWN_LIMITATIONS.html"><span>Next</span><strong>Known limitations</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

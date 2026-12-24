@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference · RivicQ Protocol</title>
+  <meta name="description" content="Versioned HTTP surface, request/response schemas, headers, errors and rate-limit behaviour.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html" aria-current="page">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>API_REFERENCE</span></nav>
+      <article class="prose"><h1>API Reference — v1</h1>
+<p><strong>Platform:</strong> RivicQ Protocol 0.2.0-pilot.1 (Controlled Pilot)
+<strong>Base path:</strong> <code>/api/v1</code>
+<strong>Content type:</strong> <code>application/json</code>
+<strong>Status:</strong> Public evaluation API with optional authentication on external-service routes. No SLA.</p>
+<h2>1. Conventions</h2>
+<h3>1.1 Request headers</h3>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>content-type: application/json</code></td>
+<td>POST</td>
+<td>JSON only</td>
+</tr>
+<tr>
+<td><code>x-api-key</code></td>
+<td>Conditional</td>
+<td>Required on external-service routes when auth is enabled</td>
+</tr>
+<tr>
+<td><code>authorization: Bearer &lt;token&gt;</code></td>
+<td>Conditional</td>
+<td>API key or OIDC JWT on external-service routes when auth is enabled</td>
+</tr>
+<tr>
+<td><code>x-forwarded-for</code> / <code>x-real-ip</code></td>
+<td>No</td>
+<td>Used for rate-limit keying; set by your proxy</td>
+</tr>
+</tbody></table>
+<h3>1.2 Response headers</h3>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>content-type</code></td>
+<td><code>application/json</code></td>
+</tr>
+<tr>
+<td><code>x-request-id</code></td>
+<td>UUID for correlation</td>
+</tr>
+<tr>
+<td><code>cache-control</code></td>
+<td><code>no-store</code></td>
+</tr>
+<tr>
+<td><code>x-rivicq-demo</code></td>
+<td><code>true</code> on demo issuance only</td>
+</tr>
+<tr>
+<td><code>retry-after</code></td>
+<td>Seconds, on 429</td>
+</tr>
+<tr>
+<td><code>allow</code></td>
+<td>On 405</td>
+</tr>
+<tr>
+<td><code>www-authenticate</code></td>
+<td>On 401</td>
+</tr>
+<tr>
+<td><code>content-security-policy</code></td>
+<td>On HTML responses</td>
+</tr>
+<tr>
+<td><code>strict-transport-security</code></td>
+<td>On HTTPS production responses</td>
+</tr>
+</tbody></table>
+<h3>1.3 Verification envelope</h3>
+<p>Proof-verifying endpoints return:</p>
+<pre><code class="language-json">{
+  &quot;valid&quot;: true,
+  &quot;reason&quot;: &quot;optional human-readable reason when valid is false&quot;,
+  &quot;requestId&quot;: &quot;0f8fad5b-d9cb-469f-a165-70867728950e&quot;,
+  &quot;verificationMs&quot;: 1.42,
+  &quot;engine&quot;: {
+    &quot;name&quot;: &quot;rivicq-protocol-core&quot;,
+    &quot;version&quot;: &quot;0.2.0-pilot.1&quot;,
+    &quot;algorithm&quot;: &quot;schnorr-secp256k1-sha256&quot;
+  }
+}
+</code></pre>
+<p><code>valid: false</code> with HTTP 200 is a normal verification failure. HTTP 4xx indicates a structural or input failure. Do not treat <code>reason</code> as a stable machine-readable code.</p>
+<h3>1.4 Error envelope</h3>
+<pre><code class="language-json">{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Request failed schema validation.&quot;,
+    &quot;requestId&quot;: &quot;0f8fad5b-d9cb-469f-a165-70867728950e&quot;,
+    &quot;details&quot;: [{ &quot;path&quot;: &quot;message&quot;, &quot;message&quot;: &quot;String must contain at most 2048 character(s)&quot; }]
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>400</td>
+<td><code>INVALID_JSON</code></td>
+<td>Missing or malformed JSON</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>INVALID_INPUT</code>, <code>INVALID_HEX</code>, <code>INVALID_SCALAR</code>, <code>INVALID_POINT</code>, <code>INVALID_FIELD_ELEMENT</code>, <code>INVALID_KEY</code>, <code>INVALID_PROOF</code>, <code>INVALID_RANGE</code>, <code>CREDENTIAL_INVALID</code>, <code>ENCODING_ERROR</code>, <code>ECIES_DECRYPT_FAILED</code></td>
+<td>Protocol-level input rejection</td>
+</tr>
+<tr>
+<td>405</td>
+<td><code>METHOD_NOT_ALLOWED</code></td>
+<td>Wrong method</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>REPLAY_DETECTED</code></td>
+<td>Single-use sealed envelope session already consumed on this instance</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>CHALLENGE_INVALID</code></td>
+<td>Verification challenge is unknown, expired, wrong-purpose, already used, or bound to a different nonce</td>
+</tr>
+<tr>
+<td>413</td>
+<td><code>BODY_TOO_LARGE</code></td>
+<td>Over 96 KiB</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>VALIDATION_ERROR</code></td>
+<td>Schema failure; <code>details</code> may be present</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>AUTH_REQUIRED</code>, <code>INVALID_CREDENTIALS</code></td>
+<td>External route requires or rejected a credential</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>INSUFFICIENT_SCOPE</code></td>
+<td>OIDC token lacks the required scope</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>RATE_LIMITED</code></td>
+<td>Token bucket exhausted</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>AUTH_NOT_CONFIGURED</code>, <code>EIDAS_NOT_CONFIGURED</code></td>
+<td>Required auth or external connector is not configured</td>
+</tr>
+<tr>
+<td>500</td>
+<td><code>INTERNAL_ERROR</code></td>
+<td>Unhandled server error</td>
+</tr>
+</tbody></table>
+<h3>1.5 Limits</h3>
+<ul>
+<li>Body: 96 KiB (pre-checked <code>content-length</code> and post-read length).</li>
+<li>Rate: <code>RIVICQ_RATE_LIMIT_PER_MINUTE</code> (default 60) per client key. Shared across replicas when <code>RIVICQ_REDIS_URL</code> is set; otherwise per instance.</li>
+<li>Client key: first <code>x-forwarded-for</code> address, else <code>x-real-ip</code>, else <code>cf-connecting-ip</code>, else <code>local</code>. Client keys are SHA-256 hashed before shared-store persistence.</li>
+<li>No per-key quota or tenant isolation.</li>
+<li>Core demo/verification endpoints are unauthenticated. <code>POST /api/v1/standards/eidas/validate</code> and <code>GET /api/v1/web3/ton/account</code> require an API key or OIDC bearer token when <code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL=true</code> or auth is configured.</li>
+<li>Algorithmic bounds are documented per endpoint.</li>
+</ul>
+<h3>1.6 Authentication on external-service routes</h3>
+<p>Auth is fail-closed when required but unconfigured (<code>503 AUTH_NOT_CONFIGURED</code>). API keys are compared as SHA-256 digests in constant time. OIDC tokens are verified against the configured issuer, audience, JWKS and optional required scope. This is not a general authorisation or tenant boundary for the core demo API.</p>
+<h2>2. Health</h2>
+<h3><code>GET /api/v1/health</code></h3>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;platform&quot;: &quot;rivicq-protocol&quot;,
+  &quot;version&quot;: &quot;0.2.0-pilot.1&quot;,
+  &quot;time&quot;: &quot;2026-12-08T12:00:00.000Z&quot;,
+  &quot;uptimeSeconds&quot;: 1234,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;checks&quot;: { &quot;api&quot;: &quot;ok&quot;, &quot;engine&quot;: &quot;ok&quot; }
+}
+</code></pre>
+<p>The health check does not execute cryptography. <code>status: ok</code> means the process can answer requests.</p>
+<h2>3. Protocol metadata</h2>
+<h3><code>GET /api/v1/protocol</code></h3>
+<p>Returns platform and engine versions, algorithm status (<code>implemented</code> / <code>experimental</code> / <code>planned</code>), assumptions, proof-system description, credential trust-policy source and explicit limitations.</p>
+<p>Use this endpoint to drive capability detection instead of hard-coding assumptions. Fields may be added; existing fields are stable within v1.</p>
+<h2>4. Knowledge proof</h2>
+<h3><code>POST /api/v1/verify/knowledge</code></h3>
+<p>Verifies knowledge of a secp256k1 scalar bound to a message.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>publicKey</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–200 chars; compressed secp256k1 point</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–2048 chars; core limit 1024 bytes</td>
+</tr>
+<tr>
+<td><code>proof</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>Artifact from <code>createKnowledgeProof</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-json">{
+  &quot;publicKey&quot;: &quot;0x02…&quot;,
+  &quot;message&quot;: &quot;Release candidate verification&quot;,
+  &quot;proof&quot;: {
+    &quot;algorithm&quot;: &quot;schnorr-secp256k1-sha256&quot;,
+    &quot;version&quot;: 1,
+    &quot;publicKey&quot;: &quot;0x02…&quot;,
+    &quot;message&quot;: &quot;Release candidate verification&quot;,
+    &quot;commitment&quot;: &quot;0x02…&quot;,
+    &quot;response&quot;: &quot;0x…&quot;,
+    &quot;challenge&quot;: &quot;0x…&quot;
+  }
+}
+</code></pre>
+<p><strong>Response:</strong> verification envelope with <code>engine.algorithm = &quot;schnorr-secp256k1-sha256&quot;</code>.</p>
+<p>The verifier recomputes the challenge from <code>publicKey</code>, <code>commitment</code> and <code>message</code>. An embedded <code>challenge</code> that differs is rejected. Mismatched <code>publicKey</code>/<code>message</code> between the outer statement and the artifact fails verification.</p>
+<h2>5. Range proof</h2>
+<h3><code>POST /api/v1/verify/range</code></h3>
+<p>Verifies that a Pedersen commitment opens to a value in <code>[0, 2^bits)</code>.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>proof</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>Artifact from <code>createRangeProof</code></td>
+</tr>
+<tr>
+<td><code>expectedContext</code></td>
+<td>string</td>
+<td>No</td>
+<td>0–512 chars; exact match required if supplied</td>
+</tr>
+</tbody></table>
+<p>The proof carries <code>bits</code> (1–16), <code>context</code>, <code>commitment</code> and exactly <code>bits</code> bit proofs. The verifier recomputes branch challenges and the overall commitment.</p>
+<p><strong>Response:</strong> verification envelope with <code>engine.algorithm = &quot;pedersen-or-range-proof-secp256k1&quot;</code>.</p>
+<h2>6. Commitment opening</h2>
+<h3><code>POST /api/v1/commitments/verify</code></h3>
+<p>Recomputes <code>C = v·G + r·H</code> and compares it to the supplied commitment.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>commitment</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–200 chars; compressed secp256k1 point</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>string or number</td>
+<td>Yes</td>
+<td>0x/string ≤40 chars, or non-negative integer; ≤ 2^64−1</td>
+</tr>
+<tr>
+<td><code>blinding</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–100 chars; canonical scalar</td>
+</tr>
+</tbody></table>
+<p><strong>Privacy warning:</strong> this endpoint receives the value and blinding in plaintext. It is not zero knowledge. Use range proofs when the verifier should not learn the value.</p>
+<p><strong>Response:</strong> verification envelope with <code>engine.algorithm = &quot;pedersen-secp256k1&quot;</code>.</p>
+<h2>7. Merkle build</h2>
+<h3><code>POST /api/v1/merkle/build</code></h3>
+<p>Builds a Poseidon Merkle tree and returns the root.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>leaves</code></td>
+<td>string[]</td>
+<td>Yes</td>
+<td>1–256; each 3–80 chars; canonical field elements</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>number</td>
+<td>No</td>
+<td>1–16; must fit <code>leaves</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-json">{ &quot;leaves&quot;: [&quot;0x1&quot;, &quot;0x2&quot;, &quot;0x3&quot;], &quot;depth&quot;: 3 }
+</code></pre>
+<p><strong>Response</strong></p>
+<pre><code class="language-json">{
+  &quot;root&quot;: &quot;0x…&quot;,
+  &quot;depth&quot;: 3,
+  &quot;leafCount&quot;: 3,
+  &quot;capacity&quot;: 8,
+  &quot;requestId&quot;: &quot;…&quot;
+}
+</code></pre>
+<p>Malformed field elements return 400. Empty or oversized arrays return 422. Core supports up to 4096 leaves locally; the API build endpoint is capped at 256 for resource reasons.</p>
+<h2>8. Merkle verify</h2>
+<h3><code>POST /api/v1/merkle/verify</code></h3>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>root</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>3–80 chars</td>
+</tr>
+<tr>
+<td><code>leaf</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>3–80 chars</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>number</td>
+<td>Yes</td>
+<td>0–65535</td>
+</tr>
+<tr>
+<td><code>pathElements</code></td>
+<td>string[]</td>
+<td>Yes</td>
+<td>1–32; 3–80 chars each</td>
+</tr>
+<tr>
+<td><code>pathIndices</code></td>
+<td>number[]</td>
+<td>Yes</td>
+<td>1–32; each 0 or 1</td>
+</tr>
+</tbody></table>
+<p>The path length must equal the tree depth implied by the root construction, and <code>pathIndices</code> must be consistent with <code>index</code> (bit order: least significant bit first). Any inconsistency is a failure.</p>
+<p><strong>Response:</strong> verification envelope with <code>engine.algorithm = &quot;poseidon-bn254&quot;</code>.</p>
+<h2>9. Demo credential issuance</h2>
+<h3><code>POST /api/v1/credentials/issue-demo</code></h3>
+<p><strong>DEMO ONLY.</strong> Issues a credential signed by the public, deterministic demo issuer. No identity assurance whatsoever. Anyone can call this endpoint and create attributes of their choosing.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>holderPublicKey</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>10–200 chars; compressed secp256k1 point</td>
+</tr>
+<tr>
+<td><code>holderDid</code></td>
+<td>string</td>
+<td>No</td>
+<td>Must equal the did:key derived from <code>holderPublicKey</code>; derived automatically when omitted</td>
+</tr>
+<tr>
+<td><code>attributes</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>1–16 <code>{ name, value }</code>; unique names</td>
+</tr>
+<tr>
+<td><code>attributes[].name</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–64; <code>^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$</code></td>
+</tr>
+<tr>
+<td><code>attributes[].value</code></td>
+<td>string / number / boolean</td>
+<td>Yes</td>
+<td>string ≤200; finite number</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤80 chars</td>
+</tr>
+</tbody></table>
+<p><strong>Response</strong></p>
+<pre><code class="language-json">{
+  &quot;credential&quot;: { &quot;type&quot;: &quot;RivicQAttributeCredential&quot;, &quot;version&quot;: 1, &quot;holderDid&quot;: &quot;did:key:z…&quot;, &quot;…&quot;: &quot;…&quot; },
+  &quot;vault&quot;: [
+    {
+      &quot;name&quot;: &quot;birthdate&quot;,
+      &quot;value&quot;: &quot;1990-01-01&quot;,
+      &quot;salt&quot;: &quot;0x…&quot;,
+      &quot;leaf&quot;: &quot;0x…&quot;,
+      &quot;pathElements&quot;: [&quot;0x…&quot;],
+      &quot;pathIndices&quot;: [0]
+    }
+  ],
+  &quot;warning&quot;: &quot;DEMO ISSUER: the issuer key is public and deterministic. The vault contains private witness material; keep it in the holder client and never upload it.&quot;,
+  &quot;requestId&quot;: &quot;…&quot;
+}
+</code></pre>
+<p>The vault contains private values, salts and inclusion paths. Keep it client-side. The response sets <code>x-rivicq-demo: true</code>.</p>
+<h2>10. Verification challenges (optional, single-use)</h2>
+<h3><code>POST /api/v1/challenges</code></h3>
+<p>No request body is required. Issues a verifier nonce bound to a single verification attempt.</p>
+<pre><code class="language-json">{
+  &quot;challengeId&quot;: &quot;0f8fad5b-d9cb-469f-a165-70867728950e&quot;,
+  &quot;nonce&quot;: &quot;base64url-32-bytes&quot;,
+  &quot;purpose&quot;: &quot;any&quot;,
+  &quot;expiresAt&quot;: &quot;2026-12-15T12:05:00.000Z&quot;,
+  &quot;expiresInSeconds&quot;: 300,
+  &quot;ttlSeconds&quot;: 300,
+  &quot;reuse&quot;: &quot;single-use&quot;,
+  &quot;algorithm&quot;: &quot;rivicq-single-use-challenge-v1&quot;,
+  &quot;storage&quot;: &quot;per-instance-memory&quot;,
+  &quot;note&quot;: &quot;…&quot;,
+  &quot;requestId&quot;: &quot;…&quot;
+}
+</code></pre>
+<ul>
+<li>Challenges expire after 5 minutes and are consumed on the first verification attempt, including failed nonce comparisons.</li>
+<li>Pass <code>challengeId</code> and the matching <code>nonce</code> to <code>POST /api/v1/credentials/verify</code> or <code>POST /api/v1/passport/verify</code>.</li>
+<li>Unknown, expired, wrong-purpose, mismatched or reused challenges return <code>409 CHALLENGE_INVALID</code>.</li>
+<li><code>challengeId</code> is optional for backward compatibility; deployments that need guaranteed freshness for a verification must require verifiers to use it.</li>
+<li>Challenges are held in per-process memory only. Multi-replica deployments need a shared store or sticky routing at the platform layer.</li>
+<li>The hosted UI&#39;s <strong>Server nonce</strong> control uses this endpoint; local verification does not consume a server challenge.</li>
+</ul>
+<h2>11. Credential verification</h2>
+<h3><code>POST /api/v1/credentials/verify</code></h3>
+<p>Verifies a selective-disclosure presentation.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>presentation</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>From <code>createCredentialPresentation</code></td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>8–128 chars; verifier challenge</td>
+</tr>
+<tr>
+<td><code>challengeId</code></td>
+<td>UUID</td>
+<td>No</td>
+<td>From <code>POST /api/v1/challenges</code>; consumed on this attempt</td>
+</tr>
+</tbody></table>
+<p>Checks performed:</p>
+<ol>
+<li>Credential type and version.</li>
+<li>Holder DID is present and resolves to <code>holderPublicKey</code>.</li>
+<li>Issuer public key against the deployment allowlist (<code>RIVICQ_TRUSTED_ISSUER_KEYS</code>, default demo issuer).</li>
+<li>Issuer ECDSA signature over canonical credential JSON.</li>
+<li>Each disclosed attribute recomputes to a leaf included in the signed root; duplicates and unknown names rejected.</li>
+<li>Holder Schnorr proof over the message binding credential digest, disclosed set and nonce.</li>
+<li><code>presentation.nonce === nonce</code>.</li>
+<li>If <code>challengeId</code> is present, it must exist, be unexpired and unused, be scoped to credentials, and match <code>nonce</code> exactly; it is consumed before cryptographic verification.</li>
+</ol>
+<p><strong>Response:</strong> verification envelope plus <code>disclosed</code>, <code>issuer</code> and <code>holderDid</code> on success. A mismatched nonce returns <code>valid: false</code> with a nonce-binding reason.</p>
+<h2>12. Standards status</h2>
+<h3><code>GET /api/v1/standards</code></h3>
+<p>Returns machine-readable interoperability status: DID methods, eIDAS connector configuration, BSI profile identifier, TON read-only mode and Notcoin configuration. Also reports whether external-route auth is required, which methods are configured, and whether the rate limiter is shared. It does not return secrets or internal endpoint URLs.</p>
+<h2>13. BSI policy check</h2>
+<h3><code>POST /api/v1/standards/bsi/check</code></h3>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>algorithms</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>1–64 entries</td>
+</tr>
+<tr>
+<td><code>algorithms[].algorithm</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–120 chars</td>
+</tr>
+<tr>
+<td><code>algorithms[].keyBits</code></td>
+<td>integer</td>
+<td>No</td>
+<td>1–1,000,000</td>
+</tr>
+<tr>
+<td><code>algorithms[].mode</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤40 chars</td>
+</tr>
+</tbody></table>
+<p><strong>Response:</strong> <code>{ profile, compliant, findings[], disclaimer, requestId }</code>. <code>compliant</code> is false when any finding is <code>forbidden</code> or <code>unknown</code>. This is a policy mapping, not BSI certification.</p>
+<h2>14. eIDAS connector</h2>
+<h3><code>POST /api/v1/standards/eidas/validate</code></h3>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>format</code></td>
+<td>enum</td>
+<td>Yes</td>
+<td><code>xades</code>, <code>pades</code>, <code>cades</code>, <code>jades</code></td>
+</tr>
+<tr>
+<td><code>document</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–65,536 chars (base64)</td>
+</tr>
+<tr>
+<td><code>signature</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>1–16,384 chars (base64)</td>
+</tr>
+<tr>
+<td><code>chain</code></td>
+<td>string[]</td>
+<td>No</td>
+<td>≤8 base64 certificates, each ≤32,768 chars</td>
+</tr>
+</tbody></table>
+<p>Forwards the artifacts to the QTSP service configured by <code>RIVICQ_EIDAS_VALIDATION_URL</code>. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns 503 <code>EIDAS_NOT_CONFIGURED</code> when no endpoint is configured, and 502 <code>EIDAS_UPSTREAM_ERROR</code> on timeout or invalid upstream response. <code>accepted: true</code> means only that the upstream returned HTTP 2xx; it is not a local eIDAS verdict.</p>
+<h2>15. TON account observation</h2>
+<h3><code>GET /api/v1/web3/ton/account?address=&lt;address&gt;</code></h3>
+<p>Validates a friendly or raw TON address locally, then observes account state and optional Notcoin jetton balances through a TON API. Requires an API key or OIDC bearer token when external-route auth is enabled. Returns the normalised address, observed status, nanoTON balance, Notcoin status and <code>ownershipProven: false</code>. Read-only: no signing, payment, custody or ownership proof.</p>
+<h2>16. Privacy passport issuance (demo)</h2>
+<h3><code>POST /api/v1/passport/issue-demo</code></h3>
+<p><strong>DEMO ONLY.</strong> Issues a leveled privacy passport signed by public, deterministic demo issuer keys. No identity assurance. Level 3 uses a second demo issuer and embeds a sealed-claims reference.</p>
+<p><strong>Body</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>level</code></td>
+<td>integer</td>
+<td>Yes</td>
+<td>0–3</td>
+</tr>
+<tr>
+<td><code>holderPublicKey</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>compressed secp256k1 point</td>
+</tr>
+<tr>
+<td><code>holderDid</code></td>
+<td>string</td>
+<td>No</td>
+<td>must equal the did:key derived from <code>holderPublicKey</code></td>
+</tr>
+<tr>
+<td><code>attributes</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>1–32 unique <code>{ name, value }</code></td>
+</tr>
+<tr>
+<td><code>predicateAttributes</code></td>
+<td>array</td>
+<td>L2/L3</td>
+<td>≤ 8 <code>{ name, bits }</code>; attribute must be a non-negative integer; bits 1–16</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤ 128 chars</td>
+</tr>
+<tr>
+<td><code>expiresInDays</code></td>
+<td>integer</td>
+<td>No</td>
+<td>1–365; defaults to policy maximum</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>string</td>
+<td>No</td>
+<td>≤ 80 chars</td>
+</tr>
+</tbody></table>
+<p>Response: <code>passport</code>, <code>vault</code>, <code>levelPolicy</code>, <code>warning</code>, <code>requestId</code>, <code>engine</code>. Level 2/3 require predicate commitments; Level 3 requires two issuer attestations and a sealed-claims reference. The response sets <code>x-rivicq-demo: true</code> and includes private witness material in <code>vault</code>.</p>
+<h2>17. Privacy passport verification</h2>
+<h3><code>POST /api/v1/passport/verify</code></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Bounds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>presentation</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>from <code>presentPrivacyPassport</code></td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>8–128 chars; must equal <code>presentation.nonce</code></td>
+</tr>
+<tr>
+<td><code>requiredLevel</code></td>
+<td>integer</td>
+<td>No</td>
+<td>0–3</td>
+</tr>
+<tr>
+<td><code>challengeId</code></td>
+<td>UUID</td>
+<td>No</td>
+<td>From <code>POST /api/v1/challenges</code>; consumed on this attempt</td>
+</tr>
+</tbody></table>
+<p>Checks: passport type/version, level policy and validity window, holder DID binding, every issuer ECDSA attestation against the trusted set, disclosed Merkle openings, issuer-bound range proofs over distinct claims, nonce binding and the holder Schnorr proof. Level 3 requires ≥ 2 distinct predicate claims and a structurally valid sealed-claims reference.</p>
+<p>Response: verification envelope plus <code>level</code>, <code>levelName</code>, <code>holderDid</code>, <code>disclosed</code>, <code>predicates</code>, <code>issuers</code> and <code>confidential</code>. If <code>challengeId</code> is present it must exist, be unexpired and unused, be scoped to passports, and match <code>nonce</code>; it is consumed before cryptographic verification. Trusted issuers default to both public demo keys; configure <code>RIVICQ_TRUSTED_ISSUER_KEYS</code>. No revocation or issuer status checks.</p>
+<h2>18. Confidential compute (research)</h2>
+<blockquote>
+<p>Local research simulation of an Arcium-style threat model. Not the Arcium network, no MPC cluster, hardware enclave or third-party attestation. See <code>ARCIUM_CONFIDENTIAL_COMPUTE.md</code>.</p>
+</blockquote>
+<h3><code>GET /api/v1/confidential/key</code></h3>
+<p>Returns <code>enclave { id, mode, publicKeyJwk, signingPublicKey, policyVersion, acceptedContext, maxPlaintextBytes, maxTtlSeconds }</code>, <code>capabilities</code>, <code>warnings</code>, <code>requestId</code> and <code>engine</code>. No private key material. Without <code>RIVICQ_ENCLAVE_PRIVATE_JWK</code> and <code>RIVICQ_ENCLAVE_SIGNING_KEY</code> the public deterministic demo enclave is reported as <code>mode: &quot;demo&quot;</code>.</p>
+<h3><code>POST /api/v1/confidential/verify</code></h3>
+<p>Body: <code>{ &quot;sealed&quot;: { … } }</code>. Opens a single-use sealed envelope, evaluates a 64-bit JSON predicate (<code>gte</code>/<code>lte</code>) in memory and returns <code>valid</code>, <code>verdict</code>, <code>result</code>, a signed <code>receipt</code>, <code>receiptValid</code>, <code>confidential</code>, <code>warnings</code>, <code>requestId</code>, <code>verificationMs</code> and <code>engine</code>. The witness is never returned or logged. Optional <code>commitment</code>/<code>blinding</code> fields bind the verdict to a Pedersen commitment. Reusing a session returns <code>409 REPLAY_DETECTED</code>; tracking is per instance, not shared across replicas or restarts.</p>
+<h3><code>POST /api/v1/confidential/receipt/verify</code></h3>
+<p>Body: <code>{ &quot;receipt&quot;: { … } }</code>. Recomputes the canonical receipt body, verifies the secp256k1 signature against the deployment enclave signer and returns <code>valid</code>, plus <code>receiptId</code>, <code>sessionId</code>, <code>verdict</code> and <code>enclaveId</code> on success. A valid receipt proves signer authorship only, not execution correctness or code identity.</p>
+<h2>19. Examples</h2>
+<h3>curl</h3>
+<pre><code class="language-bash">curl -s https://your-deployment.example/api/v1/health | jq
+
+curl -s https://your-deployment.example/api/v1/verify/knowledge \
+  -H &#39;content-type: application/json&#39; \
+  --data @knowledge-body.json | jq
+</code></pre>
+<h3>TypeScript</h3>
+<pre><code class="language-ts">import { RivicQClient } from &#39;@rivicq/protocol-sdk&#39;;
+
+const client = new RivicQClient({ baseUrl: &#39;https://your-deployment.example&#39; });
+const health = await client.getHealth();
+const result = await client.verifyKnowledge(publicKey, message, proof);
+</code></pre>
+<p>See <code>SDK_GUIDE.md</code>.</p>
+<h2>20. Versioning and compatibility</h2>
+<ul>
+<li>API version is in the path (<code>/api/v1</code>).</li>
+<li>Fields may be added to responses within v1; clients must ignore unknown fields.</li>
+<li>Removed or renamed fields require a new major path.</li>
+<li>Algorithm and artifact <code>version</code> fields are independent of the platform version.</li>
+<li>No deprecation policy has been exercised yet; assume evaluation-grade stability.</li>
+</ul>
+<h2>21. What this API is not</h2>
+<ul>
+<li>Not an identity provider.</li>
+<li>Not a certificate authority.</li>
+<li>Not a compliance oracle.</li>
+<li>Not an audit log (nothing is persisted).</li>
+<li>Not a general authorisation boundary; the core demo API is public, and only external-service routes can be gated.</li>
+<li>Not an on-chain gateway.</li>
+<li>Not an eIDAS certification or trust-list validator.</li>
+<li>Not a TON ownership proof or payment service.</li>
+<li>Not the Arcium network, an MPC service, a hardware enclave or a confidential-compute attestation service.</li>
+<li>Not an identity authority; demo passport issuers are public and deterministic.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="ARCIUM_CONFIDENTIAL_COMPUTE.html"><span>Previous</span><strong>Confidential compute (research)</strong></a>
+    <a class="next" href="SDK_GUIDE.html"><span>Next</span><strong>SDK guide</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

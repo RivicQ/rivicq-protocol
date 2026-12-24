@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-knowledge, explained simply · RivicQ Protocol</title>
+  <meta name="description" content="The commit–challenge–respond idea in plain language, with the real Schnorr, range, Merkle and passport mappings.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html" aria-current="page">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ZKP_CORE_IDEA</span></nav>
+      <article class="prose"><h1>Zero-Knowledge, Explained Simply</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Core idea:</strong> prove that a statement is true without handing over the secret that makes it true.</p>
+<p>This page is the short, practical explanation of the cryptography used elsewhere in the repository. For exact byte-level flows, read <a href="PROOF_LIFECYCLE.html">Proof lifecycle</a>. For the product-level composition, read <a href="PRIVACY_PASSPORT.html">Privacy passport</a>.</p>
+<h2>1. The one-minute version</h2>
+<p>Suppose you know a secret number <code>x</code> and have published <code>X = x·G</code>, where <code>G</code> is a fixed curve point. You want to convince a verifier that you know <code>x</code> without revealing <code>x</code>.</p>
+<pre><code>Prover (holder)                         Verifier
+   |  statement: X = x·G, message m        |
+   |  R = k·G  ------------------------&gt;   |   commit to a fresh random k
+   |  &lt;------------------------ e = H(X,R,m) |   challenge from Fiat–Shamir hash
+   |  s = k + e·x mod n ---------------&gt;   |   response
+   |        verifier checks s·G == R + e·X |
+</code></pre>
+<p>Why the check works:</p>
+<pre><code>s·G = (k + e·x)·G = k·G + e·(x·G) = R + e·X
+</code></pre>
+<p>The verifier learns that the prover knew <code>x</code>. The verifier never sees <code>x</code> or the random nonce <code>k</code>. The secret is not “encrypted” and sent — it is never sent at all.</p>
+<p>In this repository the non-interactive challenge is computed with SHA-256 over a domain separator, the curve name, the public key, the commitment and the message. See <code>knowledgeChallenge</code> and <code>createKnowledgeProof</code> in <code>packages/core/src/knowledge.ts</code>.</p>
+<h2>2. Why “zero-knowledge” is more than “hidden”</h2>
+<p>A proof system is zero-knowledge when the verifier could have produced a matching transcript without knowing the secret. For this Schnorr proof, pick any response <code>s</code> and challenge <code>e</code>, then set:</p>
+<pre><code>R = s·G - e·X
+</code></pre>
+<p>The resulting transcript looks valid, yet <code>x</code> was never used. That simulator argument is the intuition: the real transcript reveals nothing beyond the fact that the statement is true. The formal claim holds under the discrete-log and random-oracle assumptions; it is not a claim of unconditional secrecy.</p>
+<table>
+<thead>
+<tr>
+<th>The verifier learns</th>
+<th>The verifier does not learn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The public key <code>X</code> and message <code>m</code></td>
+<td>The private scalar <code>x</code></td>
+</tr>
+<tr>
+<td>A fresh commitment <code>R</code> and response <code>s</code></td>
+<td>The nonce <code>k</code></td>
+</tr>
+<tr>
+<td>That the algebraic equation holds</td>
+<td>Any reusable secret or witness value</td>
+</tr>
+</tbody></table>
+<h2>3. The same pattern, three useful statements</h2>
+<p>Zero-knowledge is not one algorithm. It is a way to package a claim so that only the claim’s truth is revealed. This repository applies it to four concrete questions:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Mechanism</th>
+<th>Code</th>
+<th>Product surface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Do you know the private key behind <code>X</code>?</td>
+<td>Schnorr proof of knowledge with Fiat–Shamir</td>
+<td><code>packages/core/src/knowledge.ts</code></td>
+<td><code>/studio</code>, <code>POST /api/v1/verify/knowledge</code></td>
+</tr>
+<tr>
+<td>Is a hidden number inside <code>[0, 2^bits)</code>?</td>
+<td>Pedersen commitment plus a CDS94 OR proof per bit</td>
+<td><code>packages/core/src/range.ts</code>, <code>packages/core/src/commitment.ts</code></td>
+<td><code>/studio</code>, <code>POST /api/v1/verify/range</code></td>
+</tr>
+<tr>
+<td>Is an attribute in the issuer’s signed set?</td>
+<td>Poseidon Merkle inclusion plus selective openings</td>
+<td><code>packages/core/src/merkle.ts</code>, <code>packages/core/src/credentials.ts</code></td>
+<td><code>/identity</code>, <code>POST /api/v1/credentials/verify</code></td>
+</tr>
+<tr>
+<td>Is a holder-bound passport valid for the requested level?</td>
+<td>Selective disclosure, issuer attestations, predicate proofs, holder Schnorr proof and nonce</td>
+<td><code>packages/core/src/passport.ts</code></td>
+<td><code>/passport</code>, <code>POST /api/v1/passport/verify</code></td>
+</tr>
+</tbody></table>
+<h3>Commitments hide the value</h3>
+<p>A Pedersen commitment is:</p>
+<pre><code>C = v·G + r·H
+</code></pre>
+<p><code>r</code> is a random blinding factor. Opening the commitment means revealing <code>v</code> and <code>r</code>; the verifier recomputes <code>C</code>. Hiding comes from <code>r</code>. Binding rests on the discrete-log relationship between <code>G</code> and <code>H</code>.</p>
+<p>A range proof does not open <code>C</code>. It commits to each bit of <code>v</code>, proves every bit is 0 or 1 with an OR proof, and lets the verifier reconstruct <code>C</code> from those bit commitments. The verifier checks the interval without learning <code>v</code>. The value still has to be anchored to something meaningful outside the proof; a range proof about an arbitrary number does not prove age, income or balance.</p>
+<h3>Merkle proofs hide the rest of the set</h3>
+<p>Each attribute becomes a leaf. The issuer signs the Merkle root. A holder reveals one leaf and the sibling path needed to recompute the root. The verifier checks the path and the issuer signature. Other attributes remain hidden, but the issuer is trusted for the completeness and truth of the underlying data.</p>
+<h2>4. Privacy Passport is composition, not a new proof system</h2>
+<p>The passport combines the primitives above under a level policy:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What is proven</th>
+<th>Minimum evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 Pseudonymous</td>
+<td>Holder controls the subject key</td>
+<td>Holder DID and self-asserted claims</td>
+</tr>
+<tr>
+<td>1 Verified</td>
+<td>A trusted issuer attested the claims root</td>
+<td>At least one issuer attestation</td>
+</tr>
+<tr>
+<td>2 Advanced</td>
+<td>A hidden value satisfies a threshold</td>
+<td>At least one issuer-bound range proof</td>
+</tr>
+<tr>
+<td>3 Sovereign</td>
+<td>Multi-issuer quorum plus sealed claims</td>
+<td>Two distinct issuers, two predicates, sealed-claims reference</td>
+</tr>
+</tbody></table>
+<p>A presentation is built locally from the holder’s private vault and bound to the passport, disclosed attributes, predicate statements and a verifier nonce through a Schnorr holder proof. The verifier checks structure, signatures, the trusted-issuer allowlist, Merkle paths, predicate proofs and the holder proof.</p>
+<p>Level 3’s sealed-claims reference is a local confidential-compute simulation, not hardware attestation and not the Arcium network. Demo issuers use public deterministic keys: anyone can mint a demo passport. The mechanism is real; the real-world identity assurance is not.</p>
+<h2>5. Try it in five minutes</h2>
+<ol>
+<li>Open <code>/studio</code> and select <strong>Knowledge proof</strong>. Generate a proof, inspect the artifact, change one field and verify again. The tampered artifact must fail.</li>
+<li>Open <code>/studio</code> and select <strong>Range proof</strong>. Prove a value inside a bit range, then try a value outside it. The verifier accepts the first and rejects the second.</li>
+<li>Open <code>/passport</code>. Issue a level 2 or level 3 passport, present it, and verify the presentation. The vault stays in browser state; the presentation reveals only the chosen attributes and predicates.</li>
+<li>Inspect the same flow over HTTP: <code>POST /api/v1/verify/knowledge</code>, <code>POST /api/v1/verify/range</code>, <code>POST /api/v1/passport/issue-demo</code> and <code>POST /api/v1/passport/verify</code>.</li>
+</ol>
+<p>No witness value needs to be sent to the server for the local proof flows. The server receives public statements, proofs and, for the demo issuance route, public keys and attribute descriptions.</p>
+<h2>6. What this does not prove</h2>
+<ul>
+<li>Demo credentials and demo passports are not identity, KYC, eIDAS or government identity.</li>
+<li>There is no independent third-party audit yet and no post-quantum security.</li>
+<li>There is no revocation, persistence or presentation replay store; verifier nonces are the replay control.</li>
+<li>The verifier must trust an issuer allowlist. The proof cannot make a dishonest issuer honest.</li>
+<li>Level 3 sealing is a local simulation, not a hardware enclave or confidential-compute attestation.</li>
+<li>Groth16 and general zk-SNARK circuits are not implemented. These are explicit, inspectable primitives, not a universal circuit compiler.</li>
+</ul>
+<p>See <a href="KNOWN_LIMITATIONS.html">Known limitations</a>, <a href="SECURITY_MODEL.html">Security model</a> and <a href="THREAT_MODEL.html">Threat model</a> for the full list.</p>
+<h2>7. Where the code lives</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>packages/core/src/knowledge.ts</code></td>
+<td>Schnorr proof generation and strict verification</td>
+</tr>
+<tr>
+<td><code>packages/core/src/pedersen.ts</code></td>
+<td>Curve arithmetic, scalars, random nonces</td>
+</tr>
+<tr>
+<td><code>packages/core/src/commitment.ts</code></td>
+<td>Pedersen commitments and opening verification</td>
+</tr>
+<tr>
+<td><code>packages/core/src/range.ts</code></td>
+<td>Bit commitments, CDS94 OR proofs, range verification</td>
+</tr>
+<tr>
+<td><code>packages/core/src/merkle.ts</code></td>
+<td>Poseidon Merkle roots, paths and inclusion checks</td>
+</tr>
+<tr>
+<td><code>packages/core/src/credentials.ts</code></td>
+<td>Attribute leaves, demo issuance and selective disclosure</td>
+</tr>
+<tr>
+<td><code>packages/core/src/passport.ts</code></td>
+<td>Level policy, issuance, presentation, verification</td>
+</tr>
+<tr>
+<td><code>packages/core/src/arcium.ts</code></td>
+<td>Sealed envelope simulation used by level 3</td>
+</tr>
+</tbody></table>
+<p>The important design rule is simple: private witness is generated and used in the holder’s browser; verifiers receive public artifacts. If an integration needs a value itself, it is no longer asking for a zero-knowledge proof.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="REPOSITORY_STRUCTURE.html"><span>Previous</span><strong>Repository structure &amp; frontend/backend split</strong></a>
+    <a class="next" href="PROTOCOL_ARCHITECTURE.html"><span>Next</span><strong>Protocol architecture</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

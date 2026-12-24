@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threat model · RivicQ Protocol</title>
+  <meta name="description" content="Adversaries, assets, attack surfaces, mitigations and accepted residual risks for v0.2.0-pilot.1.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html" aria-current="page">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>THREAT_MODEL</span></nav>
+      <article class="prose"><h1>Threat Model</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Method:</strong> Asset/entry-point analysis with STRIDE-style prompts. This is a design-time threat model, not a penetration test.</p>
+<h2>1. System boundary</h2>
+<pre><code>[Holder browser] --HTTPS--&gt; [Next.js web + API] --in-process--&gt; [protocol core]
+        |                          |
+        |                          +--&gt; stdout structured logs
+        +--&gt; localStorage (aggregate activity only)
+
+[Integrator backend] --HTTPS--&gt; [same API]
+</code></pre>
+<p>Trusted computing base for verification: the deployed Next.js service, the protocol core code, Node.js, and dependencies. TLS termination is trusted but operator-controlled.</p>
+<p>Out of scope: legacy <code>crosschain-hub</code>, Solana/EVM programs, Helm/Terraform, hosting control plane, user device integrity.</p>
+<h2>2. Assets and impact</h2>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Confidentiality</th>
+<th>Integrity</th>
+<th>Availability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Private keys / blindings / values / vaults</td>
+<td>Critical</td>
+<td>Critical</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Issuer signing key</td>
+<td>Critical (demo key public by design)</td>
+<td>Critical</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Verification correctness</td>
+<td>Low</td>
+<td>Critical</td>
+<td>High</td>
+</tr>
+<tr>
+<td>API availability</td>
+<td>Low</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+<tr>
+<td>User trust / reputation</td>
+<td>Medium</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Deployment secrets</td>
+<td>Critical</td>
+<td>Critical</td>
+<td>Medium</td>
+</tr>
+</tbody></table>
+<h2>3. Entry points</h2>
+<table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Exposure</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /api/v1/health</code></td>
+<td>Public</td>
+<td>No auth; uptime information</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/protocol</code></td>
+<td>Public</td>
+<td>Algorithm metadata and limitations</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/verify/*</code></td>
+<td>Public</td>
+<td>Public artifacts</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/commitments/verify</code></td>
+<td>Public</td>
+<td>Accepts an opening (private by nature)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/merkle/*</code></td>
+<td>Public</td>
+<td>Field-element leaves / proofs</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/credentials/issue-demo</code></td>
+<td>Public</td>
+<td>Issues demo credentials with a public key; returns vault</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/credentials/verify</code></td>
+<td>Public</td>
+<td>Presentation + nonce</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/passport/issue-demo</code></td>
+<td>Public</td>
+<td>Issues demo passports with public keys; returns vault; L3 seals a reference</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/passport/verify</code></td>
+<td>Public</td>
+<td>Presentation + nonce + optional required level</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/confidential/key</code></td>
+<td>Public</td>
+<td>Envelope public key and receipt signer</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/confidential/verify</code></td>
+<td>Public</td>
+<td>Encrypted witness envelope; decrypted in the enclave boundary</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/confidential/receipt/verify</code></td>
+<td>Public</td>
+<td>Signed execution receipt</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/standards</code></td>
+<td>Public</td>
+<td>Configuration state only; no secrets</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/standards/bsi/check</code></td>
+<td>Public</td>
+<td>Algorithm names and optional key sizes</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/standards/eidas/validate</code></td>
+<td>Config-gated</td>
+<td>Forwards documents to a configured QTSP; optional API-key/OIDC gate</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/web3/ton/account</code></td>
+<td>Config-gated</td>
+<td>Address lookup; outbound TON API fetch; optional API-key/OIDC gate</td>
+</tr>
+<tr>
+<td>Web UI forms</td>
+<td>Public</td>
+<td>Proof/credential witness processed locally; Arcium Lab sends an encrypted envelope</td>
+</tr>
+<tr>
+<td>Browser <code>localStorage</code></td>
+<td>Same-origin</td>
+<td>Aggregate activity only</td>
+</tr>
+<tr>
+<td>Build/deploy pipeline</td>
+<td>Maintainer-only</td>
+<td>Supply-chain surface</td>
+</tr>
+</tbody></table>
+<p>Only eIDAS and TON can require authentication in v0.2.0-pilot.1; the core demo endpoints remain public.</p>
+<h2>4. Threat analysis</h2>
+<h3>4.1 Spoofing</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Impersonate a verifier to collect artifacts</td>
+<td>Medium</td>
+<td>Low/Medium</td>
+<td>Artifacts are public; no witness sent</td>
+<td>Disclosed attributes in a presentation are visible to whoever receives it</td>
+</tr>
+<tr>
+<td>Impersonate an issuer</td>
+<td>High for demo</td>
+<td>High for real identity</td>
+<td>Issuer allowlist; demo keys explicitly untrusted</td>
+<td>Anyone can mint demo credentials and passports; no issuer authentication</td>
+</tr>
+<tr>
+<td>Spoof API via DNS/HTTP</td>
+<td>Low with TLS</td>
+<td>High</td>
+<td>TLS assumed; HSTS not configured by the app</td>
+<td>Operator must configure HSTS</td>
+</tr>
+<tr>
+<td>Forge a Schnorr proof</td>
+<td>Very low under assumptions</td>
+<td>Critical</td>
+<td>Strict verification</td>
+<td>Depends on curve/hash assumptions</td>
+</tr>
+<tr>
+<td>Substitute a holder DID</td>
+<td>Medium</td>
+<td>High</td>
+<td>DID is derived from holder key, signed by issuer and re-checked</td>
+<td>Requires issuer key compromise to forge</td>
+</tr>
+<tr>
+<td>Impersonate a QTSP endpoint</td>
+<td>Low with TLS</td>
+<td>High</td>
+<td>Endpoint fixed by environment; response marked external</td>
+<td>Operator must secure DNS/TLS and credentials</td>
+</tr>
+</tbody></table>
+<h3>4.2 Tampering</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Modify artifact in transit</td>
+<td>Proof equations fail; no reliance on transport integrity for correctness</td>
+<td>Availability tampering only</td>
+</tr>
+<tr>
+<td>Modify embedded challenge</td>
+<td>Rejected against recomputation</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify Merkle path/index</td>
+<td>Structural checks + root recomputation</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify disclosed credential value</td>
+<td>Leaf/path mismatch</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify passport disclosure or level</td>
+<td>Merkle/policy/signature checks fail</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Swap passport predicate commitment or threshold</td>
+<td>Proof context and commitment relation fail</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Replay a sealed envelope on one instance</td>
+<td>Single-use session cache returns 409</td>
+<td>Not shared across replicas or restarts</td>
+</tr>
+<tr>
+<td>Modify sealed envelope policy/digest</td>
+<td>AAD/digest recomputation fails</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify execution receipt</td>
+<td>secp256k1 signature verification fails</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify credential metadata/signature</td>
+<td>ECDSA verification fails</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify holderDid</td>
+<td>Issuer signature and DID/key binding fail</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Poison TON upstream response</td>
+<td>Untrusted display data only; no value action</td>
+<td>Integrator must not treat it as ownership proof</td>
+</tr>
+<tr>
+<td>Modify ECIES ciphertext/AAD</td>
+<td>AES-GCM authentication fails</td>
+<td>None identified</td>
+</tr>
+<tr>
+<td>Modify JS bundle at rest</td>
+<td>Subresource integrity not used; TLS + platform integrity</td>
+<td>Compromised host can alter behaviour</td>
+</tr>
+<tr>
+<td>Modify logs</td>
+<td>Operator trust</td>
+<td>Operator-dependent</td>
+</tr>
+</tbody></table>
+<h3>4.3 Repudiation</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Holder denies generating an artifact</td>
+<td>None; artifacts are bearer objects, no signatures over session</td>
+<td>No non-repudiation</td>
+</tr>
+<tr>
+<td>Verifier denies returning a verdict</td>
+<td>requestId returned, but no server-side persistence</td>
+<td>No audit trail</td>
+</tr>
+<tr>
+<td>Issuer denies signing a credential</td>
+<td>Issuer signature is cryptographic evidence</td>
+<td>Issuer key custody is external</td>
+</tr>
+</tbody></table>
+<h3>4.4 Information disclosure</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Witness sent to API</td>
+<td>Proof endpoints accept public artifacts only; confidential envelopes are encrypted to the enclave key</td>
+<td>A malicious client can send anything it wants, but that is its own data; the enclave decrypts confidential payloads</td>
+</tr>
+<tr>
+<td>Witness in logs</td>
+<td>Bodies not logged; redaction; confidential witness not echoed</td>
+<td>Host access logs may include URLs; avoid witness in URLs</td>
+</tr>
+<tr>
+<td>Witness in local storage</td>
+<td>Only aggregate activity stored</td>
+<td>XSS could read activity (low sensitivity)</td>
+</tr>
+<tr>
+<td>Vault returned by demo issuance</td>
+<td>Explicit warning; demo only</td>
+<td>Credential/passport vaults traverse network; TLS required; browsers may retain in memory</td>
+</tr>
+<tr>
+<td>Demo enclave key is public</td>
+<td>Mode and warnings surfaced everywhere</td>
+<td>Demo confidential envelopes are not confidential by design</td>
+</tr>
+<tr>
+<td>Verbose error leaks data</td>
+<td>Bounded reasons; no body echo</td>
+<td>Reason strings may reveal which check failed (acceptable)</td>
+</tr>
+<tr>
+<td>Timing side channels</td>
+<td>Not assessed</td>
+<td>Potential key/value leakage in hostile co-located settings</td>
+</tr>
+<tr>
+<td>Browser extensions</td>
+<td>None</td>
+<td>Full witness access possible</td>
+</tr>
+<tr>
+<td>QTSP/TON upstream sees forwarded data</td>
+<td>Explicit external boundary; minimal fields forwarded</td>
+<td>Subject to provider logging, retention and jurisdiction</td>
+</tr>
+</tbody></table>
+<h3>4.5 Denial of service</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Huge bodies</td>
+<td>96 KiB cap</td>
+<td>Reverse proxy should enforce too</td>
+</tr>
+<tr>
+<td>Pathological arrays</td>
+<td>Schema bounds; protocol limits</td>
+<td>Some CPU cost remains</td>
+</tr>
+<tr>
+<td>Request floods</td>
+<td>Token bucket 60/min per client key</td>
+<td>Per-instance; spoofed <code>x-forwarded-for</code> may evade if proxy does not sanitise</td>
+</tr>
+<tr>
+<td>Expensive Merkle builds</td>
+<td>API caps 256 leaves; depth ≤16</td>
+<td>CPU bounded but non-trivial</td>
+</tr>
+<tr>
+<td>Credential issuance spam</td>
+<td>Rate limit</td>
+<td>Public endpoint remains abusable within limits</td>
+</tr>
+<tr>
+<td>Log flooding</td>
+<td>Rate limit</td>
+<td>Operator-level</td>
+</tr>
+<tr>
+<td>Slow or malicious QTSP</td>
+<td>10 s timeout; 512 KiB response cap; 502 on failure</td>
+<td>Provider can still delay within timeout</td>
+</tr>
+<tr>
+<td>TON API abuse/poisoning</td>
+<td>Fixed address format; outbound endpoint configured; response cap</td>
+<td>Public endpoint is rate-limited and untrusted</td>
+</tr>
+<tr>
+<td>Worker isolate bypasses rate limit</td>
+<td>Per-isolate limiter acknowledged</td>
+<td>Use Cloudflare edge rate limiting; Redis/Valkey is available on Node/OpenShift</td>
+</tr>
+</tbody></table>
+<h3>4.6 Elevation of privilege</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Call privileged endpoint</td>
+<td>External routes can require API-key/OIDC auth</td>
+<td>Core demo endpoints remain public; no RBAC or tenant isolation</td>
+</tr>
+<tr>
+<td>Tenant isolation bypass</td>
+<td>No tenants exist</td>
+<td>Future accounts must introduce isolation</td>
+</tr>
+<tr>
+<td>Prototype/legacy code accidentally deployed</td>
+<td>New root Dockerfile targets web app only; docs mark legacy</td>
+<td>Human process risk</td>
+</tr>
+<tr>
+<td>Co-deployment with CSPM/EaaS</td>
+<td>Documented prohibition</td>
+<td>Human process risk</td>
+</tr>
+</tbody></table>
+<h2>5. High-value abuse scenarios</h2>
+<h3>Scenario A: “Verified identity” fraud</h3>
+<p>An attacker mints a demo credential with any attributes and presents it. The API returns <code>valid: true</code> because the demo issuer is trusted by default.</p>
+<ul>
+<li><strong>Impact:</strong> If a relying party interprets <code>valid</code> as real identity, fraud follows.</li>
+<li><strong>Mitigation:</strong> UI, docs, protocol metadata and issuer warnings state that demo credentials confer no identity assurance.</li>
+<li><strong>Residual:</strong> The API cannot prevent a careless integrator from misinterpreting the result. Production deployments must replace the issuer allowlist and must not enable demo issuance.</li>
+</ul>
+<h3>Scenario B: Commitment-opening disclosure</h3>
+<p>An integrator uses <code>/api/v1/commitments/verify</code> with a sensitive value and blinding, believing it is a zero-knowledge proof.</p>
+<ul>
+<li><strong>Impact:</strong> The verifier learns the value.</li>
+<li><strong>Mitigation:</strong> Endpoint documentation and UI callout warn that the opening is revealed; range proofs are recommended.</li>
+<li><strong>Residual:</strong> API design deliberately supports openings; misuse is possible.</li>
+</ul>
+<h3>Scenario C: Rate-limit bypass via header spoofing</h3>
+<p>If the app is exposed directly and a client sets <code>x-forwarded-for</code> arbitrarily, buckets can be split.</p>
+<ul>
+<li><strong>Mitigation:</strong> Use a trusted proxy that overwrites forwarding headers.</li>
+<li><strong>Residual:</strong> Deployment-dependent.</li>
+</ul>
+<h3>Scenario D: XSS on the product origin</h3>
+<p>If an XSS vulnerability existed, it could read witness currently in memory and local activity.</p>
+<ul>
+<li><strong>Mitigation:</strong> React escaping, no <code>dangerouslySetInnerHTML</code> on user content (only trusted synced docs), no third-party scripts, strict headers, CSP/HSTS in production.</li>
+<li><strong>Residual:</strong> The CSP allows inline scripts because the prerendered Next.js pages cannot use a request nonce. A supply-chain or app vulnerability could still compromise the origin.</li>
+</ul>
+<h3>Scenario E: Quantum adversary records artifacts</h3>
+<ul>
+<li><strong>Impact:</strong> ECDLP-based proofs and signatures become forgeable; confidentiality of ECIES fails.</li>
+<li><strong>Mitigation:</strong> None in this release; roadmap research only.</li>
+<li><strong>Residual:</strong> Accepted and disclosed. Do not describe this release as quantum-safe.</li>
+</ul>
+<h2>6. Accepted risks (v0.2.0-pilot.1)</h2>
+<ol>
+<li>No external audit.</li>
+<li>Public demo issuer and demo issuance endpoint.</li>
+<li>External-route auth is optional; core demo API remains public; no RBAC/tenant isolation.</li>
+<li>No persistence or revocation; verification challenges and envelope replay records are per-instance memory only.</li>
+<li>In-memory per-instance rate limiting unless Redis/Valkey is configured; Workers remain per isolate.</li>
+<li>JavaScript timing/side-channel exposure.</li>
+<li>CSP allows inline scripts; WAF/DDoS rules are deployment controls, not shipped.</li>
+<li>Host/platform logging beyond application control.</li>
+<li>Classical cryptography only.</li>
+</ol>
+<h2>7. Security requirements for the next release</h2>
+<p>Blocking before production use:</p>
+<ul>
+<li>Independent audit of core primitives and API.</li>
+<li>Authorisation, tenant isolation and per-key quotas; keep the external-route auth gate enabled.</li>
+<li>Production issuer key management (HSM/KMS) and revocation.</li>
+<li>Shared rate limiting and gateway hardening.</li>
+<li>CSP, HSTS and dependency monitoring.</li>
+<li>Persistent audit logging with a documented data-retention policy.</li>
+<li>Incident response and key-compromise runbooks.</li>
+<li>Explicit separation from CSPM/EaaS in deployment and credentials.</li>
+</ul>
+<p>See <code>GO_LIVE_CHECKLIST.md</code>.</p>
+<h2>8. Review triggers</h2>
+<p>Re-run this threat model when:</p>
+<ul>
+<li>a new endpoint or artifact type is added,</li>
+<li>authentication or persistence is introduced,</li>
+<li>issuer handling changes,</li>
+<li>the protocol is embedded in another product,</li>
+<li>a dependency with cryptographic responsibility changes,</li>
+<li>an audit finding is received.</li>
+</ul>
+<h2>9. Related documents</h2>
+<ul>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>SECURITY_REVIEW.md</code></li>
+<li><code>PROTOCOL_AUDIT.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="SECURITY_MODEL.html"><span>Previous</span><strong>Security model</strong></a>
+    <a class="next" href="SECURITY_REVIEW.html"><span>Next</span><strong>Internal security review</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security hardening &amp; cloud deployment · RivicQ Protocol</title>
+  <meta name="description" content="OpenShift/Red Hat, Keycloak, Valkey, Vault, cosign, Cloudflare controls, verification evidence and residual risks.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html" aria-current="page">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>SECURITY_HARDENING_ANALYSIS</span></nav>
+      <article class="prose"><h1>Security Hardening and Cloud Deployment Analysis</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Date:</strong> 2026-12-10 (counts refreshed 2026-12-23)
+<strong>Status:</strong> Code and manifests implemented and verified locally. No live OpenShift
+or Cloudflare deployment has been performed from this repository.
+<strong>Scope:</strong> OpenShift/Red Hat stack, Keycloak OIDC, Valkey/Redis rate limiting,
+Vault/External Secrets, service-mesh mTLS, supply-chain signing, Cloudflare
+edge controls, and the application security headers/auth gates.</p>
+<blockquote>
+<p><strong>Controlled-pilot note (v0.2.0-pilot.1):</strong> The deployment and edge-control
+evidence below was gathered during the v0.1.0-rc.1 platform review and remains
+workflow/manifest verification only. The v0.2 controlled pilot does not deploy
+that infrastructure. Application-level evidence for this release is the
+106-test suite (50 core, 35 enterprise, 21 web), 45 API route handlers
+(19 public <code>/api/v1</code> + 26 enterprise <code>/api/enterprise/v1</code>), the enterprise
+HTTP/UI smoke runs, local challenge issue/consume/replay checks, and local
+core/browser/enterprise benchmark harness runs.</p>
+</blockquote>
+<h2>1. Executive summary</h2>
+<p>This change closes several previously open hardening gaps:</p>
+<table>
+<thead>
+<tr>
+<th>Gap before</th>
+<th>Change now</th>
+<th>Verified</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No CSP or HSTS</td>
+<td>CSP and HSTS emitted by the app in production</td>
+<td>Header smoke test</td>
+</tr>
+<tr>
+<td>No auth on external-service routes</td>
+<td>API-key and OIDC bearer validation for eIDAS/TON routes, fail-closed production config</td>
+<td>Unit + HTTP smoke</td>
+</tr>
+<tr>
+<td>Per-instance rate limiting only</td>
+<td>Optional Redis/Valkey shared token bucket with in-memory fallback</td>
+<td>Live local Redis test</td>
+</tr>
+<tr>
+<td>Unsigned images, no SBOM/provenance</td>
+<td>Trivy gate, SPDX SBOM, keyless cosign, SBOM attestation, build provenance, CD verification</td>
+<td>Workflow review only</td>
+</tr>
+<tr>
+<td>No Kubernetes deployment bundle</td>
+<td>OpenShift Kustomize base/overlays, restricted SCC posture, NetworkPolicy, HPA, PDB, Route, UBI image</td>
+<td><code>kubectl kustomize</code></td>
+</tr>
+<tr>
+<td>No edge policy</td>
+<td>Cloudflare TLS/HSTS automation and WAF/rate-limit checklist</td>
+<td>Dry-run only</td>
+</tr>
+<tr>
+<td>Missing tests for auth/rate limit</td>
+<td>7 web Vitest tests added</td>
+<td><code>npm run test --workspace @rivicq/web</code></td>
+</tr>
+</tbody></table>
+<p>The core protocol behaviour, cryptography, API schemas and honesty statements
+are unchanged. No claim of FIPS 140 validation, eIDAS certification, third-party
+audit, production readiness or TON ownership proof is added.</p>
+<h2>2. Identity and authentication</h2>
+<h3>2.1 API keys</h3>
+<ul>
+<li><code>RIVICQ_API_KEYS</code> is a comma-separated list. Keys shorter than 16 characters
+are ignored.</li>
+<li>Presented keys are hashed with SHA-256 and compared to configured hashes with
+<code>timingSafeEqual</code>; comparison continues across all configured keys.</li>
+<li>Accepted via <code>x-api-key</code> or <code>Authorization: Bearer &lt;key&gt;</code>.</li>
+<li>Raw keys are never logged or returned by <code>/api/v1/standards</code>.</li>
+</ul>
+<h3>2.2 OIDC / Red Hat build of Keycloak</h3>
+<ul>
+<li><code>RIVICQ_OIDC_ISSUER</code>, <code>RIVICQ_OIDC_AUDIENCE</code>, optional
+<code>RIVICQ_OIDC_JWKS_URL</code>, and <code>RIVICQ_OIDC_REQUIRED_SCOPE</code>.</li>
+<li>JWKS is discovered from <code>/.well-known/openid-configuration</code> when no explicit
+JWKS URL is supplied; discovery and JWKS responses are size- and time-capped.</li>
+<li>JWT verification checks issuer, audience, expiry and an algorithm allowlist
+(<code>RS256</code>, <code>PS256</code>, <code>ES256</code>, <code>EdDSA</code>) with a 5-second clock tolerance.</li>
+<li>A required scope (default <code>rivicq:verify</code> in the OpenShift ConfigMap) must be
+present in <code>scope</code> or <code>scp</code>.</li>
+<li>The bundled Keycloak realm <code>deploy/openshift/optional/keycloak-realm.json</code>
+includes a bearer-only API client, a service-account client, the
+<code>rivicq:verify</code> client scope and an audience mapper.</li>
+</ul>
+<h3>2.3 Enforcement model</h3>
+<ul>
+<li><code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL=true</code> gate applies to
+<code>POST /api/v1/standards/eidas/validate</code> and
+<code>GET /api/v1/web3/ton/account</code> only.</li>
+<li>If no API key or OIDC issuer is configured while the gate is enabled, the
+routes fail closed with <code>503 AUTH_NOT_CONFIGURED</code>.</li>
+<li>With auth configured, missing credentials return <code>401 AUTH_REQUIRED</code>, invalid
+credentials return <code>401 INVALID_CREDENTIALS</code>, and a missing scope returns
+<code>403 INSUFFICIENT_SCOPE</code>.</li>
+<li>Core demonstration endpoints remain deliberately unauthenticated so the
+public evaluator keeps working. This is not an authorisation boundary for
+real credentials or value-bearing actions.</li>
+</ul>
+<h2>3. Rate limiting</h2>
+<ul>
+<li><code>RIVICQ_REDIS_URL</code> enables a shared Redis/Valkey token bucket implemented in a
+single Lua script (atomic refill + consume).</li>
+<li>Client identifiers are SHA-256 hashed before being stored as Redis keys; raw
+IPs are not persisted.</li>
+<li><code>RIVICQ_RATE_LIMIT_PER_MINUTE</code> controls the shared bucket and burst (10-6000,
+default 60).</li>
+<li>Redis connection and command timeouts are 1.5 s, offline queueing is disabled,
+and failures fall back to the per-instance memory limiter with a 30-second
+backoff and one structured warning.</li>
+<li>Live verification: Redis 8.12.2, 10 requests allowed, 11th and 12th returned
+<code>429</code>, Redis held one hashed bucket with a TTL.</li>
+<li>Cloudflare Workers do not use this TCP path; leave <code>RIVICQ_REDIS_URL</code> unset
+there and enforce the authoritative limit at the edge. The OpenShift bundle
+includes an optional single-node Valkey reference.</li>
+</ul>
+<h2>4. HTTP security headers</h2>
+<p>Production responses now emit:</p>
+<ul>
+<li>CSP: <code>default-src &#39;self&#39;</code>, <code>script-src &#39;self&#39; &#39;unsafe-inline&#39;</code>,
+<code>style-src &#39;self&#39; &#39;unsafe-inline&#39;</code>, <code>img-src &#39;self&#39; data: blob:</code>,
+<code>connect-src &#39;self&#39;</code>, <code>object-src &#39;none&#39;</code>, <code>frame-src &#39;none&#39;</code>,
+<code>frame-ancestors &#39;none&#39;</code>, <code>base-uri &#39;self&#39;</code>, <code>form-action &#39;self&#39;</code>,
+<code>upgrade-insecure-requests</code>.</li>
+<li>HSTS: <code>max-age=63072000; includeSubDomains; preload</code>.</li>
+<li><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>,
+<code>Referrer-Policy: strict-origin-when-cross-origin</code>,
+<code>Permissions-Policy</code> restrictions, <code>Cross-Origin-Opener-Policy: same-origin</code>,
+<code>Cross-Origin-Resource-Policy: same-origin</code>,
+<code>Origin-Agent-Cluster: ?1</code>, and <code>X-Permitted-Cross-Domain-Policies: none</code>.</li>
+</ul>
+<p>Nonce-based CSP was implemented and tested first, but Next.js prerendered pages
+do not receive the request nonce, so scripts were blocked. The shipped CSP
+therefore uses <code>&#39;unsafe-inline&#39;</code> for scripts. This is a real residual XSS
+mitigation gap and is documented rather than hidden.</p>
+<h2>5. Supply chain</h2>
+<p>Release workflow now:</p>
+<ol>
+<li>Builds the image locally.</li>
+<li>Scans it with Trivy (<code>CRITICAL,HIGH</code>, fail on findings).</li>
+<li>Generates an SPDX JSON SBOM with Syft.</li>
+<li>Pushes the scanned image.</li>
+<li>Signs the digest with keyless cosign using GitHub Actions OIDC and Rekor.</li>
+<li>Attests the SBOM with cosign.</li>
+<li>Publishes GitHub build provenance.</li>
+<li>Uploads the SBOM to the GitHub release.</li>
+</ol>
+<p>Promotion workflow verifies the cosign signature and SPDX attestation before
+retagging. Weekly OpenSSF Scorecard, Dependabot groups, Gitleaks, CodeQL and the
+existing Trivy SARIF job remain in place. The release workflow has not been
+executed here; no version tag has been pushed and no GitHub Actions run evidence
+is available from this environment. Workflow files are in place, and workflow
+secrets are documented in <code>.github/SECRETS.md</code>.</p>
+<h2>6. OpenShift / Red Hat bundle</h2>
+<p><code>deploy/openshift</code> contains a Kustomize base and staging/production overlays:</p>
+<ul>
+<li>UBI 9 Node.js 22 multi-stage image (<code>Dockerfile.ubi</code>), non-root user 1001.</li>
+<li>Restricted pod security: <code>runAsNonRoot</code>, <code>RuntimeDefault</code> seccomp, no
+privilege escalation, all capabilities dropped, read-only root filesystem.</li>
+<li>Service account token not mounted.</li>
+<li>TLS edge Route with HTTP-to-HTTPS redirect.</li>
+<li>Default-deny NetworkPolicy plus explicit ingress from the OpenShift router,
+DNS, Valkey and public HTTPS egress (private ranges excluded).</li>
+<li>3 replicas in production, rolling update with zero unavailable, PDB, HPA,
+topology spread and probes.</li>
+<li>Secret referenced without <code>optional</code>, so missing secrets fail closed.</li>
+<li>Optional Valkey, Vault/External Secrets, Keycloak realm, OSSM STRICT mTLS,
+ServiceMonitor and Kyverno policies.</li>
+<li><code>kubectl kustomize</code> succeeds for both overlays. No cluster apply was run.</li>
+</ul>
+<h2>7. Cloudflare</h2>
+<ul>
+<li>OpenNext Workers build passes with the new dependencies and is verified again
+after this change.</li>
+<li><code>scripts/cloudflare-harden.mjs --apply</code> can set Full (strict) TLS, TLS 1.2
+minimum, TLS 1.3, Always Use HTTPS, HSTS, security level, browser check and
+0-RTT off.</li>
+<li>WAF/rate-limit/access/logpush settings require account-specific rules and are
+documented as a checklist; dry-run output is verified.</li>
+<li>Worker rate limiting remains per isolate. Edge rules are the authoritative
+shared limit; Redis is a Node/OpenShift feature in this release.</li>
+</ul>
+<h2>8. Verification evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run typecheck</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>npm run test:all</code></td>
+<td>106 tests pass (50 core + 35 enterprise + 21 web)</td>
+</tr>
+<tr>
+<td><code>npm run lint</code></td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>Pass, Next.js 16.5.1, 45 API route handlers (19 public + 26 enterprise)</td>
+</tr>
+<tr>
+<td><code>node scripts/build-github-pages.mjs</code></td>
+<td>Pass, 27 docs + landing/about/404 + 2 diagrams</td>
+</tr>
+<tr>
+<td><code>npm run cf:build --workspace @rivicq/web</code></td>
+<td>Pass, OpenNext 1.20.20</td>
+</tr>
+<tr>
+<td><code>kubectl kustomize</code> production/staging</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Header smoke test</td>
+<td>CSP, HSTS, COOP/CORP and frame denial present</td>
+</tr>
+<tr>
+<td>TON route without auth</td>
+<td><code>401 AUTH_REQUIRED</code> when auth is required</td>
+</tr>
+<tr>
+<td>TON route with API key</td>
+<td><code>200</code></td>
+</tr>
+<tr>
+<td>Redis shared limiter</td>
+<td>10 allowed, then <code>429</code>; hashed key in Redis</td>
+</tr>
+<tr>
+<td>Cloudflare script</td>
+<td>Dry-run JSON plan printed</td>
+</tr>
+<tr>
+<td>Docker/UBI image build</td>
+<td>Not run; Docker/Podman unavailable</td>
+</tr>
+<tr>
+<td>Live OpenShift/Quay/Keycloak/Vault/OSSM/Kyverno</td>
+<td>Not run; credentials and cluster access pending</td>
+</tr>
+<tr>
+<td>Live Cloudflare settings/WAF</td>
+<td>Not run; API token and zone ID pending</td>
+</tr>
+</tbody></table>
+<h2>9. Residual risks and open items</h2>
+<ol>
+<li><strong>No third-party audit.</strong> The highest-impact unresolved risk.</li>
+<li><strong>CSP uses <code>&#39;unsafe-inline&#39;</code> for scripts.</strong> Nonce CSP is incompatible with
+the current prerendered Next.js pages without architectural changes.</li>
+<li><strong>Core API remains unauthenticated.</strong> Only external-service routes are gated.
+Do not treat demo endpoints as an authorisation boundary.</li>
+<li><strong>OIDC path not tested against a live Keycloak.</strong> Unit and header tests cover
+the gate, but issuer/JWKS/scope interoperability needs staging verification.</li>
+<li><strong>Valkey, OpenShift, Quay, Vault, OSSM and Kyverno are manifest-verified, not
+runtime-verified.</strong> The optional Valkey single-node file is not HA.</li>
+<li><strong>No FIPS claim.</strong> secp256k1 is not FIPS-approved; BSI mapping already flags
+it as a warning. Do not enable FIPS-mode claims without cryptographic review.</li>
+<li><strong>Workers rate limiting is per isolate.</strong> Edge rules or a supported shared
+store are required for a global limit.</li>
+<li><strong>No WAF, Access or Logpush applied.</strong> The script and checklist are ready but
+require account credentials.</li>
+<li><strong>Release and deployment workflows have not been executed in GitHub.</strong> Branch
+push works over SSH and the workflow files are wired, but keyless signing,
+provenance, image promotion and live deployment need a tagged/authorized run.</li>
+<li><strong>No independent eIDAS QTSP contract or TON ownership proof.</strong> Those remain
+external/config-gated capabilities, not claims of this bundle.</li>
+</ol>
+<h2>10. Deployment sequence</h2>
+<ol>
+<li>Merge the reviewed branch into <code>main</code>, apply the repository settings in
+<code>.github/GITHUB_SETUP.md</code> (branch protection, environments, Pages source and
+security features), and create a signed version tag so the hardened release
+workflow can run.</li>
+<li>Build/push the UBI image to Quay, record the digest, and sign it.</li>
+<li>Create the OpenShift namespace and <code>rivicq-app-secrets</code> (Vault/ESO or CLI);
+deploy optional Valkey and Keycloak; apply the production overlay.</li>
+<li>Set the Cloudflare zone ID/token and run the edge hardening script; apply
+WAF/rate-limit/Access rules; configure Logpush.</li>
+<li>Run the verification commands in <code>deploy/openshift/README.md</code> and
+<code>deploy/cloudflare/README.md</code>, including a real Keycloak token test.</li>
+<li>Update <code>GO_LIVE_CHECKLIST.md</code> only after each item has evidence.</li>
+</ol>
+<p>Do not paste API tokens or cluster passwords into chat. Use local <code>oc login</code>
+and <code>wrangler login</code>, or set repository/environment secrets.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="INTEGRATIONS.html"><span>Previous</span><strong>Integrations overview</strong></a>
+    <a class="next" href="PROOF_LIFECYCLE.html"><span>Next</span><strong>Proof lifecycle</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

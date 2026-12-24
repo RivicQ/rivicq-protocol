@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise security &amp; threat model · RivicQ Protocol</title>
+  <meta name="description" content="Assets, trust boundaries, STRIDE threats, implemented controls, verification evidence, gaps and audit-readiness plan.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html" aria-current="page">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ENTERPRISE_SECURITY</span></nav>
+      <article class="prose"><h1>Enterprise security &amp; threat model</h1>
+<p>This document describes the security posture of the RivicQ Enterprise control plane (<code>enterprise/</code>, <code>/enterprise</code>, <code>/api/enterprise/v1</code>). It is written for pilot customers, reviewers and future auditors. It is <strong>not</strong> an audit report: no independent assessment has been performed.</p>
+<blockquote>
+<p><strong>Bottom line.</strong> The pilot implements real access control, tenant isolation, single-use verification challenges, sealed issuer keys, CSRF protection, quotas and an audit trail, and those properties are covered by automated tests. It does <strong>not</strong> yet include external KMS/HSM, SSO, tamper-evident audit storage, live-verified D1 deployment, multi-region high availability or an independent audit. The compliance report is an automated, evidence-backed <strong>self-assessment</strong> that explicitly lists these gaps — it is not a certification. Do not process regulated identity data or production secrets through it.</p>
+</blockquote>
+<h2>Assets and trust boundaries</h2>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Where it lives</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Holder attribute values and openings (vault)</td>
+<td>Client browser only during issuance/verification</td>
+<td>Never sent to the enterprise server at verification; returned once at issuance; <strong>not persisted</strong> (verified by tests and DB scan)</td>
+</tr>
+<tr>
+<td>Issuer private keys (software provider)</td>
+<td>Sealed in <code>issuer_keys</code> table</td>
+<td>AES-256-GCM with HKDF-SHA256 key derived from <code>RIVICQ_ENTERPRISE_MASTER_KEY</code>; context binds org/issuer/key id; plaintext only in memory during signing</td>
+</tr>
+<tr>
+<td>User passwords</td>
+<td><code>users.password_hash/salt</code></td>
+<td>PBKDF2-SHA256, 310,000 iterations, 16-byte salt, constant-time verification</td>
+</tr>
+<tr>
+<td>Session tokens</td>
+<td>HttpOnly cookie <code>rq_ent_session</code></td>
+<td>HMAC-SHA256-signed opaque token; session ID looked up server-side with expiry and revocation; <code>Secure</code> on HTTPS; <code>SameSite=Lax</code></td>
+</tr>
+<tr>
+<td>CSRF token</td>
+<td>Readable cookie <code>rq_ent_csrf</code> + <code>x-rivicq-csrf</code> header</td>
+<td>Double-submit with constant-time compare for cookie-authenticated mutations</td>
+</tr>
+<tr>
+<td>API keys</td>
+<td>Displayed once; hash + prefix in <code>api_keys</code></td>
+<td>SHA-256 hash, optional scopes, role ceiling, expiry, revocation, last-used tracking</td>
+</tr>
+<tr>
+<td>Invitation tokens</td>
+<td>Displayed once; hash in <code>users.invite_hash</code></td>
+<td>SHA-256 hash, single use, 72-hour expiry, minimum 12-character password on acceptance</td>
+</tr>
+<tr>
+<td>Trust policies / issuers / verifiers / credentials metadata</td>
+<td>SQL database</td>
+<td>Tenant-scoped queries (<code>org_id</code> on every access), role checks in service layer</td>
+</tr>
+<tr>
+<td>Audit events</td>
+<td><code>audit_events</code> table</td>
+<td>Append-only via API, allowlisted metadata, no attribute values, scoped reads by <code>audit.read</code></td>
+</tr>
+<tr>
+<td>Compliance report (derived view)</td>
+<td>Computed on read from organisation-scoped aggregates</td>
+<td>Requires <code>audit.read</code>; counters/flags/statuses only — no emails, names, attribute values, vaults, holder keys, API tokens or audit metadata; never persisted and creates no audit events</td>
+</tr>
+<tr>
+<td>Master key / session secret</td>
+<td>Environment / platform secrets</td>
+<td>Not in code or repo; <code>RIVICQ_ENTERPRISE_MASTER_KEY</code> required for issuer operations; session secret required in production (≥24 chars)</td>
+</tr>
+</tbody></table>
+<h3>Boundaries</h3>
+<ol>
+<li><strong>Browser ↔ HTTP API.</strong> Untrusted client input on every endpoint. Protected by schema validation (zod), 96 KiB body cap, rate limiting, session+CSRF or API-key auth, RBAC, project scoping, organisation scoping, and security headers (<code>no-store</code>, <code>noindex</code>, <code>x-request-id</code>). The console is rendered outside the public app shell and has its own <code>noindex</code> metadata.</li>
+<li><strong>API ↔ Domain service.</strong> <code>EnterpriseService</code> is the authority: every public method calls <code>authorize(actor, permission)</code> and scopes queries by <code>actor.orgId</code>. Route handlers never bypass the service to touch the store directly.</li>
+<li><strong>Domain ↔ Persistence.</strong> Tenant-scoped SQL. Challenge consumption and status-list bit updates are atomic/optimistic. Every credential/holder mutation is preceded by an org-scoped lookup.</li>
+<li><strong>Operator ↔ Secrets.</strong> Master key and session secret are trusted operator-supplied secrets. Anyone with the master key and database access can unseal issuer keys, so host/secret-manager compromise is in scope for the deployment threat model.</li>
+<li><strong>Verifier ↔ Holder.</strong> The verification contract is the protocol-core presentation: the holder proves knowledge of the credential and disclosed attribute openings bound to the single-use nonce. The server trusts <code>@rivicq/protocol-core</code> cryptographic verification, its own issuer-key registry, policy rules and status bits.</li>
+</ol>
+<h2>Threat model (STRIDE-style summary)</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation in this pilot</th>
+<th>Residual risk / status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cross-tenant data access</td>
+<td>Every store method is org-scoped; actor org ID comes from the session/API key, never from the request body; cross-org entity IDs are looked up within the actor&#39;s org and return 404</td>
+<td>Covered by tests (tenant isolation, cross-org challenge). No row-level security in DB; depends on application correctness</td>
+</tr>
+<tr>
+<td>Privilege escalation / role abuse</td>
+<td><code>ROLE_RANK</code> forbids granting a role above your own; only owners grant owner; admins cannot change or disable owners; the last active owner cannot be demoted or disabled (<code>409 LAST_OWNER</code>); scoped API keys intersect role permissions with scopes; disabling a user invalidates their sessions at validation</td>
+<td>Covered by tests. Admin and owner share full permissions in this pilot (no four-eyes separation); ownership handover needs a second owner first</td>
+</tr>
+<tr>
+<td>Replay of a valid presentation</td>
+<td>Challenge nonce is 32 random bytes, stored only as SHA-256 hash, single-use via conditional <code>UPDATE ... WHERE consumed_at IS NULL AND expires_at &gt; ? AND nonce_hash = ?</code>; replay returns <code>409 CHALLENGE_CONSUMED</code>; audit records <code>verification.replay_rejected</code></td>
+<td>Covered by unit tests, two-replica race test on SQLite, HTTP/UI smoke. Requires shared database in multi-instance deployments (D1 or future Postgres)</td>
+</tr>
+<tr>
+<td>Nonce mismatch / presentation substitution</td>
+<td>Constant-time nonce-hash compare, audit <code>verification.nonce_mismatch</code>; protocol-core binds the nonce into the presentation signature</td>
+<td>Covered by tests and HTTP smoke</td>
+</tr>
+<tr>
+<td>Credential tampering / forged disclosure</td>
+<td>Protocol-core verifies signatures, commitment roots and openings; server checks issuer key is trusted and active; tamper tests</td>
+<td>Covered by tests. Core cryptography is not independently audited</td>
+</tr>
+<tr>
+<td>Revoked or expired credential acceptance</td>
+<td>Revocation sets credential status and status-list bit; verification checks record and bit for <code>requireStatusList</code> policies; issuer disable blocks all its credentials</td>
+<td>Covered by tests. If a policy sets <code>requireStatusList: false</code>, only the credential record status is checked. Status-list token freshness depends on verifier caching (1-hour token expiry)</td>
+</tr>
+<tr>
+<td>CSRF on cookie sessions</td>
+<td>Double-submit cookie+header with constant-time compare for all non-GET session mutations; <code>SameSite=Lax</code></td>
+<td>Covered by HTTP smoke (<code>403 CSRF_FAILED</code>)</td>
+</tr>
+<tr>
+<td>Session theft/fixation</td>
+<td>HttpOnly cookie (<code>Secure</code> on HTTPS), server-side session record with TTL, logout revocation, session lookup rejected when the user or organisation is disabled/expired; no session ID in URLs; CSRF required for state changes</td>
+<td>No session rotation on role change (role is read fresh from the user on every request), no admin-wide session list/revoke UI; users can only sign out their current session</td>
+</tr>
+<tr>
+<td>Brute force / credential stuffing</td>
+<td>PBKDF2 310k cost; generic login errors; per-IP rate limit (60/min default)</td>
+<td>No account lockout, MFA or breached-password checks. Rate limit is per process unless Redis is configured</td>
+</tr>
+<tr>
+<td>API key leakage</td>
+<td>Shown once; only SHA-256 hash stored; prefix for identification; scopes, role ceiling, expiry, revocation</td>
+<td>No automatic rotation or anomaly detection; keys share the per-IP rate limit</td>
+</tr>
+<tr>
+<td>Invitation abuse</td>
+<td>Hashed single-use token, 72-hour expiry; existing active members of the org with the same email cannot be re-invited; accepting requires password setup</td>
+<td>Invite links are delivered manually; treat them as bearer tokens until used</td>
+</tr>
+<tr>
+<td>SSRF / injection</td>
+<td>No outbound HTTP calls from the enterprise service; all SQL uses bound parameters (no string interpolation of user values); requests go through Next.js route handlers only</td>
+<td>SQL is dialect-tested on SQLite and via the D1-shaped fake; no raw user SQL</td>
+</tr>
+<tr>
+<td>DoS via oversized or expensive requests</td>
+<td>96 KiB body cap, 52-week/16-attribute schema caps, body zod validation, rate limit, daily quotas, challenge TTL, bounded status-list size (≤131,072 bits), audit <code>limit ≤ 500</code></td>
+<td>Verification does secp256k1 + Poseidon work per request; no WAF/Turnstile or request-time budget in-app. Edge protection is a deployment control</td>
+</tr>
+<tr>
+<td>Error message information leakage</td>
+<td>Login failures are generic; unexpected errors return <code>INTERNAL_ERROR</code> with request ID and log details server-side; enterprise errors return structured codes without secrets</td>
+<td>Core verification failure reasons (e.g. attribute-name mismatch) are returned to the caller by design; audit reasons strip quoted values</td>
+</tr>
+<tr>
+<td>PII / attribute leakage through logs or DB</td>
+<td>Structured logs contain no emails or attributes; audit metadata allowlist + reason sanitiser; vault never persisted; session stores hashed IP/UA only</td>
+<td>Email addresses live in <code>users</code> (necessary) and appear in organisation member listings; no log-scrubbing test for arbitrary request bodies (bodies are not logged)</td>
+</tr>
+<tr>
+<td>Key management compromise</td>
+<td>Issuer keys sealed with AES-GCM; master key from environment</td>
+<td><strong>Gap:</strong> no HSM/external KMS, no envelope keys per org, no master-key rotation/re-wrap tooling, no protection if the host and master key are both compromised</td>
+</tr>
+<tr>
+<td>Audit tampering</td>
+<td>Append-only application design, per-org scoping</td>
+<td><strong>Gap:</strong> no hash chain, WORM or external log sink; DB administrators or a compromised app can modify events</td>
+</tr>
+<tr>
+<td>Overstated compliance / framework claims</td>
+<td>Compliance report is explicitly <code>assurance: &quot;self-assessment&quot;</code> with disclaimer and limitations; every control returns concrete evidence, explicit gaps and <code>met</code>/<code>partial</code>/<code>not_met</code>/<code>not_applicable</code>; pilot overall is <code>gaps_identified</code>; mappings are labelled indicative; read access requires <code>audit.read</code>; unknown framework ids return <code>422 UNKNOWN_FRAMEWORK</code></td>
+<td><strong>Residual:</strong> mappings are not legal advice, clause-level conformity or an independent audit; the report derives from stored state and does not verify that state independently</td>
+</tr>
+<tr>
+<td>Dependency / supply chain</td>
+<td>CI runs tests, lint, typecheck, npm audit (existing security workflow), OpenSSF Scorecard workflow</td>
+<td>No SBOM/provenance signing specific to the enterprise package; no third-party audit</td>
+</tr>
+</tbody></table>
+<h2>Implemented controls mapped to code</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Role → permission matrix; scope narrowing for API keys</td>
+<td><code>enterprise/src/rbac.ts</code></td>
+</tr>
+<tr>
+<td>Role hierarchy, last-owner guard, session rejection on disable</td>
+<td><code>enterprise/src/service.ts</code> (<code>assertRoleAuthority</code>, <code>assertNotLastOwner</code>, <code>updateMemberRole</code>, <code>setMemberStatus</code>, <code>session</code>)</td>
+</tr>
+<tr>
+<td>Password hashing / verification, session token signing, API key hashing, AES-GCM sealing, detached signatures</td>
+<td><code>enterprise/src/crypto.ts</code></td>
+</tr>
+<tr>
+<td>Atomic challenge consumption, optimistic status-list updates, tenant-scoped SQL</td>
+<td><code>enterprise/src/store.ts</code></td>
+</tr>
+<tr>
+<td>Verification pipeline ordering, policy checks, audit metadata sanitisation</td>
+<td><code>enterprise/src/service.ts</code> (<code>verifyPresentation</code>, <code>evaluatePresentation</code>, <code>audit</code>, <code>safeMeta</code>, <code>sanitizeAuditReason</code>)</td>
+</tr>
+<tr>
+<td>Compliance report evaluation, framework alias validation/filtering, evidence/gap derivation, no-PII snapshot</td>
+<td><code>enterprise/src/compliance.ts</code>; aggregates in <code>enterprise/src/store.ts</code> (<code>auditTotals</code>, <code>verificationOutcomes</code>); authorization in <code>enterprise/src/service.ts</code> (<code>complianceReport</code>)</td>
+</tr>
+<tr>
+<td>HTTP wrapper: CSRF, auth selection, rate limit, body cap, no-store/noindex, error envelope, request logging</td>
+<td><code>apps/web/src/lib/server/enterprise-http.ts</code></td>
+</tr>
+<tr>
+<td>Fail-closed store/secret configuration, D1 schema init</td>
+<td><code>apps/web/src/lib/server/enterprise.ts</code></td>
+</tr>
+<tr>
+<td>Console server-state gatekeeping (UI hides controls, service enforces)</td>
+<td><code>apps/web/src/components/enterprise/**</code></td>
+</tr>
+</tbody></table>
+<h2>Verification evidence</h2>
+<p>Run in this repository (see <a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a> for commands):</p>
+<ul>
+<li><strong><code>npm run test:enterprise</code> — 35 tests across 5 files</strong><ul>
+<li><code>rbac.test.ts</code>: role/permission matrix, scope narrowing, role authority rules.</li>
+<li><code>issuer-verification.test.ts</code>: issue → verify, selective disclosure, key rotation keeping old credentials valid, disabled issuers rejected, tampered presentation, nonce mismatch, revocation via signed status list, required attributes, replay rejection, two-service concurrent replays with exactly one winner, cross-org challenge isolation.</li>
+<li><code>security.test.ts</code> (11 tests): tenant isolation, role boundaries and privilege-escalation attempts, last-active-owner protection, session/cookie/CSRF behaviour, API-key scope/revocation/tampering, password/session/invite token handling, single-use invites, disabled organisation/session, quotas, and a <strong>privacy canary</strong> that scans every table for holder attribute values, vault openings and key material.</li>
+<li><code>d1.test.ts</code>: schema init + full issue/verify/replay/revoke flow through a D1-shaped driver backed by SQLite.</li>
+<li><code>compliance.test.ts</code> (7 tests): pure evaluator baseline statuses/counts; owner continuity and API-key hygiene flags; issuer key custody/lifecycle/algorithm statuses (including <code>not_applicable</code>); verification outcome aggregation and audit-action evidence; framework filtering, alias normalization and <code>UNKNOWN_FRAMEWORK</code>; service integration over the full issue → verify → replay → revoke flow asserting report inventory/outcomes, honest <code>not_met</code> controls, <code>audit.read</code> RBAC (developer <code>403</code>, auditor allowed, scoped key allowed, <code>org.read</code>-only key <code>403</code>) and absence of owner emails, attribute names/values, vaults and holder key material in the serialized report.</li>
+</ul>
+</li>
+<li><strong><code>scripts/enterprise-smoke.mjs</code> — 43 HTTP checks</strong> against the production Next build: signup, cookies (<code>HttpOnly</code>, <code>SameSite=Lax</code>), no-store/noindex, issuer registration, secp256k1 public key format, policy lifecycle, verifier binding, issuance, status-list token, valid verification with only <code>age_over_18</code> disclosed, no DOB echo, replay <code>409</code>, wrong nonce <code>409</code>, tampered value rejected, CSRF <code>403</code>, scoped API key allow/deny/revoke, revocation, audit contents and privacy, compliance report (200 self-assessment with 13 controls/6 frameworks, evidence accuracy after revocation, no email/attribute/key leakage, <code>?framework=GDPR</code>, alias/multi-framework normalization, unknown framework <code>422 UNKNOWN_FRAMEWORK</code>, unauthenticated <code>401</code>, unsupported method <code>405</code>, developer role-ceiling <code>403</code>, auditor <code>audit.read</code> key <code>200</code>, revoked key <code>401</code>), login/logout, and a raw SQLite-file scan for attribute values, vault content and holder private key.</li>
+<li><strong><code>scripts/enterprise-ui-smoke.mjs</code> — 26 browser checks</strong> in headless Chromium: unauthenticated gate, signup, issuer key display, policy publish, verifier binding, in-browser holder key generation, issuance one-time vault, verification accept, result card excludes DOB, revocation + rejected verification (<code>credential_revoked</code>), audit log content/filter, <strong>compliance dashboard (disclaimer, 13 controls, framework coverage, gaps, rejection reasons, evidence/persistence, no DOB/owner email)</strong>, invitation link generation, invited auditor activation, auditor read-only enforcement (including viewing compliance without a not-permitted state), sign-out, and zero uncaught page errors.</li>
+<li><strong>Benchmarks</strong>: see <code>benchmarks/</code> and the status report in <code>project/FINAL_REPORT.md</code> for measured timings and their method.</li>
+</ul>
+<h2>Gaps and audit-readiness plan</h2>
+<p>Before an external audit or production use, the following are recommended (mapped to status in <code>project/FINAL_REPORT.md</code>):</p>
+<ol>
+<li><strong>Independent security review</strong> of <code>enterprise/</code>, the Next.js integration and the protocol core, plus a penetration test of the deployed staging environment.</li>
+<li><strong>External KMS/HSM</strong> (or per-tenant envelope encryption with rotation and re-wrap tooling) for issuer keys; remove software-only signing from production scope or formally accept the risk.</li>
+<li><strong>Verified persistence path</strong>: exercise D1 live or provide a managed SQL driver, with backups, restore drills and multi-replica challenge-atomicity tests against the real database.</li>
+<li><strong>Tamper-evident audit</strong>: hash-chained audit records, streaming export (e.g. append-only object storage/SIEM) and retention policy.</li>
+<li><strong>Account protections</strong>: MFA/WebAuthn for owners/admins, login lockout/backoff, session inventory and admin revocation, SSO/SAML/OIDC, invite email delivery.</li>
+<li><strong>Privacy hardening</strong>: formal review of status-list correlation (random bit index is partial mitigation), credential revocation timing, rate-limit tuning with shared Redis/WAF, and log/PII scrubbing tests.</li>
+<li><strong>Data protection</strong>: DPA, retention/deletion workflow (including org off-boarding), data residency, incident response runbook and security contact in the console/legal surface.</li>
+<li><strong>Assurance</strong>: reproducible builds/provenance, SBOM, third-party dependency review, and a published security whitepaper with audit results before any &quot;audited&quot; claim is made.</li>
+</ol>
+<h2>Responsible disclosure</h2>
+<p>Report vulnerabilities privately through the repository&#39;s security policy (<code>SECURITY.md</code>) or the security contact listed there. Do not open public issues for exploitable findings. Include the affected endpoint or module, reproduction steps against a staging/test environment, and impact. Do not test against other customers&#39; organisations or data.</p>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="ENTERPRISE_PRICING.html"><span>Previous</span><strong>Enterprise pricing &amp; packaging</strong></a>
+    <a class="next" href="ENTERPRISE_DEPLOYMENT.html"><span>Next</span><strong>Enterprise deployment &amp; operations</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

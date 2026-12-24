@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrations overview · RivicQ Protocol</title>
+  <meta name="description" content="Existing, config-gated, wired, planned and explicitly absent integrations across identity, Web3, confidential compute, infrastructure and delivery.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html" aria-current="page">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>INTEGRATIONS</span></nav>
+      <article class="prose"><h1>Integrations Overview</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Purpose:</strong> one canonical map of integrations that exist, integrations that are optional/config-gated, infrastructure that is wired but not live-verified, and capabilities that are explicitly not integrated.
+<strong>Related:</strong> <a href="REPOSITORY_STRUCTURE.html">Repository structure</a>, <a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a>, <a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment</a>, <a href="PROTOCOL_DEPLOYMENT.html">Protocol deployment</a>, <a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a>.</p>
+<h2>1. Status vocabulary</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Implemented</strong></td>
+<td>Real code with tests exercised in this repository</td>
+</tr>
+<tr>
+<td><strong>Experimental</strong></td>
+<td>Implemented but not recommended for production reliance; limits documented</td>
+</tr>
+<tr>
+<td><strong>Config-gated</strong></td>
+<td>Works only when the named environment variables/bindings or external service are supplied; fails closed or returns an explicit unconfigured error</td>
+</tr>
+<tr>
+<td><strong>Wired, not live-verified</strong></td>
+<td>Workflow/manifest/adapter exists and was checked locally where noted, but no real account/cluster/D1 run is evidenced</td>
+</tr>
+<tr>
+<td><strong>Planned</strong></td>
+<td>Directional only; not built</td>
+</tr>
+<tr>
+<td><strong>Not implemented</strong></td>
+<td>No integration code exists; do not imply support</td>
+</tr>
+</tbody></table>
+<p>No integration changes the protocol&#39;s core non-claims: no independent audit, no post-quantum security, no Groth16, no production identity assurance. Passing an external check never means certification or legal validity.</p>
+<h2>2. Existing integrations</h2>
+<h3>2.1 Identity, standards and access control</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Direction / purpose</th>
+<th>Status</th>
+<th>Code / endpoint</th>
+<th>Configuration</th>
+<th>Evidence / limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DID <code>did:key</code> (secp256k1)</td>
+<td>Local DID derivation, resolution, documents and holder binding</td>
+<td>Implemented</td>
+<td><code>packages/core/src/did.ts</code>, <code>credentials.ts</code>, <code>GET /api/v1/standards</code></td>
+<td>None</td>
+<td>Positive/tamper tests incl. <code>holderDid</code> signed binding</td>
+</tr>
+<tr>
+<td>DID <code>did:web</code> documents</td>
+<td>Local DID document construction</td>
+<td>Experimental</td>
+<td><code>packages/core/src/did.ts</code></td>
+<td>None</td>
+<td>Construction only; no HTTP resolver, registry or hosting</td>
+</tr>
+<tr>
+<td>eIDAS / QTSP validation connector</td>
+<td>Outbound proxy to a configured QTSP validation service</td>
+<td>Experimental, config-gated</td>
+<td><code>apps/web/src/lib/server/standards.ts</code>, <code>POST /api/v1/standards/eidas/validate</code></td>
+<td><code>RIVICQ_EIDAS_VALIDATION_URL</code>, <code>RIVICQ_EIDAS_API_KEY</code>, <code>RIVICQ_EIDAS_TIMEOUT_MS</code></td>
+<td>Returns <code>503 EIDAS_NOT_CONFIGURED</code> when unset; RivicQ does not evaluate trust lists, certificate chains or qualified status</td>
+</tr>
+<tr>
+<td>BSI TR-02102-1 algorithm mapping</td>
+<td>Local algorithm policy check</td>
+<td>Experimental</td>
+<td><code>packages/core/src/bsi.ts</code>, <code>POST /api/v1/standards/bsi/check</code></td>
+<td>None</td>
+<td>Mapping only; secp256k1 algorithms produce warnings; not BSI certification</td>
+</tr>
+<tr>
+<td>API-key auth for external routes</td>
+<td>Inbound access control for eIDAS and TON routes</td>
+<td>Implemented, optional</td>
+<td><code>apps/web/src/lib/server/auth.ts</code></td>
+<td><code>RIVICQ_API_KEYS</code> (comma-separated, each ≥16 chars), <code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL</code></td>
+<td>Keys hashed/compared in constant time; unset gate = required automatically when credentials are configured; core demo API remains public</td>
+</tr>
+<tr>
+<td>OIDC bearer auth (e.g., Red Hat build of Keycloak)</td>
+<td>Inbound JWT validation for external routes</td>
+<td>Implemented, optional</td>
+<td><code>apps/web/src/lib/server/auth.ts</code>; optional realm in <code>deploy/openshift/optional/keycloak-realm.json</code></td>
+<td><code>RIVICQ_OIDC_ISSUER</code>, <code>RIVICQ_OIDC_AUDIENCE</code>, optional <code>RIVICQ_OIDC_JWKS_URL</code>, <code>RIVICQ_OIDC_REQUIRED_SCOPE</code>, <code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL</code></td>
+<td>Issuer/JWKS must be HTTPS; unit/header tests exist; not tested against a live Keycloak</td>
+</tr>
+<tr>
+<td>Enterprise sessions, RBAC and scoped API keys</td>
+<td>Inbound control-plane auth and authorisation</td>
+<td>Implemented (pilot)</td>
+<td><code>enterprise/src/{service,rbac,crypto}.ts</code>, <code>apps/web/src/lib/server/enterprise-http.ts</code></td>
+<td><code>RIVICQ_ENTERPRISE_SESSION_SECRET</code>, <code>RIVICQ_ENTERPRISE_MASTER_KEY</code>, <code>RIVICQ_ENTERPRISE_SIGNUP</code></td>
+<td>Password sessions + CSRF for cookie mutations; scoped/expiring API keys; no SSO/MFA/SCIM/email</td>
+</tr>
+<tr>
+<td>Compliance framework reporting (NIST CSF, DORA, NIS2, GDPR, SOC 2, ISO/IEC 27001)</td>
+<td>Internal evidence-backed self-assessment</td>
+<td>Implemented (pilot)</td>
+<td><code>enterprise/src/compliance.ts</code>, <code>GET /api/enterprise/v1/compliance</code>, <code>/enterprise/compliance</code></td>
+<td>None</td>
+<td>Derived from stored org state and audit aggregates; explicitly <code>assurance: &quot;self-assessment&quot;</code> with gaps; not an external audit, certification or legal opinion</td>
+</tr>
+</tbody></table>
+<h3>2.2 Web3 and external observations</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Direction / purpose</th>
+<th>Status</th>
+<th>Code / endpoint</th>
+<th>Configuration</th>
+<th>Evidence / limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TON address validation</td>
+<td>Local parsing/checksum/workchain validation</td>
+<td>Implemented</td>
+<td><code>packages/core/src/ton.ts</code>, <code>GET /api/v1/web3/ton/account</code></td>
+<td>None</td>
+<td>Positive/tamper tests for friendly and raw forms</td>
+</tr>
+<tr>
+<td>TON account observation</td>
+<td>Outbound read-only request to a TON API</td>
+<td>Experimental</td>
+<td><code>apps/web/src/lib/server/standards.ts</code>, <code>GET /api/v1/web3/ton/account</code></td>
+<td><code>RIVICQ_TON_API_URL</code> (default <code>https://toncenter.com/api/v3</code>), <code>RIVICQ_TON_API_KEY</code>; optional auth gate</td>
+<td>Reports <code>ownershipProven: false</code>; public endpoint is rate-limited and not an SLA-backed dependency</td>
+</tr>
+<tr>
+<td>Notcoin jetton observation</td>
+<td>Outbound read-only TON API query</td>
+<td>Experimental, config-gated</td>
+<td><code>apps/web/src/lib/server/standards.ts</code></td>
+<td><code>RIVICQ_NOTCOIN_JETTON_MASTER</code> plus TON settings</td>
+<td>Requires jetton master; read-only balance observation, no claim eligibility</td>
+</tr>
+<tr>
+<td>TON Connect, ownership proofs, signing, payments, Notcoin claims</td>
+<td>—</td>
+<td>Not implemented</td>
+<td>—</td>
+<td>—</td>
+<td>Do not release funds/tokens/entitlements from read-only observation</td>
+</tr>
+</tbody></table>
+<h3>2.3 Confidential compute (research)</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Direction / purpose</th>
+<th>Status</th>
+<th>Code / endpoint</th>
+<th>Configuration</th>
+<th>Evidence / limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Arcium-style sealed envelopes, predicate evaluation, receipts and threshold shares</td>
+<td>In-app local research simulation</td>
+<td>Experimental</td>
+<td><code>packages/core/src/arcium.ts</code>, <code>apps/web/src/lib/server/enclave.ts</code>, <code>/api/v1/confidential/*</code>, <code>/confidential</code></td>
+<td><code>RIVICQ_ENCLAVE_PRIVATE_JWK</code>, <code>RIVICQ_ENCLAVE_SIGNING_KEY</code></td>
+<td>Envelope/receipt tests and replay checks; not the Arcium network, not hardware-backed, per-instance replay cache</td>
+</tr>
+<tr>
+<td>Arcium network / MPC cluster</td>
+<td>—</td>
+<td>Not implemented</td>
+<td>—</td>
+<td>—</td>
+<td>No external MPC or on-chain integration exists</td>
+</tr>
+</tbody></table>
+<h3>2.4 Persistence, runtime and platform</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Direction / purpose</th>
+<th>Status</th>
+<th>Code / artifacts</th>
+<th>Configuration</th>
+<th>Evidence / limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQLite (<code>node:sqlite</code>)</td>
+<td>Enterprise control-plane persistence on Node</td>
+<td>Implemented (pilot)</td>
+<td><code>enterprise/src/db.ts</code>, <code>store.ts</code>, <code>apps/web/src/lib/server/enterprise.ts</code></td>
+<td><code>RIVICQ_ENTERPRISE_STORE=sqlite</code>, <code>RIVICQ_ENTERPRISE_DB_PATH</code></td>
+<td>WAL, single writer; path required in production; not HA</td>
+</tr>
+<tr>
+<td>Cloudflare D1 adapter</td>
+<td>Enterprise persistence on Workers</td>
+<td>Implemented adapter, wired, not live-verified</td>
+<td><code>enterprise/src/db.ts</code> (<code>createD1Driver</code>), <code>apps/web/wrangler.jsonc</code> comments</td>
+<td><code>RIVICQ_ENTERPRISE_STORE=d1</code>, <code>ENTERPRISE_DB</code> binding (not bound yet)</td>
+<td>Schema init tested through SQLite-shaped fake; no real D1 run in this environment</td>
+</tr>
+<tr>
+<td>Redis / Valkey shared rate limiter</td>
+<td>Outbound shared token bucket for Node/OpenShift</td>
+<td>Implemented for Node; local Redis verified, not live-verified in deployment</td>
+<td><code>apps/web/src/lib/server/rate-limit.ts</code>, <code>deploy/openshift/optional/valkey.yaml</code></td>
+<td><code>RIVICQ_REDIS_URL</code>, <code>RIVICQ_RATE_LIMIT_PER_MINUTE</code></td>
+<td>Lua atomic refill/consume with in-memory fallback; not used on Cloudflare Workers</td>
+</tr>
+<tr>
+<td>Cloudflare Workers via OpenNext</td>
+<td>Hosting target for the web app</td>
+<td>Build verified; deployment wired, not live-verified</td>
+<td><code>apps/web/open-next.config.ts</code>, <code>apps/web/wrangler.jsonc</code>, <code>.github/workflows/deploy-cloudflare.yml</code></td>
+<td>GitHub secrets <code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ACCOUNT_ID</code>; runtime secrets via <code>wrangler secret put</code></td>
+<td><code>npm run cf:build</code> passes; no staging/production Worker deploy; custom domain not attached; D1 binding pending</td>
+</tr>
+<tr>
+<td>Cloudflare zone hardening</td>
+<td>Edge TLS/HSTS/security settings and WAF checklist</td>
+<td>Script + workflow; dry-run verified, not applied</td>
+<td><code>scripts/cloudflare-harden.mjs</code>, <code>.github/workflows/cloudflare-security.yml</code>, <code>deploy/cloudflare/README.md</code></td>
+<td><code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ZONE_ID</code> (workflow secrets)</td>
+<td>WAF/Access/Logpush rules remain manual dashboard/API work</td>
+</tr>
+<tr>
+<td>OpenShift / UBI deployment bundle</td>
+<td>Self-hosted container platform manifests</td>
+<td>Experimental; manifests render, not applied to a live cluster</td>
+<td><code>Dockerfile.ubi</code>, <code>deploy/openshift/</code>, <code>deploy/policy/kyverno.yaml</code></td>
+<td>Namespace, secrets, optional operators</td>
+<td>Optional Keycloak realm (OIDC provider for external routes), Valkey, Vault/External Secrets, OSSM mTLS, ServiceMonitor, Kyverno; none live-verified</td>
+</tr>
+<tr>
+<td>Container image (<code>Dockerfile</code>)</td>
+<td>OCI packaging of the web app</td>
+<td>Wired; not built in verification environment</td>
+<td><code>Dockerfile</code>, <code>.dockerignore</code>, <code>Dockerfile.ubi</code></td>
+<td>Build args/env at runtime</td>
+<td>Docker/Podman unavailable locally; workflow builds/scans image</td>
+</tr>
+<tr>
+<td>GitHub Actions static docs site</td>
+<td>Documentation publishing to GitHub Pages</td>
+<td>Wired; Pages build verified locally</td>
+<td><code>scripts/build-github-pages.mjs</code>, <code>.github/workflows/pages.yml</code>, <code>site/</code></td>
+<td>GitHub Pages configured from <code>gh-pages</code> branch</td>
+<td>Local build emits 27 docs, landing/about/404 and 2 diagrams; owner must set Pages source in GitHub</td>
+</tr>
+</tbody></table>
+<h3>2.5 Supply chain and delivery automation</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Purpose</th>
+<th>Status</th>
+<th>Artifacts</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub Actions CI</td>
+<td>Typecheck, tests, lint, build and Pages validation</td>
+<td>Wired</td>
+<td><code>.github/workflows/ci.yml</code></td>
+<td>Node 22; no live cloud services required</td>
+</tr>
+<tr>
+<td>GitHub Security workflow</td>
+<td>npm audit (production), CodeQL, Gitleaks, container Trivy scan, CycloneDX SBOM</td>
+<td>Wired</td>
+<td><code>.github/workflows/security.yml</code>, <code>.gitleaks.toml</code></td>
+<td>SARIF upload requires GitHub code scanning availability</td>
+</tr>
+<tr>
+<td>OpenSSF Scorecard</td>
+<td>Supply-chain posture checks</td>
+<td>Wired</td>
+<td><code>.github/workflows/scorecard.yml</code></td>
+<td>Weekly/branch-protection trigger; SARIF + artifact</td>
+</tr>
+<tr>
+<td>Release workflow</td>
+<td>Build, Trivy scan, SPDX SBOM, GHCR push, keyless cosign signature/attestations, build provenance, GitHub Release</td>
+<td>Wired, not executed</td>
+<td><code>.github/workflows/release.yml</code></td>
+<td>Trigger on <code>v*</code> tag or manual; uses automatic <code>GITHUB_TOKEN</code> for GHCR</td>
+</tr>
+<tr>
+<td>CD image promotion</td>
+<td>Verify signature/attestation and retag existing image</td>
+<td>Wired, not executed</td>
+<td><code>.github/workflows/cd.yml</code></td>
+<td>Manual dispatch; no cloud deployment performed by this workflow</td>
+</tr>
+<tr>
+<td>Cloudflare Worker deploy</td>
+<td>Build and deploy selected Worker environment</td>
+<td>Wired, not executed</td>
+<td><code>.github/workflows/deploy-cloudflare.yml</code></td>
+<td>Manual or <code>v*</code> tag; requires Cloudflare secrets and environments</td>
+</tr>
+<tr>
+<td>Legacy CI</td>
+<td>Manual-only Rust checks</td>
+<td>Unsupported, isolated</td>
+<td><code>.github/workflows/legacy-ci.yml</code></td>
+<td>Not part of the product pipeline</td>
+</tr>
+<tr>
+<td>Dependabot</td>
+<td>Weekly npm, GitHub Actions and Docker updates</td>
+<td>Wired</td>
+<td><code>.github/dependabot.yml</code></td>
+<td>Open PRs require owner review; major updates ignored by config</td>
+</tr>
+</tbody></table>
+<h3>2.6 Client, SDK and user-facing integrations</h3>
+<table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TypeScript SDK (<code>@rivicq/protocol-sdk</code>)</td>
+<td>Implemented, source-only</td>
+<td>Wraps public <code>/api/v1</code>; not published to npm; no proof generation</td>
+</tr>
+<tr>
+<td>Enterprise console browser client</td>
+<td>Implemented (pilot)</td>
+<td>Calls <code>/api/enterprise/v1</code> same-origin; holder keys/vaults in browser memory</td>
+</tr>
+<tr>
+<td>External webhooks / event subscriptions</td>
+<td>Not implemented</td>
+<td>No outbound webhook delivery</td>
+</tr>
+<tr>
+<td>Billing / payments / subscriptions</td>
+<td>Not implemented</td>
+<td><code>/pricing</code> is proposed packaging only; no Stripe or invoicing integration</td>
+</tr>
+<tr>
+<td>Email delivery / notifications</td>
+<td>Not implemented</td>
+<td>Invitations are copied manual links; no SMTP/Slack/Discord integration</td>
+</tr>
+<tr>
+<td>Analytics / third-party scripts</td>
+<td>Not implemented</td>
+<td>No analytics scripts; privacy-preserving local activity only</td>
+</tr>
+<tr>
+<td>Mobile / native / browser extension</td>
+<td>Not implemented</td>
+<td>Web app and local SDK source only</td>
+</tr>
+</tbody></table>
+<h2>3. External-service configuration summary</h2>
+<p>Runtime variables are server-side only. The full annotated list is in <code>.env.example</code>; deployment details are in <a href="PROTOCOL_DEPLOYMENT.html">Protocol deployment</a> and <a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Variables</th>
+<th>Default behaviour when unset</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trusted issuer keys</td>
+<td><code>RIVICQ_TRUSTED_ISSUER_KEYS</code></td>
+<td>Public demo issuers are trusted; not production trust</td>
+</tr>
+<tr>
+<td>External-route auth</td>
+<td><code>RIVICQ_REQUIRE_AUTH_FOR_EXTERNAL</code>, <code>RIVICQ_API_KEYS</code>, <code>RIVICQ_OIDC_ISSUER</code>, <code>RIVICQ_OIDC_AUDIENCE</code>, <code>RIVICQ_OIDC_JWKS_URL</code>, <code>RIVICQ_OIDC_REQUIRED_SCOPE</code></td>
+<td>Auth is optional; if enabled or configured, routes fail closed when credentials are missing/invalid</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td><code>RIVICQ_RATE_LIMIT_PER_MINUTE</code>, <code>RIVICQ_REDIS_URL</code></td>
+<td>60/min per instance in memory; Redis/Valkey shared limiter only when URL is set</td>
+</tr>
+<tr>
+<td>eIDAS / QTSP</td>
+<td><code>RIVICQ_EIDAS_VALIDATION_URL</code>, <code>RIVICQ_EIDAS_API_KEY</code>, <code>RIVICQ_EIDAS_TIMEOUT_MS</code></td>
+<td>eIDAS endpoint returns <code>503 EIDAS_NOT_CONFIGURED</code></td>
+</tr>
+<tr>
+<td>TON / Notcoin</td>
+<td><code>RIVICQ_TON_API_URL</code>, <code>RIVICQ_TON_API_KEY</code>, <code>RIVICQ_NOTCOIN_JETTON_MASTER</code></td>
+<td>TON defaults to public Toncenter; Notcoin observation stays unavailable until jetton master is set</td>
+</tr>
+<tr>
+<td>Confidential compute</td>
+<td><code>RIVICQ_ENCLAVE_PRIVATE_JWK</code>, <code>RIVICQ_ENCLAVE_SIGNING_KEY</code></td>
+<td>The public deterministic demo enclave is used; not operator-custodied keys</td>
+</tr>
+<tr>
+<td>Enterprise persistence and auth</td>
+<td><code>RIVICQ_ENTERPRISE_STORE</code>, <code>RIVICQ_ENTERPRISE_DB_PATH</code>, <code>RIVICQ_ENTERPRISE_SESSION_SECRET</code>, <code>RIVICQ_ENTERPRISE_MASTER_KEY</code>, <code>RIVICQ_ENTERPRISE_SIGNUP</code></td>
+<td>Production without session secret/DB path fails closed; issuer registration requires master key</td>
+</tr>
+<tr>
+<td>Enterprise limits/TTLs</td>
+<td><code>RIVICQ_ENTERPRISE_SESSION_HOURS</code>, <code>RIVICQ_ENTERPRISE_STATUS_LIST_BITS</code>, <code>RIVICQ_ENTERPRISE_CHALLENGE_TTL_SECONDS</code>, <code>RIVICQ_ENTERPRISE_CREDENTIAL_TTL_DAYS</code>, <code>RIVICQ_ENTERPRISE_QUOTA_*</code></td>
+<td>Documented defaults in <code>docs/ENTERPRISE_DEPLOYMENT.md</code></td>
+</tr>
+</tbody></table>
+<p>Workflow secrets are separate and listed in <code>.github/SECRETS.md</code>. There are no AWS, Docker Hub, Slack, Discord, crates.io or Codecov integrations in the current workflows.</p>
+<h2>4. Planned, research or explicitly absent integrations</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TON ownership proof / TON Connect / transaction signing</td>
+<td>Not implemented</td>
+<td>Read-only observation is not ownership</td>
+</tr>
+<tr>
+<td>Production QTSP contract, trust-list validation, qualified-status evaluation</td>
+<td>Not implemented</td>
+<td>Connector only proxies to an operator-supplied service</td>
+</tr>
+<tr>
+<td>External KMS/HSM, master-key rotation/re-wrap, per-tenant envelope keys</td>
+<td>Planned / not implemented</td>
+<td>Software-sealed issuer keys only; external signer requests return <code>501 EXTERNAL_SIGNER_REQUIRED</code></td>
+</tr>
+<tr>
+<td>SSO/SAML/OIDC for enterprise console, MFA, SCIM, login lockout, password reset</td>
+<td>Planned / not implemented</td>
+<td>Password-only pilot console; OIDC bearer gate is only for public external-service routes</td>
+</tr>
+<tr>
+<td>Email delivery and notifications</td>
+<td>Not implemented</td>
+<td>Manual invite links</td>
+</tr>
+<tr>
+<td>Billing, Stripe/payment processing, invoicing</td>
+<td>Not implemented</td>
+<td>Pricing page is a proposal</td>
+</tr>
+<tr>
+<td>Webhooks and event export</td>
+<td>Not implemented</td>
+<td>Audit API is manual read; no SIEM export/hash chain</td>
+</tr>
+<tr>
+<td>PostgreSQL or other managed database / HA / backup automation</td>
+<td>Not implemented</td>
+<td>SQLite single-writer or D1 adapter only</td>
+</tr>
+<tr>
+<td>External APM/SIEM/Logpush automation</td>
+<td>Not implemented</td>
+<td>Structured stdout logs; Cloudflare observability flag only</td>
+</tr>
+<tr>
+<td>npm publication of SDK, mobile/native clients</td>
+<td>Planned / not implemented</td>
+<td>Source-only SDK</td>
+</tr>
+<tr>
+<td>Groth16/PLONK circuits, post-quantum signatures, public protocol revocation, on-chain verification</td>
+<td>Planned / legacy</td>
+<td>See <a href="PRODUCT_ROADMAP.html">Product roadmap</a>; legacy <code>crosschain-hub</code> is unsupported</td>
+</tr>
+<tr>
+<td>External audits or certifications (SOC 2, ISO 27001, BSI, eIDAS, FIPS)</td>
+<td>Not obtained</td>
+<td>Compliance report is self-assessment; do not describe it as certification</td>
+</tr>
+<tr>
+<td>AWS ECS, Helm/Terraform, Slack/Discord, Docker Hub publishing, crates.io publishing</td>
+<td>Not present in current product</td>
+<td>Legacy prototype references only; removed from current GitHub secret/setup docs</td>
+</tr>
+</tbody></table>
+<h2>5. Integration engineering rules</h2>
+<ol>
+<li><strong>Classify first.</strong> State the direction (inbound/outbound/local), whether data is read-only or mutating, and the intended status. Never label an integration &quot;implemented&quot; without tests and evidence.</li>
+<li><strong>Keep secrets server-side.</strong> External calls that need credentials belong in <code>apps/web/src/lib/server/**</code>; browser code calls same-origin <code>/api/v1/*</code>. Never put secrets in client bundles, logs, docs examples or Git.</li>
+<li><strong>Fail closed and bounded.</strong> Validate config at startup/request, enforce HTTPS where credentials are used, set timeouts and response-size caps, treat upstream responses as untrusted, and return explicit unconfigured/degraded errors (for example <code>503 EIDAS_NOT_CONFIGURED</code>).</li>
+<li><strong>Gate external routes.</strong> Add or reuse optional API-key/OIDC auth and rate limiting; document whether the integration is public or gated. Do not expose witness or attribute values to external services without explicit encrypted-envelope design.</li>
+<li><strong>Test both paths.</strong> Unit-test offline validation/mapping; test mocked upstream success/failure and the unconfigured state; add HTTP smoke coverage when routes are added. Live third-party tests remain manual and must be labelled as not run.</li>
+<li><strong>Update the map.</strong> Add the integration here, in <code>.env.example</code>, in the relevant deployment doc, and in <a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a>. Add a compliance control only if the evidence actually supports it.</li>
+<li><strong>Respect boundaries.</strong> Do not import legacy <code>crosschain-hub/</code> code; do not add a new cloud secret to GitHub without updating <code>.github/SECRETS.md</code>, <code>.github/GITHUB_SETUP.md</code> and the workflow itself.</li>
+</ol>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="STANDARDS_INTEGRATION.html"><span>Previous</span><strong>Standards &amp; Web3 integration</strong></a>
+    <a class="next" href="SECURITY_HARDENING_ANALYSIS.html"><span>Next</span><strong>Security hardening &amp; cloud deployment</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

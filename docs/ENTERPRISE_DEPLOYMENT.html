@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise deployment &amp; operations · RivicQ Protocol</title>
+  <meta name="description" content="Self-hosted Node and Cloudflare Workers/D1 configuration, secrets, backup, monitoring, approval gates and rollback.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html" aria-current="page">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ENTERPRISE_DEPLOYMENT</span></nav>
+      <article class="prose"><h1>Enterprise deployment &amp; operations</h1>
+<p>This guide covers running the RivicQ Enterprise control plane and API in a self-hosted Node environment (verified) and on Cloudflare Workers with D1 (implemented, <strong>not yet verified against live Cloudflare</strong> in this environment).</p>
+<p>For the feature and API reference see <a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a>; for controls and threats see <a href="ENTERPRISE_SECURITY.html">Enterprise security</a>.</p>
+<blockquote>
+<p><strong>Pilot posture.</strong> Deploy to staging only while the pilot is under active evaluation. Production traffic and the <code>protocol.rivicq.com</code> route require explicit sign-off (see <a href="#approval-gates">Approval gates</a>) and must not be enabled from this repository as-is.</p>
+</blockquote>
+<h2>Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RIVICQ_ENTERPRISE_SESSION_SECRET</code></td>
+<td>Yes in production</td>
+<td>dev-only fallback outside production</td>
+<td>At least 24 characters. Signs session tokens. Rotating it invalidates all sessions.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_MASTER_KEY</code></td>
+<td>Yes in production (for issuers)</td>
+<td>none</td>
+<td>At least 16 characters; use a high-entropy secret (e.g. 32 random bytes hex). Seals issuer private keys with AES-256-GCM. Without it, issuer registration returns <code>503 KMS_NOT_CONFIGURED</code>. Changing it makes previously sealed issuer keys unreadable.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_STORE</code></td>
+<td>Cloudflare: Yes</td>
+<td><code>sqlite</code></td>
+<td><code>sqlite</code> for Node/self-hosted, <code>d1</code> for Workers with the <code>ENTERPRISE_DB</code> D1 binding.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_DB_PATH</code></td>
+<td>Yes in production for SQLite</td>
+<td><code>./.data/enterprise.db</code></td>
+<td>Filesystem path for the SQLite database. In production without this (or without <code>d1</code>), enterprise routes return <code>503 ENTERPRISE_STORE_UNAVAILABLE</code>.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_SIGNUP</code></td>
+<td>Recommended</td>
+<td><code>enabled</code> outside production, <code>disabled</code> in production</td>
+<td><code>enabled</code> or <code>disabled</code>. Disable self-service signup for hosted pilots and onboard via invitations.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_STATUS_LIST_BITS</code></td>
+<td>No</td>
+<td><code>16384</code></td>
+<td>Status-list size per issuer (1,024–131,072). Larger lists leak less position information but grow the signed token. Applies at issuer registration.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_SESSION_HOURS</code></td>
+<td>No</td>
+<td><code>12</code></td>
+<td>Session TTL (1–72 hours).</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_CHALLENGE_TTL_SECONDS</code></td>
+<td>No</td>
+<td><code>300</code></td>
+<td>Challenge lifetime (30–900 seconds).</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_CREDENTIAL_TTL_DAYS</code></td>
+<td>No</td>
+<td><code>365</code></td>
+<td>Default credential lifetime when issuance omits <code>expiresInDays</code>.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_QUOTA_VERIFICATION</code></td>
+<td>No</td>
+<td><code>1000</code></td>
+<td>Default daily verification quota per organisation when no explicit quota row exists.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_QUOTA_ISSUANCE</code></td>
+<td>No</td>
+<td><code>500</code></td>
+<td>Default daily issuance quota.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_ENTERPRISE_QUOTA_CHALLENGE</code></td>
+<td>No</td>
+<td><code>5000</code></td>
+<td>Default daily challenge quota.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_RATE_LIMIT_PER_MINUTE</code></td>
+<td>Recommended</td>
+<td><code>60</code></td>
+<td>Shared platform token bucket used by <code>/api/enterprise/v1/*</code>. Raise to e.g. <code>600</code>–<code>6000</code> for consoles and machine clients; the default 60/min per IP is quickly exhausted by UI page loads and automated tests.</td>
+</tr>
+<tr>
+<td><code>RIVICQ_REDIS_URL</code></td>
+<td>Recommended for multi-replica</td>
+<td>none</td>
+<td>When set, rate limiting uses a shared Redis/Valkey bucket across replicas. Without it, limits are per instance.</td>
+</tr>
+</tbody></table>
+<p>Secrets must be delivered by the platform secret store (Cloudflare secrets, Docker/Kubernetes secrets, etc.) — never commit them or place them in <code>NEXT_PUBLIC_*</code> variables.</p>
+<h2>Option A — self-hosted Node (verified)</h2>
+<p>Requirements: Node.js ≥ 20.9 (repo tested on Node 26), a persistent volume, TLS-terminating reverse proxy.</p>
+<pre><code class="language-bash">npm ci
+npm run build -w @rivicq/web
+
+export NODE_ENV=production
+export RIVICQ_ENTERPRISE_SESSION_SECRET=&quot;$(openssl rand -hex 32)&quot;
+export RIVICQ_ENTERPRISE_MASTER_KEY=&quot;$(openssl rand -hex 32)&quot;
+export RIVICQ_ENTERPRISE_DB_PATH=/var/lib/rivicq/enterprise.db
+export RIVICQ_ENTERPRISE_SIGNUP=disabled        # invite users from the console instead
+export RIVICQ_RATE_LIMIT_PER_MINUTE=600
+# export RIVICQ_REDIS_URL=rediss://...           # for multiple replicas
+
+npm run start -w @rivicq/web -- -p 3000
+</code></pre>
+<p>Operational notes:</p>
+<ul>
+<li><strong>Persistence:</strong> only the SQLite file plus the master key are stateful. Mount <code>.data/</code> (or the configured path) on a persistent volume; back up via SQLite online backup or <code>VACUUM INTO</code> while the process is idle. Sessions, users, issuers, policies, credentials metadata, audit events, API-key hashes, usage counters and quotas all live there. <strong>Holder attribute vaults are not stored anywhere</strong> — losing the vault is unrecoverable by design.</li>
+<li><strong>Single writer:</strong> SQLite WAL mode is enabled by the driver (<code>busy_timeout=5000</code>). Run one application instance (or replicas sharing a single writer with low concurrency) for the pilot. For horizontal scaling, use D1 (below) or add a Postgres driver.</li>
+<li><strong>The Docker image build (<code>Dockerfile</code>) builds the platform web app.</strong> Run it with the environment above and a mounted volume; terminate TLS at the proxy and forward <code>X-Forwarded-Proto: https</code> so session cookies are marked <code>Secure</code>.</li>
+<li><strong>Health checks:</strong> use <code>GET /api/v1/health</code> for process liveness. There is no dedicated enterprise readiness probe; <code>GET /api/enterprise/v1/auth/session</code> returns <code>401 AUTH_REQUIRED</code> when the service is healthy and <code>503</code> when the store/configuration is unavailable.</li>
+<li><strong>Signup:</strong> for hosted pilots set <code>RIVICQ_ENTERPRISE_SIGNUP=disabled</code>; the first owner account can be created by temporarily enabling signup, or by provisioning through the service API. Invitations from the Team page are manual links (no email delivery).</li>
+</ul>
+<h3>Smoke verification after deployment</h3>
+<pre><code class="language-bash">RIVICQ_ENTERPRISE_DB_PATH=/var/lib/rivicq/enterprise.db \
+ENTERPRISE_BASE_URL=https://your-host.example node scripts/enterprise-smoke.mjs
+</code></pre>
+<p>The script creates a throwaway organisation, issues a credential and verifies it, exercises replays/CSRF/API keys/revocation/audit, checks the compliance report (authentication, <code>audit.read</code> RBAC, framework filtering/aliases, unknown-framework <code>422</code>, evidence accuracy after revocation and no email/attribute/key leakage), and (when <code>ENTERPRISE_DB_INSPECT</code> points at the SQLite file) checks the database file does not contain holder attribute values, vault data or private keys. Run it only against staging or with a disposable organisation.</p>
+<h2>Option B — Cloudflare Workers + D1 (implemented, staging pending)</h2>
+<p>The repository already builds with OpenNext (<code>npm run cf:build -w @rivicq/web</code>) and declares the Worker in <code>apps/web/wrangler.jsonc</code> (<code>rivicq-protocol-production</code>, compatibility date <code>2026-12-01</code>, <code>nodejs_compat</code>). The deploy workflow is <code>.github/workflows/deploy-cloudflare.yml</code>. What is still required for the enterprise console on Workers:</p>
+<ol>
+<li><p><strong>Create a D1 database per environment</strong> (staging first):</p>
+<pre><code class="language-bash">cd apps/web
+npx wrangler d1 create rivicq-enterprise-staging
+npx wrangler d1 create rivicq-enterprise-production
+</code></pre>
+</li>
+<li><p><strong>Add the D1 binding</strong> to the environment(s) in <code>apps/web/wrangler.jsonc</code>. The binding name <strong>must</strong> be <code>ENTERPRISE_DB</code>; the application looks it up through <code>getCloudflareContext()</code> from <code>@opennextjs/cloudflare</code>:</p>
+<pre><code class="language-jsonc">&quot;env&quot;: {
+  &quot;staging&quot;: {
+    &quot;name&quot;: &quot;rivicq-protocol-staging&quot;,
+    &quot;workers_dev&quot;: true,
+    &quot;d1_databases&quot;: [
+      { &quot;binding&quot;: &quot;ENTERPRISE_DB&quot;, &quot;database_name&quot;: &quot;rivicq-enterprise-staging&quot;, &quot;database_id&quot;: &quot;&lt;uuid-from-create&gt;&quot; }
+    ],
+    &quot;vars&quot;: {
+      &quot;RIVICQ_ENTERPRISE_STORE&quot;: &quot;d1&quot;,
+      &quot;RIVICQ_ENTERPRISE_SIGNUP&quot;: &quot;disabled&quot;,
+      &quot;RIVICQ_RATE_LIMIT_PER_MINUTE&quot;: &quot;600&quot;
+    }
+  }
+}
+</code></pre>
+<p>Repeat for <code>production</code> with the production database and <code>database_id</code>. Keep <code>workers_dev: true</code> until the custom domain is approved.</p>
+</li>
+<li><p><strong>Provision secrets</strong> (never in <code>wrangler.jsonc</code>):</p>
+<pre><code class="language-bash">npx wrangler secret put RIVICQ_ENTERPRISE_SESSION_SECRET --env staging
+npx wrangler secret put RIVICQ_ENTERPRISE_MASTER_KEY --env staging
+</code></pre>
+<p>The schema is created automatically on first use (<code>ensureSchema</code> is idempotent: all statements use <code>CREATE TABLE IF NOT EXISTS</code>/<code>CREATE INDEX IF NOT EXISTS</code>).</p>
+</li>
+<li><p><strong>Build and deploy staging</strong> with an approved Cloudflare API token (<code>Workers Scripts: Edit</code>, <code>D1: Edit</code> on the account):</p>
+<pre><code class="language-bash">npm run cf:build -w @rivicq/web
+npx wrangler deploy --env staging --config apps/web/wrangler.jsonc
+</code></pre>
+<p>Or run the <strong>Deploy Cloudflare Worker</strong> workflow with environment <code>staging</code>. The workflow requires <code>CLOUDFLARE_API_TOKEN</code> and <code>CLOUDFLARE_ACCOUNT_ID</code> repository/environment secrets.</p>
+</li>
+<li><p><strong>Verify staging</strong> before any production promotion:</p>
+<ul>
+<li><code>GET https://&lt;staging-worker&gt;/api/v1/health</code> → 200.</li>
+<li><code>GET https://&lt;staging-worker&gt;/api/enterprise/v1/auth/session</code> → <code>401 AUTH_REQUIRED</code> (means the D1 binding and schema initialised).</li>
+<li>Run the browser walkthrough at <code>/enterprise</code> and <code>scripts/enterprise-smoke.mjs</code> with <code>ENTERPRISE_BASE_URL</code> pointing at staging (note: <code>ENTERPRISE_DB_INSPECT</code> is SQLite-only and is skipped for D1).</li>
+<li>Confirm no <code>503 ENTERPRISE_STORE_UNAVAILABLE</code> and check Worker logs for D1 errors.</li>
+<li>Confirm <code>https://staging.../enterprise</code> sends <code>cache-control: no-store</code> and <code>x-robots-tag: noindex</code> on API responses.</li>
+</ul>
+</li>
+<li><p><strong>Promote to production only after approval.</strong> The custom domain route (<code>protocol.rivicq.com</code>) remains commented in <code>wrangler.jsonc</code>; attach it only after DNS/zone readiness and sign-off. The GitHub Pages site (<code>rivicq.github.io/rivicq-protocol</code>) is static documentation only — it does not host the API or console.</p>
+</li>
+</ol>
+<h3>D1 implementation notes and caveats</h3>
+<ul>
+<li><strong>Driver:</strong> <code>createD1Driver</code> in <code>enterprise/src/db.ts</code> adapts the D1 prepared-statement API (<code>prepare/bind/all/first/run/batch</code>) to the store&#39;s <code>SqlDriver</code> (booleans normalised to 0/1, <code>undefined</code> to <code>null</code>). <a href="ENTERPRISE_PLATFORM.html#local-development-and-verification">D1 adapter tests</a> exercise the full issue/verify/revoke flow and <code>ensureSchema</code> through a D1-shaped fake backed by SQLite; <strong>live D1 has not been tested</strong> in this environment (no Cloudflare credentials or account access).</li>
+<li><strong>SQLite is unavailable on Workers.</strong> The app selects the D1 driver when <code>RIVICQ_ENTERPRISE_STORE=d1</code> and fails closed otherwise. Note that <code>node:sqlite</code> is not usable in <code>workerd</code>.</li>
+<li><strong>D1 query semantics:</strong> D1 batch statements are not wrapped in an explicit transaction; <code>ensureSchema</code> is idempotent, and challenge consumption relies on a single conditional <code>UPDATE ... WHERE consumed_at IS NULL</code> whose affected-row count is authoritative, so single-use semantics hold on D1 without an explicit transaction. Status-list bit updates use an optimistic <code>WHERE version = ?</code> check and retry.</li>
+<li><strong>Limits:</strong> D1 has per-query row-size and query-duration limits; the status-list bitstring is stored as a BLOB and fetched in full for status-list checks — fine at the default 16,384 bits (2 KiB) but revisit for much larger lists or high verification volumes.</li>
+<li><strong>OpenNext + binding:</strong> the D1 binding is read through <code>@opennextjs/cloudflare</code>&#39;s <code>getCloudflareContext({ async: true })</code>. Confirm the binding resolves in your OpenNext version by checking <code>/api/enterprise/v1/auth/session</code> returns 401 rather than 503 on staging.</li>
+<li><strong>Node runtime declarations:</strong> enterprise routes export <code>runtime = &#39;nodejs&#39;</code>; <code>node:crypto</code> is required by the enterprise package. <code>nodejs_compat</code> is already set in <code>wrangler.jsonc</code>.</li>
+</ul>
+<h2>Rate limiting and abuse controls</h2>
+<ul>
+<li><code>/api/enterprise/v1/*</code> is wrapped by the platform token bucket (<code>takeToken</code>). It is keyed by client IP (<code>cf-connecting-ip</code>/<code>x-forwarded-for</code>) and returns <code>429 RATE_LIMITED</code> with <code>Retry-After</code>.</li>
+<li>In-memory fallback is per process. For multiple replicas or Workers isolates, configure <code>RIVICQ_REDIS_URL</code> for a shared limit.</li>
+<li>The enterprise API also enforces daily organisation quotas (<code>verification</code>, <code>issuance</code>, <code>challenge</code>) returning <code>429 QUOTA_EXCEEDED</code>.</li>
+<li>Request bodies are capped at 96 KiB; oversized requests return <code>413 BODY_TOO_LARGE</code>.</li>
+<li>Consider Cloudflare WAF/rate-limiting rules on <code>/api/enterprise/v1/auth/*</code> and Turnstile on signup if you enable self-service signup publicly. These are deployment controls, not implemented in the app.</li>
+</ul>
+<h2>Monitoring and logging</h2>
+<ul>
+<li>Enterprise routes emit structured JSON logs via the shared logger: <code>enterprise_api_request</code> with request ID, method, path, status, duration, auth type (<code>session</code>/<code>api-key</code>/<code>none</code>) and actor role — no emails, tokens or attributes.</li>
+<li>Unhandled failures log <code>enterprise_api_unhandled_error</code> with the error name and request ID; 5xx responses carry the same <code>requestId</code> for correlation.</li>
+<li>There is no built-in metrics/tracing export or alerting in this build. Use the platform&#39;s log pipeline; watch for spikes in <code>401</code>/<code>403 CSRF_FAILED</code>, <code>409 CHALLENGE_CONSUMED</code>, <code>429</code>, and <code>5xx</code>.</li>
+</ul>
+<h2>Backup and recovery</h2>
+<ul>
+<li><strong>SQLite:</strong> snapshot the database file (with WAL checkpoint) using your volume snapshot tooling or <code>sqlite3 enterprise.db &quot;.backup &#39;enterprise-backup.db&#39;&quot;</code>. Restore by replacing the file while the app is stopped. Back up the master key <strong>separately</strong> from the database — a stolen database without the master key does not expose issuer private keys, but without the master key you cannot sign with existing issuers.</li>
+<li><strong>D1:</strong> use D1 Time Travel (<code>wrangler d1 time-travel</code>) or <code>wrangler d1 export</code> on a schedule.</li>
+<li><strong>Vaults:</strong> not backed up anywhere by the system. Issue a new credential if a holder loses a vault.</li>
+<li><strong>Sessions:</strong> rotating <code>RIVICQ_ENTERPRISE_SESSION_SECRET</code> invalidates every session (users sign in again).</li>
+</ul>
+<h2>Approval gates</h2>
+<p>Before enabling production traffic (including <code>protocol.rivicq.com</code> and public signup), require documented sign-off for:</p>
+<ol>
+<li>Independent security review / penetration test of the enterprise package, console and deployed infrastructure (not yet performed).</li>
+<li>External KMS/HSM integration or an explicit, time-boxed risk acceptance for software-sealed issuer keys.</li>
+<li>A decision on persistence: verified Cloudflare D1 path or a managed SQL database with tested backups and multi-replica safety.</li>
+<li>Rate-limit architecture (shared Redis or WAF rules) and abuse monitoring.</li>
+<li>Data protection review: DPA, retention, data residency, incident response and vulnerability disclosure contacts.</li>
+<li>Staging verification evidence (smoke + UI walkthrough + logs) attached to the release record.</li>
+</ol>
+<h2>Rollback</h2>
+<ul>
+<li><strong>Workers:</strong> deploy the previous Worker version (<code>wrangler rollback --env &lt;env&gt;</code> or <code>wrangler deployments</code>), or re-run the deploy workflow from the last approved tag. D1 schema changes are additive (<code>IF NOT EXISTS</code>); rolling back code does not require rolling back the database.</li>
+<li><strong>Self-hosted:</strong> keep the previous image/build and the pre-deploy SQLite backup. Stop the service, restore the <code>enterprise.db</code> snapshot if schema/data compatibility requires it, restore environment variables, and restart.</li>
+</ul>
+<h2>Known deployment blockers in the current environment</h2>
+<ul>
+<li><strong>Cloudflare deployment not executed:</strong> no <code>CLOUDFLARE_API_TOKEN</code>/<code>CLOUDFLARE_ACCOUNT_ID</code>, no interactive <code>wrangler login</code>, and no account access are available here. <code>wrangler.jsonc</code> intentionally has no D1 binding or custom-domain route yet.</li>
+<li><strong>GitHub PR creation:</strong> the repository remote authenticates over SSH (<code>git@github.com:RivicQ/rivicq-protocol.git</code>); HTTPS pushes without credentials fail and the GitHub CLI/API token is not available in this environment.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="ENTERPRISE_SECURITY.html"><span>Previous</span><strong>Enterprise security &amp; threat model</strong></a>
+    <a class="next" href="PRODUCT_ROADMAP.html"><span>Next</span><strong>Product roadmap</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

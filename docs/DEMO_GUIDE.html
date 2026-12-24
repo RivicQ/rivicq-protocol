@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo guide · RivicQ Protocol</title>
+  <meta name="description" content="Guided walkthrough of all product flows, including what each demo proves and does not prove.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html" aria-current="page">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>DEMO_GUIDE</span></nav>
+      <article class="prose"><h1>Demo Guide</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Audience:</strong> Evaluators, developers and reviewers who want to inspect real behaviour rather than marketing copy.</p>
+<h2>1. Before you start</h2>
+<p>Run locally:</p>
+<pre><code class="language-bash">git clone https://github.com/RivicQ/rivicq-protocol.git
+cd rivicq-protocol
+npm install
+npm run dev
+</code></pre>
+<p>Open <code>http://localhost:3000</code>.</p>
+<p>Requirements:</p>
+<ul>
+<li>Node.js 20.9+ (tested with Node 26).</li>
+<li>A modern browser with WebCrypto.</li>
+<li>No accounts, keys or cloud services.</li>
+</ul>
+<p>All private material stays in your browser tab for proof and credential flows. Credential and passport session wallets are memory-only and disappear on refresh. The API verifying your artifacts runs locally in the same Next.js process. Arcium Lab sends only a witness encrypted inside a sealed envelope to the local enclave simulation.</p>
+<h2>2. What to look for</h2>
+<p>Every artefact is labelled <strong>implemented</strong>, <strong>experimental</strong>, <strong>planned</strong> or <strong>legacy</strong>. The demo is designed to show:</p>
+<ol>
+<li>Real curves, fields and hashes are used.</li>
+<li>Tampering is rejected.</li>
+<li>Witness does not leave the client, except as an encrypted sealed envelope in the research confidential-compute flow.</li>
+<li>Demo credentials and demo passports are clearly not identity.</li>
+</ol>
+<p>If any screen claims an external audit, Groth16, post-quantum security or regulatory certification, treat it as a defect.</p>
+<h2>3. Guided demo (<code>/demo</code>)</h2>
+<p>Four workflows with step timelines:</p>
+<h3>3.1 Knowledge proof</h3>
+<ul>
+<li>Generates a session secp256k1 keypair.</li>
+<li>Creates a Schnorr proof over a message.</li>
+<li>Verifies locally, then via <code>POST /api/v1/verify/knowledge</code>.</li>
+<li>Shows the public artifact, never the private key.</li>
+</ul>
+<p>Try: edit the message in the artifact, re-verify, observe failure.</p>
+<h3>3.2 Merkle inclusion</h3>
+<ul>
+<li>Builds a Poseidon tree from sample leaves.</li>
+<li>Selects a leaf and generates an inclusion path.</li>
+<li>Verifies root recomputation.</li>
+</ul>
+<p>Try: change a sibling or the leaf and verify failure.</p>
+<h3>3.3 Selective disclosure (demo credential)</h3>
+<ul>
+<li>Generates a holder keypair.</li>
+<li>Requests a credential from the demo issuer for attributes you choose.</li>
+<li>Builds a presentation disclosing one attribute.</li>
+<li>Verifies with a fresh nonce.</li>
+</ul>
+<p>Try: change a disclosed value, or verify with a different nonce, and observe failure.</p>
+<h3>3.4 ECIES envelope</h3>
+<ul>
+<li>Generates a P-256 recipient key.</li>
+<li>Encrypts a message with ephemeral ECDH + HKDF + AES-256-GCM.</li>
+<li>Decrypts locally.</li>
+<li>Wrong key or tampered ciphertext fails authentication.</li>
+</ul>
+<h2>4. Proof Studio (<code>/studio</code>)</h2>
+<p>Three tabs: Knowledge, Range, Commitment.</p>
+<ul>
+<li>Inputs are separated into <strong>statement</strong> (public) and <strong>witness</strong> (private).</li>
+<li>The API request preview shows only public material.</li>
+<li>Copy/download the artifact.</li>
+<li>Tamper controls mutate a single element; verification fails with a reason.</li>
+<li>Activity counters are local and aggregate.</li>
+</ul>
+<p>Range proof specifics:</p>
+<ul>
+<li>Bits 1–16.</li>
+<li>Context is bound into the proof.</li>
+<li>Changing a branch challenge share breaks exactly that branch.</li>
+</ul>
+<p>Commitment specifics:</p>
+<ul>
+<li>The opening is private; verifying it reveals the value.</li>
+<li>This tab demonstrates commitment mechanics, not zero knowledge.</li>
+</ul>
+<h2>5. Verification Explorer (<code>/explorer</code>)</h2>
+<p>Inspect the raw envelope that the UI sends to the API:</p>
+<ul>
+<li>Knowledge</li>
+<li>Range</li>
+<li>Commitment</li>
+<li>Merkle</li>
+<li>Credential presentation</li>
+</ul>
+<p>This is the endpoint “load a sample and send it” surface. It shows the full JSON response including <code>requestId</code>, <code>verificationMs</code> and <code>engine</code> metadata.</p>
+<h2>6. Merkle Workbench (<code>/merkle</code>)</h2>
+<ul>
+<li>Build trees with 1–64 leaves in the UI.</li>
+<li>See levels and the root.</li>
+<li>Select a leaf and generate an inclusion path.</li>
+<li>Verify locally and via API.</li>
+<li>Tamper leaf, root or sibling.</li>
+</ul>
+<p>Merkle proofs demonstrate inclusion against a root; they do not prove the dataset is complete or honest.</p>
+<h2>7. Credential Manager, Selective Disclosure and Identity Workbench (<code>/credentials</code>, <code>/disclosure</code>, <code>/identity</code>)</h2>
+<p><code>/credentials</code> offers five templates, editable attributes, a session wallet and public JSON download. <code>/disclosure</code> previews exactly what is disclosed and what remains hidden. <code>/identity</code> provides the issue → present → verify/tamper workbench.</p>
+<p>To exercise the server challenge path, select <strong>Server nonce</strong> before creating a presentation. The API issues a five-minute single-use challenge; verification sends its <code>challengeId</code>. A second attempt with the same challenge returns <code>409 CHALLENGE_INVALID</code>. Challenge state is per-instance and disappears on restart.</p>
+<h3>7.1 Identity Workbench (<code>/identity</code>)</h3>
+<p>Three steps:</p>
+<ol>
+<li><strong>Issue</strong> a demo credential for chosen attributes.</li>
+<li><strong>Present</strong> with a selected attribute and a fresh nonce.</li>
+<li><strong>Verify</strong> via the API.</li>
+</ol>
+<p>Warnings shown:</p>
+<ul>
+<li>The demo issuer key is public; anyone can mint these credentials.</li>
+<li>The vault is returned once and must stay client-side.</li>
+<li>Verification with a different nonce fails.</li>
+</ul>
+<h2>8. Privacy Passport Workbench (<code>/passport</code>)</h2>
+<p>The rewritten workflow has eight steps: scenario, configure, privacy preview, demo issue, minimal disclosure, nonce-bound presentation, verifier checks, and artifact inspection. Four scenarios cover age, membership, premium L3 and pseudonymous L0. <strong>Server nonce</strong> obtains a single-use challenge; preflight checks are structural and are not presented as the authoritative cryptographic verdict.</p>
+<h3>8.1 Detailed passport flow</h3>
+<p>Eight steps:</p>
+<ol>
+<li><strong>Issue</strong> a level 0–3 passport with public demo issuers. L2/L3 require predicate attributes.</li>
+<li><strong>Present</strong> selected attributes and, for L2/L3, threshold predicates bound to a fresh nonce.</li>
+<li><strong>Verify</strong> locally or via <code>POST /api/v1/passport/verify</code>.</li>
+</ol>
+<p>Warnings shown:</p>
+<ul>
+<li>Demo passports use public deterministic issuer keys; they confer no identity assurance.</li>
+<li>The vault contains attribute openings and predicate blindings and must stay client-side.</li>
+<li>Level 3 requires two issuer attestations, two predicate proofs over distinct claims and a sealed-claims reference.</li>
+<li>Tampering with a disclosure, predicate threshold, attestation signature or nonce must fail.</li>
+<li>Verification checks the sealed-claims reference; it does not decrypt it.</li>
+</ul>
+<h2>9. Arcium Lab (<code>/confidential</code>)</h2>
+<p>Three panels:</p>
+<ol>
+<li><strong>Sealed predicate</strong> — seal a value/threshold/operator to the enclave public key, then evaluate confidentially.</li>
+<li><strong>Threshold share lab</strong> — split a random scalar 3-of-5 with Feldman VSS; three shares reconstruct it, two do not.</li>
+<li><strong>Receipts</strong> — inspect the returned execution receipt and verify it locally and via <code>POST /api/v1/confidential/receipt/verify</code>.</li>
+</ol>
+<p>Try: replay the same envelope (409 on the same instance), tamper the ciphertext (rejected), and compare demo versus configured enclave mode. This is a local research simulation, not the Arcium network, an MPC cluster or a hardware enclave.</p>
+<h2>10. API Playground (<code>/playground</code>)</h2>
+<ul>
+<li>Choose endpoint, load a sample body, edit JSON, send.</li>
+<li>Shows status, duration, JSON and a generated curl command.</li>
+<li>Rate limit: 60 requests/minute per instance.</li>
+</ul>
+<p>Suggested experiments:</p>
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Send a valid sample</td>
+<td><code>valid: true</code></td>
+</tr>
+<tr>
+<td>Flip one hex character in a proof</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Oversize the message (&gt;1024 bytes)</td>
+<td>422 or 400</td>
+</tr>
+<tr>
+<td>Send GET to a POST endpoint</td>
+<td>405 with <code>allow: POST</code></td>
+</tr>
+<tr>
+<td>Rapid-fire more than 60 requests</td>
+<td>429 with <code>retry-after</code></td>
+</tr>
+<tr>
+<td>Call <code>/credentials/issue-demo</code></td>
+<td>Credential + vault + demo warning</td>
+</tr>
+</tbody></table>
+<h2>11. Architecture explorer (<code>/architecture</code>)</h2>
+<p>Interactive system views: protocol layers, generation, verification, primitives, Merkle, identity, privacy, integration and deployment. Pan, zoom, select nodes, inspect edges, export SVG. Status colours distinguish implemented, experimental, planned and legacy.</p>
+<h2>12. Settings and Account centre (<code>/settings</code>, <code>/account</code>)</h2>
+<p><code>/settings</code> controls theme (system/dark/light), reduced motion, aggregate activity clearing, session-wallet clearing and a local storage inventory. <code>/account</code> remains a browser-only inventory of created items and aggregate session activity. Neither is an audit log or identity system.</p>
+<p>Browser-only inventory of created items and aggregate session activity. Nothing is uploaded. Clearing storage resets it.</p>
+<h2>13. What the demo deliberately does not do</h2>
+<ul>
+<li>It does not prove a real-world fact (age, income, accreditation).</li>
+<li>It does not verify identity or issue real passports.</li>
+<li>It does not persist credentials or proofs.</li>
+<li>It does not demonstrate Groth16, post-quantum crypto, on-chain verification or eIDAS.</li>
+<li>It does not call any external compliance or sanctions system.</li>
+<li>It does not exercise production issuer or enclave key management.</li>
+<li>It does not run the Arcium network, an MPC cluster, a hardware enclave or third-party attestation.</li>
+<li>It does not claim third-party audit.</li>
+</ul>
+<h2>14. Running the API checks from the terminal</h2>
+<pre><code class="language-bash">curl -s http://localhost:3000/api/v1/health | jq
+curl -s http://localhost:3000/api/v1/protocol | jq &#39;.algorithms[] | {id, status}&#39;
+</code></pre>
+<p>Generate a body from the Playground or Verification Explorer to avoid hand-writing proof JSON.</p>
+<h2>15. Demo failure matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Edit knowledge message</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Edit embedded challenge</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Change range branch share</td>
+<td><code>valid: false</code>, branch reason</td>
+</tr>
+<tr>
+<td>Change context when <code>expectedContext</code> set</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Change Merkle leaf/root/sibling</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Change Merkle index/pathIndices</td>
+<td>Structural failure</td>
+</tr>
+<tr>
+<td>Change disclosed value</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Verify with different nonce</td>
+<td><code>valid: false</code>, nonce-binding reason</td>
+</tr>
+<tr>
+<td>Change passport disclosed value</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Change passport predicate threshold</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Change passport attestation signature</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Present passport with wrong nonce</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Replay a single-use sealed envelope on one instance</td>
+<td>HTTP 409 <code>REPLAY_DETECTED</code></td>
+</tr>
+<tr>
+<td>Reuse a server verification challenge</td>
+<td>HTTP 409 <code>CHALLENGE_INVALID</code></td>
+</tr>
+<tr>
+<td>Verify with a server challenge bound to a different nonce</td>
+<td>HTTP 409 <code>CHALLENGE_INVALID</code></td>
+</tr>
+<tr>
+<td>Tamper sealed envelope ciphertext</td>
+<td>Rejected before receipt</td>
+</tr>
+<tr>
+<td>Verify a tampered execution receipt</td>
+<td><code>valid: false</code></td>
+</tr>
+<tr>
+<td>Wrong ECIES key</td>
+<td>Decryption error</td>
+</tr>
+<tr>
+<td>Tampered ECIES ciphertext/AAD</td>
+<td>Decryption error</td>
+</tr>
+<tr>
+<td>Malformed point/scalar</td>
+<td>HTTP 400</td>
+</tr>
+<tr>
+<td>Oversize body</td>
+<td>HTTP 413</td>
+</tr>
+<tr>
+<td>Wrong method</td>
+<td>HTTP 405</td>
+</tr>
+<tr>
+<td>Request flood</td>
+<td>HTTP 429</td>
+</tr>
+</tbody></table>
+<h2>16. Reporting issues</h2>
+<p>If any demo produces a valid verdict for a crystal-clear forgery (for example, arbitrary random hex accepted as a proof), that is a critical defect. Report it to <code>security@rivicq.com</code> with the request, response and <code>requestId</code>. Do not include real secrets.</p>
+<h2>17. Benchmarks (<code>/benchmarks</code>)</h2>
+<p>Run the committed Node report with <code>npm run bench:core</code>. Run the real-browser harness with <code>npm run build &amp;&amp; npm run bench:browser</code>, or click <strong>Run browser benchmark</strong> on the page. Browser timings are measured locally with <code>performance.now()</code> and are not uploaded. Read the methodology and limitations before citing a number.</p>
+<h2>18. Related documents</h2>
+<ul>
+<li><code>PRODUCT_OVERVIEW.md</code></li>
+<li><code>API_REFERENCE.md</code></li>
+<li><code>SDK_GUIDE.md</code></li>
+<li><code>PROOF_LIFECYCLE.md</code></li>
+<li><code>PRIVACY_PASSPORT.md</code></li>
+<li><code>ARCIUM_CONFIDENTIAL_COMPUTE.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="SDK_GUIDE.html"><span>Previous</span><strong>SDK guide</strong></a>
+    <a class="next" href="PROTOCOL_DEPLOYMENT.html"><span>Next</span><strong>Deployment guide</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

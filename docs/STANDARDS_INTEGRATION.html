@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standards &amp; Web3 integration · RivicQ Protocol</title>
+  <meta name="description" content="DID support, eIDAS QTSP connector, BSI TR-02102 mapping, read-only TON/Notcoin checks and Cloudflare deployment.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html" aria-current="page">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>STANDARDS_INTEGRATION</span></nav>
+      <article class="prose"><h1>Standards &amp; Web3 Integration</h1>
+<p><strong>Applies to:</strong> v0.2.0-pilot.1
+<strong>Status:</strong> DID support implemented in core; eIDAS and TON integrate with external services and are gated by configuration; BSI TR-02102 is an algorithm policy mapping, not a certification.</p>
+<h2>1. Scope and honest boundaries</h2>
+<p>This document covers the interoperability surface added on top of the core proof, commitment, Merkle and credential engine:</p>
+<ul>
+<li><code>did:key</code> derivation, parsing, resolution and DID document construction for secp256k1 holder keys.</li>
+<li>Holder DID binding inside <code>RivicQAttributeCredential</code>.</li>
+<li>A configurable eIDAS/QTSP validation connector.</li>
+<li>A BSI TR-02102-1 algorithm policy checker.</li>
+<li>Read-only TON account and Notcoin jetton observation.</li>
+<li>Deployment notes for Cloudflare Workers via OpenNext.</li>
+</ul>
+<p>Explicit non-claims:</p>
+<ul>
+<li>RivicQ does <strong>not</strong> perform eIDAS trust-list validation, qualified-signature determination, certificate chain validation or revocation checks. Those functions remain with the configured QTSP service.</li>
+<li>RivicQ is <strong>not</strong> BSI-certified or BSI-approved by implementing a policy table. BSI TR-02102 is guidance for algorithm selection, not a DID standard.</li>
+<li>TON support is <strong>read-only</strong>. There is no transaction signing, payment, custody, TON Connect verification, Notcoin claim or cryptographic ownership proof.</li>
+<li>Passing any standards check does not make the overall protocol suitable for regulated production use. See <code>KNOWN_LIMITATIONS.md</code> and <code>GO_LIVE_CHECKLIST.md</code>.</li>
+</ul>
+<h2>2. DID support</h2>
+<h3>2.1 Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Key type</th>
+<th>Multibase</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>did:key</code></td>
+<td>secp256k1</td>
+<td>base58btc (<code>z</code>)</td>
+<td>Implemented</td>
+<td>Multicodec <code>secp256k1-pub</code> (<code>0xe7 0x01</code>), compressed 33-byte key</td>
+</tr>
+<tr>
+<td><code>did:web</code></td>
+<td>secp256k1</td>
+<td>base58btc (<code>z</code>)</td>
+<td>Document construction</td>
+<td>Hosting and resolution at <code>/.well-known/did.json</code> are deployment responsibilities</td>
+</tr>
+</tbody></table>
+<p>There is no DID registry, DID resolver over HTTP, DIDComm, revocation registry or external wallet integration in v0.2.0-pilot.1. The product&#39;s session wallet is in-memory UI state, not a standards-compatible wallet.</p>
+<h3>2.2 Core API</h3>
+<pre><code class="language-ts">import {
+  generateKeyPair,
+  keyPairToDidKey,
+  parseDidKey,
+  createDidKeyDocument,
+  createDidWebDocument,
+  didMatchesPublicKey,
+  assertDidBindsKey,
+} from &#39;@rivicq/protocol-core&#39;;
+
+const holder = generateKeyPair();
+const did = keyPairToDidKey(holder.publicKey);      // did:key:z...
+const resolved = parseDidKey(did);                   // { publicKey, ... }
+const document = createDidKeyDocument(holder.publicKey);
+const webDocument = createDidWebDocument(&#39;protocol.rivicq.com&#39;, holder.publicKey);
+</code></pre>
+<p>Validation rules:</p>
+<ul>
+<li>The method must be <code>did:key</code>.</li>
+<li>The multibase value must be canonical base58btc with a <code>z</code> prefix.</li>
+<li>The multicodec must be exactly <code>secp256k1-pub</code>.</li>
+<li>The decoded key must be a canonical compressed secp256k1 point.</li>
+<li>A DID that does not re-encode to the original string is rejected.</li>
+</ul>
+<p><code>createDidKeyDocument</code> produces a W3C DID document with <code>EcdsaSecp256k1VerificationKey2019</code>, controller, authentication, assertion method and capability invocation entries. The verification method id is <code>&lt;did&gt;#controller</code>.</p>
+<h3>2.3 Credential binding</h3>
+<p>Issued credentials now contain <code>holderDid</code> alongside <code>holderPublicKey</code>.</p>
+<ul>
+<li>The DID is derived from the holder public key; callers cannot supply an unrelated DID.</li>
+<li><code>holderDid</code> is included in the issuer&#39;s signed payload.</li>
+<li>Presentation verification checks that the DID resolves to <code>holderPublicKey</code> before checking inclusion proofs and the holder Schnorr proof.</li>
+<li>Credentials without <code>holderDid</code> are rejected by this release. This is a pre-release format change; there is no migration path for old demo credentials.</li>
+</ul>
+<h3>2.4 did:web notes</h3>
+<p><code>didWebIdentifier(&#39;localhost:3000&#39;, [&#39;tenants&#39;, &#39;acme&#39;])</code> produces <code>did:web:localhost%3A3000:tenants:acme</code>. To resolve it, serve the DID document at:</p>
+<pre><code class="language-text">https://localhost:3000/tenants/acme/did.json
+</code></pre>
+<p>For a root domain, serve <code>https://example.com/.well-known/did.json</code>.</p>
+<h2>3. eIDAS / QTSP connector</h2>
+<h3>3.1 Architecture</h3>
+<pre><code class="language-text">client → POST /api/v1/standards/eidas/validate
+       → RivicQ API (schema, size cap, rate limit)
+       → configured QTSP validation URL + bearer key
+       → upstream response returned with external marker
+</code></pre>
+<p>RivicQ acts as a bounded proxy. It does not parse certificates, download trust lists, evaluate qualified status or cache responses.</p>
+<h3>3.2 Configuration</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RIVICQ_EIDAS_VALIDATION_URL</code></td>
+<td>Yes</td>
+<td>Absolute <code>http(s)</code> base URL of the QTSP validation service</td>
+</tr>
+<tr>
+<td><code>RIVICQ_EIDAS_API_KEY</code></td>
+<td>No</td>
+<td>Bearer token sent to the upstream service</td>
+</tr>
+<tr>
+<td><code>RIVICQ_EIDAS_TIMEOUT_MS</code></td>
+<td>No</td>
+<td>Upstream timeout, 1000–30000 ms, default 10000</td>
+</tr>
+</tbody></table>
+<p>The connector appends <code>/validate</code> to the configured base URL. Your service must accept:</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;xades&quot;,
+  &quot;document&quot;: &quot;&lt;base64&gt;&quot;,
+  &quot;signature&quot;: &quot;&lt;base64&gt;&quot;,
+  &quot;chain&quot;: [&quot;&lt;base64 certificate&gt;&quot;]
+}
+</code></pre>
+<p><code>format</code> is one of <code>xades</code>, <code>pades</code>, <code>cades</code>, <code>jades</code>. Upstream responses are capped at 512 KiB. When unconfigured, the route returns HTTP 503 with code <code>EIDAS_NOT_CONFIGURED</code>.</p>
+<h3>3.3 Response semantics</h3>
+<pre><code class="language-json">{
+  &quot;configured&quot;: true,
+  &quot;external&quot;: true,
+  &quot;upstreamStatus&quot;: 200,
+  &quot;accepted&quot;: true,
+  &quot;body&quot;: { &quot;...&quot;: &quot;upstream response&quot; },
+  &quot;disclaimer&quot;: &quot;Result is produced by the configured external QTSP/eIDAS validation service...&quot;,
+  &quot;requestId&quot;: &quot;...&quot;
+}
+</code></pre>
+<p><code>accepted</code> means only that the upstream returned a 2xx response. It is not a RivicQ verdict about signature validity or legal effect.</p>
+<h3>3.4 What remains your responsibility</h3>
+<ul>
+<li>Contracting a QTSP or operating a validation service.</li>
+<li>Supplying trust anchors, certificate chains and revocation data.</li>
+<li>Interpreting the upstream result under the applicable eIDAS regime.</li>
+<li>Auditing the upstream service and your key management.</li>
+<li>Obtaining any required supervisory approvals.</li>
+</ul>
+<h2>4. BSI TR-02102-1 mapping</h2>
+<h3>4.1 Purpose</h3>
+<p>The checker maps algorithm names and optional key sizes to a small, transparent policy table. It is intended to surface migration work, not to certify compliance.</p>
+<h3>4.2 Endpoint</h3>
+<p><code>POST /api/v1/standards/bsi/check</code></p>
+<pre><code class="language-json">{
+  &quot;algorithms&quot;: [
+    { &quot;algorithm&quot;: &quot;AES-256-GCM&quot;, &quot;keyBits&quot;: 256 },
+    { &quot;algorithm&quot;: &quot;SHA-256&quot; },
+    { &quot;algorithm&quot;: &quot;schnorr-secp256k1-sha256&quot; }
+  ]
+}
+</code></pre>
+<p>Response:</p>
+<pre><code class="language-json">{
+  &quot;profile&quot;: &quot;BSI TR-02102-1 algorithm guidance mapping&quot;,
+  &quot;compliant&quot;: true,
+  &quot;findings&quot;: [
+    { &quot;algorithm&quot;: &quot;AES-256-GCM&quot;, &quot;status&quot;: &quot;recommended&quot;, &quot;reason&quot;: &quot;...&quot; },
+    { &quot;algorithm&quot;: &quot;SHA-256&quot;, &quot;status&quot;: &quot;recommended&quot;, &quot;reason&quot;: &quot;...&quot; },
+    { &quot;algorithm&quot;: &quot;schnorr-secp256k1-sha256&quot;, &quot;status&quot;: &quot;warning&quot;, &quot;reason&quot;: &quot;...&quot; }
+  ],
+  &quot;disclaimer&quot;: &quot;...&quot;,
+  &quot;requestId&quot;: &quot;...&quot;
+}
+</code></pre>
+<p>Statuses: <code>recommended</code>, <code>acceptable</code>, <code>warning</code>, <code>forbidden</code>, <code>unknown</code>. <code>compliant</code> is true only when no finding is <code>forbidden</code> or <code>unknown</code>. Warnings do not fail the check.</p>
+<h3>4.3 Current protocol mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Mapping</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AES-256-GCM</td>
+<td>Recommended</td>
+<td>ECIES payload encryption</td>
+</tr>
+<tr>
+<td>HKDF-SHA-256</td>
+<td>Recommended</td>
+<td>ECIES key derivation</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td>Recommended</td>
+<td>Hashing and challenges</td>
+</tr>
+<tr>
+<td>ECDSA P-256</td>
+<td>Acceptable</td>
+<td>ECIES ephemeral keys</td>
+</tr>
+<tr>
+<td>Schnorr secp256k1</td>
+<td>Warning</td>
+<td>Web3 interoperability; not a BSI-preferred curve</td>
+</tr>
+<tr>
+<td>Pedersen secp256k1</td>
+<td>Warning</td>
+<td>Inherits the secp256k1 curve warning</td>
+</tr>
+<tr>
+<td>Poseidon BN254</td>
+<td>Not mapped</td>
+<td>ZK-friendly hash outside the TR-02102 table</td>
+</tr>
+</tbody></table>
+<p>Do not describe the protocol as &quot;BSI-compliant&quot; on the basis of this checker. Treat the warning as a migration and review item.</p>
+<h2>5. TON and Notcoin (read-only)</h2>
+<h3>5.1 Address validation</h3>
+<p>The core parses two forms:</p>
+<ul>
+<li>Friendly base64url, 48 characters, 36 decoded bytes, CRC16-XMODEM checksum, bounceable/non-bounceable tag and testnet flag.</li>
+<li>Raw <code>workchain:hash</code> with workchain <code>0</code> or <code>-1</code> and a 32-byte hex account hash.</li>
+</ul>
+<p>Invalid checksums, unknown tags, unsupported workchains and non-canonical base64url are rejected before any network call.</p>
+<h3>5.2 Endpoint</h3>
+<p><code>GET /api/v1/web3/ton/account?address=&lt;friendly-or-raw&gt;</code></p>
+<p>Response includes:</p>
+<ul>
+<li>Normalised address, workchain, bounceable and testnet flags.</li>
+<li>Observed account status, balance in nanoTON and optional last transaction/code/data hashes.</li>
+<li>Notcoin jetton observation when configured, in jetton base units.</li>
+<li><code>verification.mode: &quot;read-only-observation&quot;</code> and <code>ownershipProven: false</code>.</li>
+</ul>
+<h3>5.3 Configuration</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RIVICQ_TON_API_URL</code></td>
+<td>No</td>
+<td>TON API base URL; defaults to <code>https://toncenter.com/api/v3</code></td>
+</tr>
+<tr>
+<td><code>RIVICQ_TON_API_KEY</code></td>
+<td>No</td>
+<td>API key for higher public limits</td>
+</tr>
+<tr>
+<td><code>RIVICQ_NOTCOIN_JETTON_MASTER</code></td>
+<td>No</td>
+<td>Jetton master address required to query Notcoin balances</td>
+</tr>
+</tbody></table>
+<h3>5.4 Safety rules</h3>
+<ul>
+<li>Never release funds, tokens or entitlements based only on this endpoint.</li>
+<li>A positive balance does not prove control of the wallet.</li>
+<li>TON Connect proof verification is not implemented; if you need ownership proof, add a reviewed signature-verification flow.</li>
+<li>Treat upstream data as untrusted input; cache carefully and revalidate addresses on every request.</li>
+<li>The public Toncenter endpoint is rate-limited and not an SLA-backed dependency.</li>
+</ul>
+<h2>6. Cloudflare Workers deployment</h2>
+<p>The web app can be built for Cloudflare Workers with OpenNext. Configuration lives in <code>apps/web/wrangler.jsonc</code> and <code>apps/web/open-next.config.ts</code>.</p>
+<pre><code class="language-bash">npm run cf:build --workspace @rivicq/web
+npm run cf:preview --workspace @rivicq/web
+npm run cf:deploy --workspace @rivicq/web
+</code></pre>
+<p>Deployment requires a Cloudflare account, a Workers plan that supports the app&#39;s needs, <code>CLOUDFLARE_API_TOKEN</code> and <code>CLOUDFLARE_ACCOUNT_ID</code>. The intended hostname is <code>protocol.rivicq.com</code>; attach it as a custom domain rather than replacing the separate <code>rivicq.com</code> marketing site.</p>
+<p>Operational notes:</p>
+<ul>
+<li>The in-memory rate limiter is per isolate and is weaker on Workers than on a single Node process. Use Cloudflare rate limiting or a shared store for production.</li>
+<li>eIDAS and TON routes make outbound requests; confirm Workers egress, timeouts and provider allowlists.</li>
+<li>Next.js image optimisation and Node-only APIs may require adapter configuration; validate with <code>cf:preview</code> before promoting.</li>
+<li>Secrets belong in Cloudflare secret bindings, not in <code>wrangler.jsonc</code>.</li>
+</ul>
+<h2>7. Integration checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Pin the protocol and SDK versions used by your service.</li>
+<li><input disabled="" type="checkbox"> Decide whether you need did:key only or also did:web hosting.</li>
+<li><input disabled="" type="checkbox"> Persist holder DIDs only if you have a lawful basis and retention policy.</li>
+<li><input disabled="" type="checkbox"> Configure a QTSP endpoint before advertising eIDAS checks.</li>
+<li><input disabled="" type="checkbox"> Store the eIDAS API key as a secret; rotate it.</li>
+<li><input disabled="" type="checkbox"> Run the BSI checker against your full algorithm inventory, not just the protocol table.</li>
+<li><input disabled="" type="checkbox"> Treat BSI warnings for secp256k1 as an explicit risk decision.</li>
+<li><input disabled="" type="checkbox"> Configure TON/Notcoin only for read-only display use cases.</li>
+<li><input disabled="" type="checkbox"> Add an independent ownership-proof flow before any value-bearing action.</li>
+<li><input disabled="" type="checkbox"> Run <code>npm run typecheck</code>, <code>npm run test:all</code>, <code>npm run lint</code> and <code>npm run build</code>.</li>
+<li><input disabled="" type="checkbox"> Validate the Cloudflare build with <code>cf:preview</code> using production-like bindings.</li>
+<li><input disabled="" type="checkbox"> Obtain independent security and compliance review before regulated use.</li>
+</ul>
+<h2>8. Related documents</h2>
+<ul>
+<li><code>PROTOCOL_ARCHITECTURE.md</code></li>
+<li><code>SECURITY_MODEL.md</code></li>
+<li><code>THREAT_MODEL.md</code></li>
+<li><code>API_REFERENCE.md</code></li>
+<li><code>KNOWN_LIMITATIONS.md</code></li>
+<li><code>PROTOCOL_DEPLOYMENT.md</code></li>
+<li><code>GO_LIVE_CHECKLIST.md</code></li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="PROTOCOL_ARCHITECTURE.html"><span>Previous</span><strong>Protocol architecture</strong></a>
+    <a class="next" href="INTEGRATIONS.html"><span>Next</span><strong>Integrations overview</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

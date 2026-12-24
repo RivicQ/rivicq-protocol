@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About &amp; legal · RivicQ Protocol</title>
+  <meta name="description" content="About RivicQ Protocol, the RivicQ GmbH i.G. provider notice, licensing and the status of the legacy enterprise modules.">
+  <link rel="icon" href="assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="docs/index.html">Docs</a>
+      <a href="about.html" aria-current="page">About & legal</a>
+      <a href="architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main class="page">
+  <div class="page-head">
+    <p class="eyebrow">About · Legal</p>
+    <h1>Verifiable trust, built in Berlin.</h1>
+    <p class="lede">RivicQ Protocol is privacy-preserving verification infrastructure: zero-knowledge proof workflows, cryptographic commitments, Poseidon Merkle proofs, selective-disclosure credentials and a versioned verification API. This page describes the project, the provider behind it and the licensing status of every part of the repository.</p>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>About the project</h2>
+      <a href="docs/PRODUCT_OVERVIEW.html">Product overview →</a>
+    </div>
+    <div class="prose">
+      <p>RivicQ Protocol lets organisations and developers prove statements about data without revealing the underlying data. The current release, <strong>v0.2.0-pilot.1</strong>, is a controlled pilot with real Schnorr, Pedersen, range and Merkle cryptography behind the guided demos and the versioned HTTP API.</p>
+      <p>RivicQ is a Berlin-based deep-tech company working on quantum-safe cybersecurity, cryptographic risk management and encryption infrastructure. The protocol platform is developed as a separate product from the RivicQ CSPM and Encryption-as-a-Service offerings.</p>
+      <p><strong>Honest status:</strong> this release has not undergone an independent third-party audit, makes no post-quantum security claims, and uses public demo issuers. Verification results are bounded by stated assumptions. Read the <a href="docs/KNOWN_LIMITATIONS.html">known limitations</a> and the <a href="docs/GO_LIVE_CHECKLIST.html">go-live checklist</a> before relying on any workflow in production.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Provider &amp; legal notice</h2>
+      <span class="muted">Information pursuant to § 5 DDG</span>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <span class="eyebrow">Provider</span>
+        <strong>RivicQ GmbH i.G.</strong>
+        <span>Berlin, Germany</span>
+        <span>In Gründung (in formation). The full postal address, managing director(s), register court and HRB number, and VAT ID are completed before commercial launch.</span>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Contact</span>
+        <strong>Email</strong>
+        <span><a href="mailto:legal@rivicq.com">legal@rivicq.com</a> · <a href="mailto:contact@rivicq.com">contact@rivicq.com</a> · <a href="mailto:security@rivicq.com">security@rivicq.com</a></span>
+        <span>Company site: <a href="https://rivicq.com" target="_blank" rel="noreferrer">rivicq.com</a></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Licensing</h2>
+      <span class="muted">MIT platform · proprietary legacy</span>
+    </div>
+    <div class="prose">
+      <p>The RivicQ Protocol platform (<code>apps/</code>, <code>packages/</code>, <code>docs/</code> and root configuration) is released under the <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE">MIT License</a>. Third-party dependencies keep their own permissive licenses; see the <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE-NOTICE">LICENSE-NOTICE</a>.</p>
+      <p>“RivicQ” and the RivicQ logo are trademarks of RivicQ GmbH i.G. Demo credentials are signed with public keys and confer no identity assurance.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Legacy enterprise status</h2>
+      <span class="muted">Quarantined — not part of the product</span>
+    </div>
+    <div class="hero-note">
+      <strong>Do not deploy</strong>
+      <p>The legacy <code>crosschain-hub</code> prototype, <code>Dockerfile.enterprise</code>, Helm, Terraform and the older infrastructure files are proprietary, unsupported, unaudited and not built or deployed by the main pipeline. They are retained for provenance and audit history only and must not be represented or deployed as the RivicQ protocol. The only legacy CI is a manual, non-blocking inspection workflow.</p>
+      <a href="https://github.com/RivicQ/rivicq-protocol/blob/main/LICENSE-ENTERPRISE">Read LICENSE-ENTERPRISE →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Project links</h2>
+      <span class="muted">All public entry points</span>
+    </div>
+    <div class="grid cards">
+      <a class="card" href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Source</span>
+        <strong>GitHub repository</strong>
+        <span>Code, issues, releases and the licence files.</span>
+      </a>
+      <a class="card" href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Documentation</span>
+        <strong>GitHub Pages site</strong>
+        <span>All 27 documents and the interactive diagrams.</span>
+      </a>
+      <a class="card" href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Company</span>
+        <strong>RivicQ CSPM &amp; EaaS</strong>
+        <span>Cryptographic security posture management and encryption-as-a-service, a separate RivicQ product.</span>
+      </a>
+      <a class="card" href="docs/API_REFERENCE.html">
+        <span class="eyebrow">Developers</span>
+        <strong>API reference</strong>
+        <span>Versioned HTTP surface, schemas and error taxonomy.</span>
+      </a>
+      <a class="card" href="https://rivicq.com" target="_blank" rel="noreferrer">
+        <span class="eyebrow">Company</span>
+        <strong>rivicq.com</strong>
+        <span>RivicQ company, products and contact channels.</span>
+      </a>
+    </div>
+  </section>
+</main>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="about.html">About & legal</a>
+    <a href="docs/index.html">All 27 documents</a>
+    <a href="docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="docs/API_REFERENCE.html">API reference</a>
+    <a href="docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise platform · RivicQ Protocol</title>
+  <meta name="description" content="Commercial control plane, API and console: architecture, organisations, RBAC, issuers, policies, selective disclosure, verification, audit and quotas.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html" aria-current="page">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ENTERPRISE_PLATFORM</span></nav>
+      <article class="prose"><h1>Enterprise console &amp; API</h1>
+<p>The RivicQ Enterprise control plane is an organisation-level management and verification service for privacy-preserving credentials. It ships in the separate <code>enterprise/</code> workspace (<code>@rivicq/enterprise</code>) and as a browser console at <code>/enterprise</code> backed by the versioned API at <code>/api/enterprise/v1</code>.</p>
+<blockquote>
+<p><strong>Status: controlled pilot.</strong> The enterprise console and API are functional and covered by automated tests, but they are <strong>not independently audited</strong>, use <strong>software-managed issuer keys</strong>, and are <strong>not intended for regulated identity data</strong>. See <a href="KNOWN_LIMITATIONS.html">Known Limitations</a> and <a href="ENTERPRISE_SECURITY.html">Enterprise security</a>.</p>
+</blockquote>
+<h2>Relationship to the open-source platform</h2>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>License</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Protocol core, SDK, public API v1, demo web app, docs</td>
+<td>MIT</td>
+<td><code>packages/</code>, <code>apps/</code>, <code>docs/</code></td>
+</tr>
+<tr>
+<td>Enterprise control plane (<code>@rivicq/enterprise</code>, console, <code>/api/enterprise/v1</code>)</td>
+<td>Source-available proprietary (evaluation; production/hosted use requires an agreement) — see <code>enterprise/LICENSE</code></td>
+<td><code>enterprise/</code>, <code>apps/web/src/app/enterprise/</code>, <code>apps/web/src/app/api/enterprise/v1/</code></td>
+</tr>
+</tbody></table>
+<p>The open-source engine remains fully usable without the enterprise package. The enterprise package depends on <code>@rivicq/protocol-core</code> for credential issuance and presentation verification rather than duplicating cryptography.</p>
+<h2>Architecture</h2>
+<pre><code>Browser console (/enterprise, React client)
+        │  same-origin fetch, httpOnly session cookie + CSRF double-submit
+        ▼
+Next.js route handlers (/api/enterprise/v1/*, Node runtime)
+        │  withEnterprise(): method check → rate limit → auth → CSRF → 96 KiB body cap → error mapping → no-store/noindex
+        ▼
+EnterpriseService (domain rules, RBAC, quotas, audit, verification pipeline)
+        │
+        ├── EnterpriseStore (SQL persistence, atomic challenge consumption, optimistic status-list updates)
+        │       ├── createSqliteDriver(file)  → node:sqlite (self-hosted / pilot)
+        │       └── createD1Driver(binding)   → Cloudflare D1 adapter
+        │
+        ├── crypto.ts (PBKDF2-SHA256 passwords, HMAC session tokens, API key hashing, AES-256-GCM sealed issuer keys)
+        ├── compliance.ts (framework catalog, 13 evidence-backed controls, pure report evaluator)
+        └── @rivicq/protocol-core (issueCredential, verifyCredentialPresentation, canonical payloads, secp256k1)
+</code></pre>
+<h3>Package layout (<code>enterprise/src/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>types.ts</code></td>
+<td>Roles, permissions, entities (<code>Organization</code>, <code>User</code>, <code>Project</code>, <code>Issuer</code>, <code>IssuerKey</code>, <code>Verifier</code>, <code>TrustPolicy</code>, <code>CredentialRecord</code>, <code>StatusList</code>, <code>ApiKeyRecord</code>, <code>AuditEvent</code>, <code>UsageSummary</code>) and pilot warning text</td>
+</tr>
+<tr>
+<td><code>rbac.ts</code></td>
+<td>Role → permission matrix, <code>can</code>/<code>assertCan</code>, effective permissions for scoped API keys</td>
+</tr>
+<tr>
+<td><code>crypto.ts</code></td>
+<td>Password hashing (PBKDF2-SHA256, 310,000 iterations), session token signing, CSRF tokens, API key generation/hashing, AES-256-GCM sealing with HKDF-derived key, secp256k1 detached sign/verify, canonical payload encoding</td>
+</tr>
+<tr>
+<td><code>db.ts</code></td>
+<td>SQL schema DDL, <code>SqlDriver</code> interface, SQLite driver (<code>node:sqlite</code>), D1 driver adapter</td>
+</tr>
+<tr>
+<td><code>store.ts</code></td>
+<td>Typed persistence methods, atomic <code>consumeChallenge</code>, optimistic concurrency on status-list bit updates, audit/verification aggregates, usage counters, quotas</td>
+</tr>
+<tr>
+<td><code>compliance.ts</code></td>
+<td>Pure compliance evaluator: framework catalog (<code>NIST-CSF</code>, <code>DORA</code>, <code>NIS2</code>, <code>GDPR</code>, <code>SOC2</code>, <code>ISO-27001</code>), 13 control definitions with evidence evaluators, framework alias normalization/filtering and report assembly (<code>evaluateCompliance</code>)</td>
+</tr>
+<tr>
+<td><code>service.ts</code></td>
+<td><code>EnterpriseService</code>: signup/login/invites/sessions, members, projects, issuers, policies, verifiers, credentials, challenges, verification pipeline, API keys, audit, compliance reports, usage, quotas</td>
+</tr>
+<tr>
+<td><code>index.ts</code></td>
+<td>Public exports (service, store, RBAC, crypto, compliance types/evaluator)</td>
+</tr>
+</tbody></table>
+<h3>Data model</h3>
+<p>Tables: <code>organizations</code>, <code>users</code>, <code>sessions</code>, <code>projects</code>, <code>issuers</code>, <code>issuer_keys</code>, <code>verifiers</code>, <code>policies</code>, <code>credentials</code>, <code>status_lists</code>, <code>api_keys</code>, <code>challenges</code>, <code>audit_events</code>, <code>usage_counters</code>, <code>quotas</code>.</p>
+<p>Privacy properties enforced by schema and code:</p>
+<ul>
+<li><strong>No holder attribute values are stored.</strong> The <code>credentials</code> table stores identifiers, schema name, holder public key, timestamps, status-list location and index — never the attributes or vault.</li>
+<li><strong>The attribute vault is returned once</strong> in the issue response (<code>POST /credentials</code>), encrypted for each attribute opening by <code>@rivicq/protocol-core</code>, and is never persisted. A lost vault cannot be recovered by the server.</li>
+<li><strong>Secrets are stored hashed or sealed</strong>: passwords (PBKDF2), session IDs (HMAC token contains the ID; sessions table stores the ID and hashes of client metadata), API keys (SHA-256 hash plus prefix), invite tokens (hash), issuer private keys (AES-GCM sealed; plaintext exists only in memory during signing).</li>
+<li><strong>Audit metadata is allowlisted and bounded.</strong> <code>safeMeta</code> strips secret-like keys and <code>sanitizeAuditReason</code> removes quoted values from verification failure reasons before storage.</li>
+<li><strong>IP addresses and user agents are not stored raw</strong> — only salted SHA-256 hashes are kept on sessions and auth audit events.</li>
+</ul>
+<h2>Authentication and sessions</h2>
+<ul>
+<li><strong>Password accounts.</strong> Signup creates an organisation, owner user, and a default <code>sandbox</code> project. Signup is controlled by <code>RIVICQ_ENTERPRISE_SIGNUP</code> (<code>enabled</code> / <code>disabled</code>); it defaults to enabled outside production and disabled in production unless explicitly enabled.</li>
+<li><strong>Passwords</strong> are hashed with PBKDF2-SHA256 (310,000 iterations, 16-byte random salt, constant-time compare). Minimum length is 12 characters.</li>
+<li><strong>Sessions</strong> are opaque HMAC-SHA256 tokens (<code>&lt;sessionId&gt;.&lt;mac&gt;</code>) with a 12-hour default TTL (<code>RIVICQ_ENTERPRISE_SESSION_HOURS</code>). The token is set in an <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie (<code>rq_ent_session</code>), with <code>Secure</code> set automatically for HTTPS requests. Logout revokes the server-side session record.</li>
+<li><strong>CSRF protection</strong> for cookie-authenticated mutations uses double-submit: a readable <code>rq_ent_csrf</code> cookie must match the <code>x-rivicq-csrf</code> header using a constant-time comparison. Missing or mismatched values return <code>403 CSRF_FAILED</code>. API-key requests are exempt because they do not rely on ambient cookies.</li>
+<li><strong>Invitations</strong> are single-use tokens (hashed at rest, 72-hour expiry, minimum 12-character password on acceptance). Acceptance logs the user in and is audited (<code>auth.invite_accepted</code>). Invitation delivery is manual: the console displays the link once for the admin to share.</li>
+<li><strong>Multi-organisation login</strong> requires <code>orgSlug</code> when the same email is active in more than one organisation; otherwise login can omit it.</li>
+</ul>
+<h3>API keys</h3>
+<ul>
+<li>Machine clients authenticate with the <code>x-api-key</code> header. Tokens use the format <code>rq_live_&lt;12-hex-prefix&gt;_&lt;secret&gt;</code> and are shown once; only a SHA-256 hash and the prefix are stored.</li>
+<li>Each key has a <strong>role</strong> no higher than the creator&#39;s role, optional <strong>scopes</strong> that narrow the role&#39;s permissions (intersection), optional <strong>expiry</strong> (1–730 days), and can be revoked immediately. Revocation and last use are tracked; revoked keys return <code>401 INVALID_API_KEY</code>.</li>
+<li>API keys can call the same organisation endpoints as sessions (except session-only auth endpoints); they bypass CSRF checks and are subject to project scoping when <code>projectId</code> is set on the key.</li>
+<li>Note: API key authentication shares the per-IP request rate limit with the console. Production deployments that serve machine clients from fixed egress IPs should raise <code>RIVICQ_RATE_LIMIT_PER_MINUTE</code> and/or place keys behind an API gateway.</li>
+</ul>
+<h2>RBAC</h2>
+<p>Seven roles map to explicit permissions (<code>enterprise/src/rbac.ts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>owner</code></td>
+<td>All permissions, including organisation management, member management, billing view, security, API keys and policy publishing</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>All operational permissions (same permission set as owner in this pilot)</td>
+</tr>
+<tr>
+<td><code>security_admin</code></td>
+<td>Read-only across resources plus <code>security.manage</code>, <code>apikey.manage</code>, <code>member.manage</code></td>
+</tr>
+<tr>
+<td><code>issuer_admin</code></td>
+<td>Issuer lifecycle, policy read, credential issue/read/revoke, usage read</td>
+</tr>
+<tr>
+<td><code>verifier_admin</code></td>
+<td>Verifier lifecycle, policy manage/publish, verification create/read, usage read</td>
+</tr>
+<tr>
+<td><code>developer</code></td>
+<td>Read configuration and verification results, create verifications, read API-key metadata and usage; no management permissions</td>
+</tr>
+<tr>
+<td><code>auditor</code></td>
+<td>Read-only access to all resources including audit, API keys metadata and usage</td>
+</tr>
+</tbody></table>
+<p>Enforcement details:</p>
+<ul>
+<li>The service layer calls <code>authorize(actor, permission)</code> on every operation. Routes and UI hide controls the role cannot use, but the service layer is the authority.</li>
+<li>Role changes require <code>member.manage</code>; actors can never assign a role higher than their own (<code>ROLE_RANK</code>), admins cannot change or disable owners, and only an owner can grant <code>owner</code>. The last active owner cannot be demoted or disabled (<code>409 LAST_OWNER</code>), so ownership handover requires promoting a second member to owner first (ownership cannot be granted through an invitation).</li>
+<li>Disabling a member blocks their existing sessions at validation time (session lookup requires <code>user.status === &#39;active&#39;</code>) and prevents new logins; session rows are not proactively deleted. Disabled organisations fail closed for sessions.</li>
+<li>Scoped API keys compute effective permissions as the intersection of the key&#39;s role permissions and its scopes. Project-bound keys are restricted to their project&#39;s challenges and records.</li>
+</ul>
+<h2>Issuer lifecycle and key management</h2>
+<ul>
+<li><strong>Register issuer</strong> (<code>POST /issuers</code>): requires <code>issuer.manage</code>, creates an issuer DID (<code>did:rivicq:issuer:&lt;id&gt;</code>), a status list slot, and a secp256k1 signing key sealed at rest with the configured master key (AES-256-GCM, HKDF-derived encryption key, context binding). If <code>RIVICQ_ENTERPRISE_MASTER_KEY</code> is absent, registration fails closed with <code>503 KMS_NOT_CONFIGURED</code>.</li>
+<li><strong>Master key</strong> must be at least 16 characters at runtime; provide it as a high-entropy secret via environment/secret manager. Losing it makes sealed issuer keys unrecoverable; rotating it requires re-issuing issuer keys (no built-in re-wrap tooling in this build).</li>
+<li><strong>Rotate key</strong> (<code>PATCH /issuers/:id {action:&quot;rotate&quot;}</code>): requires <code>issuer.key.rotate</code>; marks the previous active key <code>retired</code> and creates a new sealed key. Credentials signed by the retired key remain verifiable because lookup is by <code>issuerPublicKey</code> for that issuer; new credentials use the active key.</li>
+<li><strong>Disable/enable issuer</strong> (<code>PATCH /issuers/:id {action:&quot;disable&quot;|&quot;enable&quot;}</code>): requires <code>issuer.disable</code>; verifications for credentials from a disabled issuer return <code>valid:false</code> with reason <code>issuer_disabled</code>.</li>
+<li><strong>Signed status list</strong> (<code>GET /issuers/:id/status-list</code>): returns the issuer&#39;s status-list record, bit length, version, and a signed token (<code>&lt;base64url(canonical JSON payload)&gt;.&lt;signature&gt;</code>) with payload <code>typ: &quot;rivicq-status-list+jwt&quot;</code>, issuer DID, status-list id, bitstring, version and a one-hour expiry, signed by the issuer&#39;s active key with secp256k1 detached signature and verifiable with <code>verifyStatusListToken(token, publicKey)</code>. Revoked credentials set their status bit and increment the list version (optimistic concurrency in <code>updateStatusListBits</code>).</li>
+<li><strong>Status list footprint:</strong> default 16,384 bits per issuer (<code>RIVICQ_ENTERPRISE_STATUS_LIST_BITS</code>). Each credential is allocated a random bit index at issuance. This hides position correlation only probabilistically and is <strong>not</strong> a full unlinkability mechanism; it is documented as a pilot limitation.</li>
+<li><strong>External KMS/HSM:</strong> not implemented. Issuers configured for an external provider return <code>501 EXTERNAL_SIGNER_REQUIRED</code>; the pilot supports only the software provider.</li>
+</ul>
+<h2>Trust policies and verifiers</h2>
+<ul>
+<li><strong>Trust policies</strong> (<code>POST /policies</code>) start as <code>draft</code>. Rules support <code>allowedIssuerIds</code>, <code>allowedSchemas</code>, <code>requiredAttributes</code>, <code>requireStatusList</code>, <code>maxCredentialAgeDays</code> and <code>allowDemoIssuers</code>. Revising a policy (<code>PATCH</code> with <code>rules</code>) increments the version and returns it to draft; publishing (<code>PATCH {action:&quot;publish&quot;}</code>) makes it enforceable. Verification against a non-published policy returns <code>409 POLICY_NOT_PUBLISHED</code>.</li>
+<li><strong>Verifier applications</strong> (<code>POST /verifiers</code>) bind a name and optional published policy. A disabled verifier cannot issue challenges. <code>PATCH /verifiers/:id</code> updates the policy binding or status.</li>
+<li>Policy evaluation order in <code>verifyPresentation</code>: challenge validity/nonce → challenge single-use consumption → policy location/status → issuer active → issuer key trusted → policy issuer allowlist → schema allowlist → max age → credential revocation/expiry → status-list bit → core presentation verification (signature, commitment, selective disclosure, nonce binding) → required attributes → result + audit.</li>
+</ul>
+<h2>Credential issuance and verification</h2>
+<ol>
+<li><strong>Challenge:</strong> <code>POST /challenges</code> (session or API key) with optional <code>verifierId</code> creates a 32-byte random nonce, stores only <code>sha256(nonce)</code> with the challenge ID, sets a TTL (default 300 s), and increments the daily <code>challenge</code> usage counter. Verifier selection binds the policy to the challenge.</li>
+<li><strong>Presentation:</strong> the holder builds the presentation <strong>client-side</strong> with <code>@rivicq/protocol-core</code>&#39;s <code>presentCredential</code>, disclosing selected attributes and binding the nonce. The server never sees the vault or undisclosed attributes.</li>
+<li><strong>Verification:</strong> <code>POST /verify</code> takes <code>challengeId</code>, <code>nonce</code> and <code>presentation</code>.<ul>
+<li>Early checks: challenge exists; active API-key project scope matches; not already consumed/expired (logged as <code>verification.replay_rejected</code>, <code>409 CHALLENGE_CONSUMED</code>); nonce hash matches (logged as <code>verification.nonce_mismatch</code>, <code>409 NONCE_MISMATCH</code>).</li>
+<li>Single-use consumption is atomic: <code>UPDATE challenges SET consumed_at = ? WHERE org_id = ? AND id = ? AND consumed_at IS NULL AND expires_at &gt; ? AND nonce_hash = ?</code>. Under concurrent replays across replicas sharing the database, exactly one request can consume the challenge (covered by a two-replica concurrency test).</li>
+<li>Policy checks and status-list checks run before core verification. Failures return <code>200 {valid:false, reason}</code> (not an HTTP error) and are audited as <code>verification.completed</code> with outcome <code>denied</code>.</li>
+<li>Success returns <code>valid:true</code>, <code>requestId</code>, disclosed attribute names (never values), issuer/policy IDs and duration.</li>
+</ul>
+</li>
+<li><strong>Revocation:</strong> <code>DELETE /credentials/:id</code> requires <code>credential.revoke</code>; marks the credential revoked, sets the status-list bit (optimistic version check, retried on conflict), and audits <code>credential.revoked</code>. Verification then fails with <code>credential_revoked</code>, and <code>requireStatusList</code> policies also fail with <code>status_list_revoked</code>.</li>
+<li><strong>Expiry:</strong> credentials expire after <code>expiresInDays</code> (default <code>RIVICQ_ENTERPRISE_CREDENTIAL_TTL_DAYS</code> = 365) and are lazily marked expired.</li>
+</ol>
+<h2>Quotas and usage</h2>
+<ul>
+<li>Per-organisation daily counters (<code>usage_counters</code>) cover <code>verification</code>, <code>issuance</code> and <code>challenge</code>, each with a configurable daily limit (<code>quotas</code>).</li>
+<li>Defaults come from <code>RIVICQ_ENTERPRISE_QUOTA_VERIFICATION</code> (1000), <code>RIVICQ_ENTERPRISE_QUOTA_ISSUANCE</code> (500), <code>RIVICQ_ENTERPRISE_QUOTA_CHALLENGE</code> (5000) when no per-organisation quota row exists; owners/admins can set explicit limits with <code>POST /quotas</code> (including <code>0</code> to block a metric).</li>
+<li>Exceeding a quota returns <code>429 QUOTA_EXCEEDED</code> and is checked at challenge creation (challenge), issuance, and verification (verification). Challenge creation does not consume verification quota; verification consumes it before cryptographic checks.</li>
+<li><code>GET /usage</code> returns today&#39;s counters vs limits plus per-project breakdown for users with <code>usage.read</code>.</li>
+</ul>
+<h2>Audit log</h2>
+<p><code>GET /audit?limit=&amp;before=</code> returns newest-first organisation events for users with <code>audit.read</code>. Event fields: actor type (<code>user</code>/<code>api-key</code>/<code>system</code>), actor ID, action, target type/ID, outcome, allowlisted metadata, timestamp. Actions include: <code>organization.created</code>, <code>auth.login</code>, <code>auth.invite_accepted</code>, <code>member.invited</code>, <code>member.role_changed</code>, <code>project.created</code>, <code>issuer.registered</code>, <code>issuer.key_rotated</code>, <code>issuer.disabled</code>, <code>issuer.enabled</code>, <code>policy.created</code>, <code>policy.revised</code>, <code>policy.published</code>, <code>verifier.created</code>, <code>verifier.updated</code>, <code>credential.issued</code>, <code>credential.revoked</code>, <code>verification.completed</code>, <code>verification.replay_rejected</code>, <code>verification.nonce_mismatch</code>, <code>apikey.created</code>, <code>apikey.revoked</code>, <code>quota.updated</code>. The audit log is append-only by application convention (no update/delete API); it is not a tamper-evident ledger and is not exported automatically.</p>
+<h2>Compliance report</h2>
+<p><code>GET /compliance?framework=...</code> returns an evidence-backed <strong>self-assessment</strong> for sessions and API keys holding <code>audit.read</code> (owner, admin, security_admin and auditor). It aggregates only what the organisation actually has — member roles/status, issuers and active/retired keys, published policies, verifiers, credential/revocation counts, API-key scope/expiry validity, audit-action totals, and <code>verification.completed</code> outcomes grouped by outcome and reason — into 13 controls mapped indicatively to six frameworks: <code>NIST-CSF</code>, <code>DORA</code>, <code>NIS2</code>, <code>GDPR</code>, <code>SOC2</code> and <code>ISO-27001</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Control</th>
+<th>Evaluated evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Governance</td>
+<td><code>GOV-01</code></td>
+<td>At least one active owner; last-owner protection is enforced by the service</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td><code>ACC-01</code></td>
+<td>Every active API key is role-valid, within its role&#39;s scopes and carries an expiry</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td><code>ACC-02</code></td>
+<td>MFA/SSO, lockout and recovery — not implemented (password-only pilot)</td>
+</tr>
+<tr>
+<td>Cryptography</td>
+<td><code>CRY-01</code></td>
+<td>External KMS/HSM key custody — not implemented (software-sealed keys only)</td>
+</tr>
+<tr>
+<td>Cryptography</td>
+<td><code>CRY-02</code></td>
+<td>Every active issuer has an active key and status list (not applicable with no active issuers)</td>
+</tr>
+<tr>
+<td>Cryptography</td>
+<td><code>CRY-03</code></td>
+<td>Active key algorithms; partial because only secp256k1 is supported and no post-quantum path exists</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td><code>PRV-01</code></td>
+<td>Verification outcomes are value-free; attribute values are neither returned nor stored</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td><code>PRV-02</code></td>
+<td>Attribute vaults and holder private keys remain client-side; credential schema stores no attributes</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td><code>PRV-03</code></td>
+<td>Data-subject access/erasure, retention schedule and legal review — not implemented</td>
+</tr>
+<tr>
+<td>Audit and monitoring</td>
+<td><code>AUD-01</code></td>
+<td>Audit events exist, action coverage, and verification/replay/nonce rejection counts</td>
+</tr>
+<tr>
+<td>Audit and monitoring</td>
+<td><code>AUD-02</code></td>
+<td>Tamper-evident storage, SIEM export and retention — not implemented</td>
+</tr>
+<tr>
+<td>Assurance</td>
+<td><code>AST-01</code></td>
+<td>Independent audit, penetration test or certification — not implemented</td>
+</tr>
+<tr>
+<td>Resilience</td>
+<td><code>RES-01</code></td>
+<td>Backup, high availability and point-in-time recovery — not implemented; reports active persistence driver</td>
+</tr>
+</tbody></table>
+<p>Each control returns <code>met</code>, <code>partial</code>, <code>not_met</code> or <code>not_applicable</code>, its evidence object, explicit <code>gaps</code>, and framework references. <code>summary.overall</code> is <code>gaps_identified</code> whenever any control is <code>not_met</code> (so the pilot report is <code>gaps_identified</code> by design), <code>partial</code> when only partial gaps remain, <code>met</code> when every applicable control is met, and <code>not_applicable</code> when no controls are in scope. Framework rollups count only the controls returned in that report.</p>
+<p><code>framework</code> accepts repeated or comma-separated values and common aliases (<code>ISO27001</code> / <code>ISO/IEC 27001</code>, <code>NIST-CSF-2.0</code>, <code>AICPA-SOC2</code>, <code>NIS2-DIRECTIVE</code>); canonical order is <code>NIST-CSF</code>, <code>DORA</code>, <code>NIS2</code>, <code>GDPR</code>, <code>SOC2</code>, <code>ISO-27001</code>. Unknown values return <code>422 UNKNOWN_FRAMEWORK</code> with bounded details. The response is explicitly labelled <code>assurance: &quot;self-assessment&quot;</code> with a disclaimer and limitations list, never contains emails, names, attribute values, vaults, holder keys, API-key tokens or audit metadata, and does not create audit events. Framework references are indicative mappings — not a legal opinion, certification or independent audit.</p>
+<h2>API summary (<code>/api/enterprise/v1</code>)</h2>
+<p>All responses are JSON with <code>cache-control: no-store</code>, <code>x-robots-tag: noindex</code> and <code>x-request-id</code>. Errors use <code>{ &quot;error&quot;: { &quot;code&quot;, &quot;message&quot;, &quot;requestId&quot;, &quot;details?&quot; } }</code>. Bodies are capped at 96 KiB.</p>
+<table>
+<thead>
+<tr>
+<th>Method &amp; path</th>
+<th>Auth</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /auth/signup</code></td>
+<td>public (if enabled)</td>
+<td>Create organisation + owner session</td>
+</tr>
+<tr>
+<td><code>POST /auth/login</code></td>
+<td>public</td>
+<td>Password login (with optional <code>orgSlug</code>)</td>
+</tr>
+<tr>
+<td><code>POST /auth/logout</code></td>
+<td>session</td>
+<td>Revoke session and clear cookies</td>
+</tr>
+<tr>
+<td><code>GET /auth/session</code></td>
+<td>session</td>
+<td>Current user, organisation, permissions</td>
+</tr>
+<tr>
+<td><code>POST /auth/accept-invite</code></td>
+<td>public</td>
+<td>Set password from invite token and open a session</td>
+</tr>
+<tr>
+<td><code>GET /org</code></td>
+<td>session or key</td>
+<td>Overview: organisation, projects, counts, usage, setup checklist, recent audit</td>
+</tr>
+<tr>
+<td><code>PATCH /org</code></td>
+<td>session or key</td>
+<td>Rename organisation</td>
+</tr>
+<tr>
+<td><code>GET /members</code>, <code>POST /members</code></td>
+<td>session or key</td>
+<td>List members / create invitation</td>
+</tr>
+<tr>
+<td><code>PATCH /members/:id</code></td>
+<td>session or key</td>
+<td>Change role or active/disabled status</td>
+</tr>
+<tr>
+<td><code>GET /projects</code>, <code>POST /projects</code></td>
+<td>session or key</td>
+<td>List / create projects</td>
+</tr>
+<tr>
+<td><code>GET /issuers</code>, <code>POST /issuers</code></td>
+<td>session or key</td>
+<td>List issuers with keys/status list / register issuer</td>
+</tr>
+<tr>
+<td><code>PATCH /issuers/:id</code></td>
+<td>session or key</td>
+<td>Rotate key, disable or enable issuer</td>
+</tr>
+<tr>
+<td><code>GET /issuers/:id/status-list</code></td>
+<td>session or key</td>
+<td>Signed status-list token</td>
+</tr>
+<tr>
+<td><code>GET /verifiers</code>, <code>POST /verifiers</code></td>
+<td>session or key</td>
+<td>List / create verifier applications</td>
+</tr>
+<tr>
+<td><code>PATCH /verifiers/:id</code></td>
+<td>session or key</td>
+<td>Re-bind policy or toggle status</td>
+</tr>
+<tr>
+<td><code>GET /policies</code>, <code>POST /policies</code></td>
+<td>session or key</td>
+<td>List / create draft policies</td>
+</tr>
+<tr>
+<td><code>PATCH /policies/:id</code></td>
+<td>session or key</td>
+<td>Revise rules or publish</td>
+</tr>
+<tr>
+<td><code>GET /credentials</code>, <code>POST /credentials</code></td>
+<td>session or key</td>
+<td>List / issue credential (returns one-time vault)</td>
+</tr>
+<tr>
+<td><code>DELETE /credentials/:id</code></td>
+<td>session or key</td>
+<td>Revoke credential and set status-list bit</td>
+</tr>
+<tr>
+<td><code>POST /challenges</code></td>
+<td>session or key</td>
+<td>Create single-use verification challenge</td>
+</tr>
+<tr>
+<td><code>POST /verify</code></td>
+<td>session or key</td>
+<td>Verify a presentation</td>
+</tr>
+<tr>
+<td><code>GET /audit</code></td>
+<td>session or key</td>
+<td>Audit events (limit ≤ 500, cursor <code>before</code>)</td>
+</tr>
+<tr>
+<td><code>GET /compliance</code></td>
+<td>session or key (<code>audit.read</code>)</td>
+<td>Evidence-backed self-assessed compliance report; optional <code>framework</code> filter/aliases</td>
+</tr>
+<tr>
+<td><code>GET /api-keys</code>, <code>POST /api-keys</code></td>
+<td>session or key</td>
+<td>List keys / create key (token shown once)</td>
+</tr>
+<tr>
+<td><code>DELETE /api-keys/:id</code></td>
+<td>session or key</td>
+<td>Revoke API key</td>
+</tr>
+<tr>
+<td><code>GET /usage</code>, <code>POST /quotas</code></td>
+<td>session or key</td>
+<td>Usage summary / set daily quota</td>
+</tr>
+</tbody></table>
+<p>Rate limiting: <code>/api/enterprise/v1/*</code> reuses the platform token bucket (<code>takeToken</code>, default 60 requests/minute per client IP or Redis-backed shared bucket when <code>RIVICQ_REDIS_URL</code> is set). Set <code>RIVICQ_RATE_LIMIT_PER_MINUTE</code> higher (up to 6,000) for busy consoles, machine clients and automated tests.</p>
+<h2>Browser console (<code>/enterprise</code>)</h2>
+<p>The console is a client-rendered workspace rendered outside the main app shell:</p>
+<ul>
+<li><strong>Unauthenticated:</strong> sign-in / create-organisation panel with pilot-scope warnings.</li>
+<li><strong>Overview:</strong> counts (issuers, keys, verifiers, policies, credentials, members, challenges, today&#39;s verifications/issuances), pilot setup checklist, daily usage bars, recent audit events.</li>
+<li><strong>Issuers:</strong> register, view one-time public key/kid, rotate key, enable/disable, fetch signed status-list token.</li>
+<li><strong>Policies:</strong> create draft from rules (issuers, schemas, required attributes, freshness, status-list requirement), revise, publish.</li>
+<li><strong>Verifiers:</strong> create for a published policy, re-bind policy, enable/disable.</li>
+<li><strong>Credentials:</strong> generate a holder keypair in-browser (optional), issue a credential, view/download the one-time credential + vault + holder private key, hand it to the verification simulator in memory, list and revoke credentials.</li>
+<li><strong>Verify:</strong> pick a verifier, create a challenge, build the presentation locally with the holder key, choose disclosed attributes, submit, and see accepted/rejected verdict with reason, request ID and timing.</li>
+<li><strong>Audit:</strong> filterable event table with cursor pagination.</li>
+<li><strong>Compliance:</strong> self-assessment disclaimer, summary counts, verification outcomes with rejection reasons, framework coverage cards, all 13 controls with status badge, evidence JSON and explicit gaps, and scope/limitations; visibly reports <code>gaps_identified</code> in the pilot.</li>
+<li><strong>API keys:</strong> list, create with role + scopes + expiry (token shown once), revoke.</li>
+<li><strong>Team:</strong> list members, invite via one-time link, change roles, disable/enable.</li>
+<li><strong>Settings:</strong> rename organisation, view projects and account boundary, view/set daily quotas.</li>
+<li><strong>Invite acceptance:</strong> <code>/enterprise/invite?token=…</code> sets a password and opens a session.</li>
+</ul>
+<h2>Local development and verification</h2>
+<pre><code class="language-bash"># Generate a master key (&gt;=16 chars) and session secret (&gt;=24 chars)
+export RIVICQ_ENTERPRISE_SESSION_SECRET=&quot;$(openssl rand -hex 32)&quot;
+export RIVICQ_ENTERPRISE_MASTER_KEY=&quot;$(openssl rand -hex 32)&quot;
+export RIVICQ_ENTERPRISE_SIGNUP=enabled
+export RIVICQ_ENTERPRISE_DB_PATH=&quot;$PWD/.data/enterprise.db&quot;
+export RIVICQ_RATE_LIMIT_PER_MINUTE=600   # avoid throttling scripted flows
+
+npm run build -w @rivicq/web
+npm run start -w @rivicq/web -- -p 3100
+# open http://127.0.0.1:3100/enterprise
+</code></pre>
+<p>Automated checks:</p>
+<pre><code class="language-bash">npm run test:enterprise                 # 35 service/store/crypto/security/D1-adapter/compliance tests
+node scripts/enterprise-smoke.mjs       # 43 HTTP checks against a running server (needs env above)
+# UI smoke needs playwright-core available (PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs)
+node scripts/enterprise-ui-smoke.mjs    # 26 browser checks (signup → verify → revoke → invite → compliance → RBAC)
+</code></pre>
+<p>The HTTP smoke script exercises signup, issuer registration, policy publish, verifier binding, issuance, valid verification, replay rejection, nonce mismatch, tamper rejection, CSRF rejection, scoped/revoked API keys, revocation, audit contents, the compliance report (auth/RBAC, framework filters/aliases, unknown framework <code>422</code>, method <code>405</code>, privacy and evidence accuracy), login/logout, and inspects the SQLite file to confirm holder attribute values, vault data and key material are absent.</p>
+<h2>Known limitations (pilot)</h2>
+<ul>
+<li><strong>Not independently audited.</strong> No formal security review, penetration test or certification has been performed. Do not use for regulated identity, financial or health data.</li>
+<li><strong>Software-managed keys only.</strong> Issuer keys are sealed with an environment-provided master key; there is no HSM/external KMS integration (<code>501 EXTERNAL_SIGNER_REQUIRED</code>), no key re-wrap/rotation tooling for the master key, and no per-tenant envelope keys.</li>
+<li><strong>D1 adapter not verified live.</strong> The Cloudflare D1 driver is implemented against the D1 binding interface and shares the SQL store, but it has not been exercised against a real Cloudflare D1 database in this environment; SQLite is the verified store. See <a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment</a>.</li>
+<li><strong>Single-use challenges rely on database atomicity.</strong> With SQLite on a single node this is sound; across multiple nodes it requires a shared database (D1 or a future Postgres adapter) with the same conditional UPDATE semantics.</li>
+<li><strong>Rate limiting is per-instance in memory</strong> unless <code>RIVICQ_REDIS_URL</code> is configured. Console sessions behind shared NAT can exhaust the default 60/min if not tuned.</li>
+<li><strong>Invitations are not emailed.</strong> Admins copy the one-time link manually.</li>
+<li><strong>No billing, subscription or payment enforcement.</strong> Plan/quotas are configuration and audit fields only; see <a href="ENTERPRISE_PRICING.html">Enterprise pricing</a> for commercial packaging.</li>
+<li><strong>No self-service SSO/SAML/OIDC</strong> in the enterprise console; passwords only.</li>
+<li><strong>Status-list privacy is partial.</strong> Random bit index reduces trivial linkability but does not provide full unlinkability or anonymised credentials; the status-list token is signed with the same issuer key.</li>
+<li><strong>Audit log is not tamper-evident.</strong> It is append-only by application design and scoped per organisation; there is no hash chain, WORM storage or external streaming.</li>
+<li><strong>No consent/DSAR tooling, data residency controls, backups, retention jobs or session management UI</strong> (members can only sign out their current session; admin-side session listing/revocation is not exposed in the console).</li>
+<li><strong>One organisation per user email per slug at signup; multi-org membership is limited to invites</strong> (login supports <code>orgSlug</code> disambiguation).</li>
+<li><strong>Holder wallet UX is out of scope</strong>: the console can generate a test keypair in-browser and the verification simulator accepts pasted credential/vault/key, but there is no persistent holder wallet or mobile flow.</li>
+</ul>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="GO_LIVE_CHECKLIST.html"><span>Previous</span><strong>Go-live checklist</strong></a>
+    <a class="next" href="ENTERPRISE_PRICING.html"><span>Next</span><strong>Enterprise pricing &amp; packaging</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>

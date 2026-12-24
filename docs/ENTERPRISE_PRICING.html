@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise pricing &amp; packaging · RivicQ Protocol</title>
+  <meta name="description" content="Proposed editions, pilot terms, usage allowances, add-ons, licensing and unit-economics assumptions. Not an offer.">
+  <link rel="icon" href="../assets/rivicq-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/rivicq-logo.svg" alt="" width="28" height="28">
+      <span>RivicQ Protocol</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="../about.html">About & legal</a>
+      <a href="../architecture/privacy-passport.html">Privacy Passport</a>
+      <a href="../architecture/zkp-core-idea.html">ZKP core idea</a>
+      <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+    <a class="sidebar-home" href="../docs/index.html">Documentation home</a>
+    <section>
+          <h2>Overview</h2>
+          <ul>
+            <li><a href="PRODUCT_OVERVIEW.html">Product overview</a></li>
+<li><a href="REPOSITORY_STRUCTURE.html">Repository structure &amp; frontend/backend split</a></li>
+<li><a href="ZKP_CORE_IDEA.html">Zero-knowledge, explained simply</a></li>
+<li><a href="ENTERPRISE_PLATFORM.html">Enterprise platform</a></li>
+<li><a href="ENTERPRISE_PRICING.html" aria-current="page">Enterprise pricing &amp; packaging</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Protocol</h2>
+          <ul>
+            <li><a href="PROTOCOL_ARCHITECTURE.html">Protocol architecture</a></li>
+<li><a href="STANDARDS_INTEGRATION.html">Standards &amp; Web3 integration</a></li>
+<li><a href="INTEGRATIONS.html">Integrations overview</a></li>
+<li><a href="PROOF_LIFECYCLE.html">Proof lifecycle</a></li>
+<li><a href="FEATURE_IMPLEMENTATION_MATRIX.html">Feature implementation matrix</a></li>
+<li><a href="PRIVACY_PASSPORT.html">Privacy passport</a></li>
+<li><a href="ARCIUM_CONFIDENTIAL_COMPUTE.html">Confidential compute (research)</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Security</h2>
+          <ul>
+            <li><a href="SECURITY_HARDENING_ANALYSIS.html">Security hardening &amp; cloud deployment</a></li>
+<li><a href="SECURITY_MODEL.html">Security model</a></li>
+<li><a href="THREAT_MODEL.html">Threat model</a></li>
+<li><a href="SECURITY_REVIEW.html">Internal security review</a></li>
+<li><a href="KNOWN_LIMITATIONS.html">Known limitations</a></li>
+<li><a href="PROTOCOL_AUDIT.html">Protocol audit</a></li>
+<li><a href="ENTERPRISE_SECURITY.html">Enterprise security &amp; threat model</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="API_REFERENCE.html">API reference</a></li>
+<li><a href="SDK_GUIDE.html">SDK guide</a></li>
+<li><a href="DEMO_GUIDE.html">Demo guide</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Operations</h2>
+          <ul>
+            <li><a href="PROTOCOL_DEPLOYMENT.html">Deployment guide</a></li>
+<li><a href="GO_LIVE_CHECKLIST.html">Go-live checklist</a></li>
+<li><a href="ENTERPRISE_DEPLOYMENT.html">Enterprise deployment &amp; operations</a></li>
+          </ul>
+        </section>
+<section>
+          <h2>Release</h2>
+          <ul>
+            <li><a href="PRODUCT_ROADMAP.html">Product roadmap</a></li>
+<li><a href="RELEASE_NOTES.html">Release notes</a></li>
+          </ul>
+        </section>
+    <section>
+      <h2>Architecture diagrams</h2>
+      <ul>
+        <li><a href="../architecture/privacy-passport.html">Privacy Passport</a></li>
+        <li><a href="../architecture/zkp-core-idea.html">ZKP core idea</a></li>
+      </ul>
+    </section>
+  </aside>
+    <main class="doc-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Docs</a> / <span>ENTERPRISE_PRICING</span></nav>
+      <article class="prose"><h1>Enterprise pricing &amp; packaging (proposed)</h1>
+<blockquote>
+<p><strong>Status: proposal for pilot discussions — not an offer, price list or commitment.</strong> No customers, LOIs, paid pilots or revenue exist today. All figures below are planning hypotheses to be tested in discovery. Public license terms are in <code>LICENSE</code> (MIT core), <code>enterprise/LICENSE</code> (source-available evaluation) and <code>LICENSE-NOTICE</code>.</p>
+</blockquote>
+<h2>Packaging principles</h2>
+<ul>
+<li><strong>Open core stays MIT.</strong> <code>packages/core</code>, <code>packages/sdk</code>, the protocol, docs and existing platform remain free for everyone. Enterprise pricing sells the <strong>control plane</strong>, operational assurance, quotas/audit/RBAC, support and hosted operation — not the cryptography.</li>
+<li><strong>Pilot-first.</strong> A paid, time-boxed pilot with explicit success criteria precedes annual contracts. Pilot fees are credited toward the first annual term.</li>
+<li><strong>Value metric: successful verifications.</strong> It aligns price with value, is observable in the quota/usage engine (<code>GET /api/enterprise/v1/usage</code>), and scales with the customer&#39;s adoption. Seats are unlimited within an organisation; organisations, issuers and verifiers are the packaging axes.</li>
+<li><strong>Source-available evaluation.</strong> <code>@rivicq/enterprise</code> may be evaluated under <code>enterprise/LICENSE</code>; production or hosted use requires a commercial agreement. Self-hosting the MIT core remains unrestricted.</li>
+</ul>
+<h2>Proposed editions</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>MIT Core</strong></th>
+<th><strong>Pilot (8 weeks)</strong></th>
+<th><strong>Team</strong></th>
+<th><strong>Business</strong></th>
+<th><strong>Scale / custom</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Price (indicative)</td>
+<td>Free</td>
+<td><strong>$7,500</strong> fixed, credited to annual</td>
+<td><strong>$24,000 / year</strong></td>
+<td><strong>$60,000 / year</strong></td>
+<td>From <strong>$150,000 / year</strong></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>MIT</td>
+<td>Evaluation + pilot agreement</td>
+<td>Commercial</td>
+<td>Commercial</td>
+<td>Commercial</td>
+</tr>
+<tr>
+<td>Organisations</td>
+<td>n/a (no console)</td>
+<td>1</td>
+<td>1</td>
+<td>Up to 5</td>
+<td>Custom</td>
+</tr>
+<tr>
+<td>Issuers / verifiers</td>
+<td>n/a</td>
+<td>2 / 2</td>
+<td>5 / 10</td>
+<td>20 / 40</td>
+<td>Custom</td>
+</tr>
+<tr>
+<td>Included verifications</td>
+<td>n/a</td>
+<td>25,000 total</td>
+<td>50,000 / month</td>
+<td>250,000 / month</td>
+<td>Committed volume</td>
+</tr>
+<tr>
+<td>Overage (after included)</td>
+<td>n/a</td>
+<td>n/a (stop or extend)</td>
+<td>$0.008 / verification</td>
+<td>$0.005 / verification</td>
+<td>Volume band</td>
+</tr>
+<tr>
+<td>Included credential issuances</td>
+<td>n/a</td>
+<td>1,000 total</td>
+<td>2,000 / month</td>
+<td>10,000 / month</td>
+<td>Committed volume</td>
+</tr>
+<tr>
+<td>Environments</td>
+<td>Self-hosted</td>
+<td>Staging + local</td>
+<td>Single production region</td>
+<td>Staging + production</td>
+<td>Multi-region / dedicated</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Community (GitHub)</td>
+<td>Onboarding + weekly pilot review</td>
+<td>Business hours, next business day</td>
+<td>24×5 with P1 bridge</td>
+<td>24×7, named contact</td>
+</tr>
+<tr>
+<td>SLA</td>
+<td>None</td>
+<td>None (pilot plan)</td>
+<td>Best effort</td>
+<td>99.5% target (credit-backed once operated)</td>
+<td>99.9% target, custom</td>
+</tr>
+<tr>
+<td>Security review / DPA</td>
+<td>Community only</td>
+<td>Mutual NDA, security doc</td>
+<td>Security doc + DPA</td>
+<td>DPA + annual review</td>
+<td>Custom + audit support</td>
+</tr>
+</tbody></table>
+<h3>Suggested daily quota settings (the quota engine enforces daily limits)</h3>
+<p>Monthly allowances are converted to daily caps in the service (<code>setQuota</code>) at roughly <code>monthly ÷ 30</code>, leaving headroom on challenge quota for retries:</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Verification / day</th>
+<th>Issuance / day</th>
+<th>Challenge / day</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pilot</td>
+<td>1,200</td>
+<td>50</td>
+<td>1,500</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>1,700</td>
+<td>70</td>
+<td>2,100</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>8,500</td>
+<td>350</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>Negotiated</td>
+<td>Negotiated</td>
+<td>Negotiated</td>
+</tr>
+</tbody></table>
+<p>The default environment quotas (<code>1000</code> verification, <code>500</code> issuance, <code>5000</code> challenge per day per organisation) are development defaults and must be set per contract in production.</p>
+<h2>Add-ons and services (roadmap-gated)</h2>
+<p>Only sell once the capability is delivered and verified; list price indicative:</p>
+<table>
+<thead>
+<tr>
+<th>Add-on</th>
+<th>Price (indicative)</th>
+<th>Availability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Onboarding / integration workshop</td>
+<td>$5,000 one-off</td>
+<td>Available (manual)</td>
+</tr>
+<tr>
+<td>Additional issuer pack (5 issuers)</td>
+<td>$3,000 / year</td>
+<td>Available</td>
+</tr>
+<tr>
+<td>SSO (OIDC/SAML)</td>
+<td>$6,000 / year</td>
+<td><strong>Planned</strong> — not implemented</td>
+</tr>
+<tr>
+<td>External KMS/HSM signer</td>
+<td>$18,000 / year</td>
+<td><strong>Planned</strong> — not implemented (<code>501 EXTERNAL_SIGNER_REQUIRED</code> today)</td>
+</tr>
+<tr>
+<td>Audit-log export / SIEM streaming</td>
+<td>$9,000 / year</td>
+<td><strong>Planned</strong> — not implemented (API pull only)</td>
+</tr>
+<tr>
+<td>Dedicated environment / data residency</td>
+<td>Custom</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Premium support (24×7, 1-hour P1 response)</td>
+<td>20% of subscription</td>
+<td>Negotiable</td>
+</tr>
+</tbody></table>
+<h2>Discounts and terms (proposed)</h2>
+<ul>
+<li>Annual prepay: 10% discount; 2-year prepay: 15%.</li>
+<li>Nonprofit / education / public-interest research: up to 30% (approval required).</li>
+<li>Design-partner pilot cohort (first 3–5 customers): up to 50% off first-year Team/Business in exchange for case-study participation and product feedback.</li>
+<li>Net 30 invoicing; annual plans billed upfront; monthly billing available at +10% for Team (not Pilot).</li>
+<li>Overage billed monthly in arrears from usage counters; hard quota enforcement available on request.</li>
+<li>Termination for convenience at renewal; data export (JSON of organisation, policies, issuers metadata, audit log; <strong>vaults are holder-held and cannot be exported</strong>).</li>
+</ul>
+<h2>What is not included</h2>
+<ul>
+<li>Identity proofing (document/selfie), wallet apps, or end-user holder support — out of scope for the control plane; partner or roadmap.</li>
+<li>Legal/compliance certification (SOC 2, ISO 27001), independent penetration-test reports, or an HSM-backed key ceremony — none exist today and none should be claimed or sold until delivered.</li>
+<li>Source code of <code>enterprise/</code> beyond the evaluation licence; redistribution or hosting the enterprise package as a service requires a commercial agreement.</li>
+<li>Uptime credits until a production environment is operated and measured.</li>
+</ul>
+<h2>Licensing summary</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Licence</th>
+<th>Commercial use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>packages/core</code>, <code>packages/sdk</code>, existing platform/docs</td>
+<td>MIT</td>
+<td>Free</td>
+</tr>
+<tr>
+<td><code>enterprise/</code> (<code>@rivicq/enterprise</code>)</td>
+<td>Source-available evaluation (<code>enterprise/LICENSE</code>)</td>
+<td>Evaluation / pilot only; production or hosted use needs a commercial licence</td>
+</tr>
+<tr>
+<td>Legacy <code>LICENSE-ENTERPRISE</code> (crosschain hub)</td>
+<td>Legacy, applies only to crosschain-hub</td>
+<td>Not part of this platform</td>
+</tr>
+</tbody></table>
+<h2>Unit economics assumptions (to validate)</h2>
+<p>These are planning assumptions, not measured financials. Reproduce and update with <code>benchmarks/enterprise-*.{json,md}</code> evidence:</p>
+<ul>
+<li><strong>Cost to serve drivers:</strong> CPU for secp256k1 verification/issuance and Poseidon hashing; database writes per verification (challenge consume, credential/status update, audit event); audit storage growth (one event per API mutation); support and hosting baseline.</li>
+<li><strong>Assumption:</strong> at 250k verifications/month the hosted infrastructure cost (single-region Worker/D1 or small Node instance + Redis + logs) is expected to stay well below $1,000/month, implying &gt;80% gross margin at the Business list price before support. <strong>Not yet measured on live infrastructure</strong> — local benchmark latency is recorded in <code>project/FINAL_REPORT.md</code>, and a hosted cost pilot is required to confirm.</li>
+<li><strong>Sensitivity:</strong> the $0.005–$0.008 overage must exceed marginal cost per verification (assumed &lt;$0.001 database/compute at modest volume, excluding support). If status lists grow or verification volume per customer is very high, revisit overage and status-list sizing (<code>RIVICQ_ENTERPRISE_STATUS_LIST_BITS</code>).</li>
+<li><strong>Land-and-expand:</strong> start with a single policy/verifier in a pilot, expand to issuers/verifiers and environments on annual plans.</li>
+</ul>
+<h2>Open pricing questions for discovery</h2>
+<ol>
+<li>Who budgets for this (product, security, compliance, operations) and is verification priced per successful verification, per credential, or per active holder?</li>
+<li>Is self-hosting the control plane required (then price as software licence + support) or is hosted preferred (usage + subscription)?</li>
+<li>Which compliance artifacts are gating (pen-test letter, DPA, SOC 2 roadmap, HSM-backed keys) and what is willingness to pay for them?</li>
+<li>Is an issuer/verifier marketplace or per-verifier pricing expected?</li>
+<li>What pilot success criteria justify conversion (time-to-first-verification, integration effort, audit completeness)?</li>
+</ol>
+</article>
+      <nav class="pager" aria-label="Document navigation">
+    <a href="ENTERPRISE_PLATFORM.html"><span>Previous</span><strong>Enterprise platform</strong></a>
+    <a class="next" href="ENTERPRISE_SECURITY.html"><span>Next</span><strong>Enterprise security &amp; threat model</strong></a>
+  </nav>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Documentation and project links">
+    <a href="../about.html">About & legal</a>
+    <a href="../docs/index.html">All 27 documents</a>
+    <a href="../docs/ZKP_CORE_IDEA.html">Zero-knowledge core idea</a>
+    <a href="../docs/PRIVACY_PASSPORT.html">Privacy Passport</a>
+    <a href="../docs/API_REFERENCE.html">API reference</a>
+    <a href="../docs/KNOWN_LIMITATIONS.html">Known limitations</a>
+    <a href="../architecture/privacy-passport.html">Privacy Passport diagram</a>
+    <a href="../architecture/zkp-core-idea.html">ZKP diagram</a>
+    <a href="https://github.com/RivicQ/rivicq-protocol" target="_blank" rel="noreferrer">GitHub source</a>
+    <a href="https://rivicq.github.io/rivicq-protocol" target="_blank" rel="noreferrer">GitHub Pages</a>
+    <a href="https://rivicq.github.io/RivicQ_CSPM_EaaS/" target="_blank" rel="noreferrer">CSPM & EaaS</a>
+    <a href="https://rivicq.com" target="_blank" rel="noreferrer">RivicQ</a>
+  </nav>
+    <p>RivicQ Protocol v0.2.0-pilot.1 · MIT · <a href="https://github.com/RivicQ/rivicq-protocol">GitHub repository</a> · <a href="https://rivicq.github.io/rivicq-protocol">GitHub Pages</a></p>
+    <p class="muted">Generated from repository documentation at build time. Not independently audited; demo credentials are not identity.</p>
+  </footer>
+</body>
+</html>
