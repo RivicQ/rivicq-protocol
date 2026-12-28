@@ -20,9 +20,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@noble/curves": "^1.9.7",
+    "@noble/curves": "^1.9.8",
     "@noble/hashes": "^1.8.0",
-    "@scure/base": "^2.5.0",
+    "@scure/base": "^2.5.1",
     "poseidon-lite": "^0.3.0"
   },
   "devDependencies": {
